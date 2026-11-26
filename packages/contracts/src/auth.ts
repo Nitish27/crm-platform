@@ -47,6 +47,7 @@ export const reauthenticationSchema = z.strictObject({
   password: passwordSchema,
 });
 export const successSchema = z.strictObject({ ok: z.literal(true) });
+export const emptyRequestSchema = z.strictObject({});
 export const accountUserSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
