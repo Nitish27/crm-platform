@@ -5,6 +5,7 @@ import {
   Outlet,
 } from '@tanstack/react-router';
 import { FoundationPage } from '../features/foundation/foundation-page';
+import { AppearancePage } from '../features/appearance/appearance-page';
 
 const rootRoute = createRootRoute({
   component: () => <Outlet />,
@@ -22,7 +23,14 @@ const overviewRoute = createRoute({
   component: FoundationPage,
 });
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([overviewRoute]),
+  routeTree: rootRoute.addChildren([
+    overviewRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/appearance',
+      component: AppearancePage,
+    }),
+  ]),
 });
 
 declare module '@tanstack/react-router' {
