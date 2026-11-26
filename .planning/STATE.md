@@ -5,5 +5,5 @@
 - Completed milestone 1.2: shared UI/tokens, persistent appearance, responsive shell, accessible command palette, interactive interface kit, and reusable authentication layout preview.
 - Verification: 18 API/web tests, 7 real PostgreSQL integration tests, and 48 desktop/mobile browser cases passing against each of the development server and built web preview. Builds, lint, type checks, accessibility scans, screenshots, and development smoke check passed; formatting is checked at handoff.
 - Stable checkpoint: `feat/design-system-shell`, with full handoff in `docs/PROGRESS.md` and `plans/01-02-SUMMARY.md`.
-- Next milestone: 1.3, authentication. Authentication, tenant context, authorization/team operations, customer workspace/settings, and CRM features remain pending. Do not begin the next milestone without the user's instruction.
+- In progress: milestone 1.3, authentication, authorized by the user. Execute `plans/01-03-PLAN.md`: security/contracts, persistent account API/local email, account UI/browser acceptance. Tenant context, authorization/team operations, customer workspace/settings, and CRM features remain pending.
 - Open external decisions: brand/domain, remote repository, production hosting/provider budget.
