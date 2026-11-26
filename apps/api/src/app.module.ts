@@ -1,0 +1,51 @@
+import { Module } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
+import { randomUUID } from 'node:crypto';
+import { ConfigModule } from './config/config.module.js';
+import { APP_CONFIG, type AppConfig } from './config/environment.js';
+import { HealthModule } from './health/health.module.js';
+
+@Module({
+  imports: [
+    ConfigModule,
+    LoggerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [APP_CONFIG],
+      useFactory: (config: AppConfig) => ({
+        pinoHttp: {
+          level: config.LOG_LEVEL,
+          genReqId: (_request, response) => {
+            const id = randomUUID();
+            response.setHeader('x-request-id', id);
+            return id;
+          },
+          redact: [
+            'req.headers.authorization',
+            'req.headers.cookie',
+            'res.headers["set-cookie"]',
+            'password',
+            'passwordHash',
+            'token',
+            'tokenHash',
+          ],
+          serializers: {
+            req: (req: { id: string; method: string; url: string }) => ({
+              id: req.id,
+              method: req.method,
+              path: req.url?.split('?')[0],
+            }),
+            res: (res: { statusCode: number }) => ({
+              statusCode: res.statusCode,
+            }),
+            // Driver errors can contain credentials; retain only safe diagnostics.
+            err: (error: { name?: string }) => ({
+              type: error.name ?? 'Error',
+            }),
+          },
+        },
+      }),
+    }),
+    HealthModule,
+  ],
+})
+export class AppModule {}

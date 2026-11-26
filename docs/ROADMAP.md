@@ -1,0 +1,31 @@
+# Roadmap
+
+The complete product scope and acceptance scenarios are in [MASTER_SPEC.md](MASTER_SPEC.md). Only Phase 1 is authorized for implementation. A checked box requires integrated behavior and verification, not just a screen or schema.
+
+## Phase 1 — SaaS foundation
+
+- [x] **1.1 Repository and infrastructure:** pnpm/Turbo, React/Vite, NestJS, strict TypeScript, formatting/linting, PostgreSQL/Redis/Mailpit, environment validation, initial migration, health/readiness, CI configuration, product/architecture docs. Locally verified; the GitHub-hosted workflow awaits a remote repository.
+- [ ] **1.2 Design system and application shell:** semantic tokens, typography, light/dark/system preference, reusable accessible primitives, collapsible/mobile sidebar, headers, command palette, auth layouts, loading/empty/error feedback.
+- [ ] **1.3 Authentication:** registration, verification email, login/logout, password recovery, Argon2id, opaque server sessions, rotation/revocation, CSRF and rate limits, protected routes, active-session UI, local mail and tests.
+- [ ] **1.4 Tenancy and onboarding:** organization creation/switching, membership-derived context, onboarding, scoped repositories, cross-tenant access tests.
+- [ ] **1.5 Authorization and teams:** default roles/permissions, backend guards, invitation lifecycle, member roles/removal, last-owner protection, teams, permission-aware navigation, privilege-escalation tests.
+- [ ] **1.6 Settings and audit:** profile/security/appearance/preferences, organization settings, audit writes and searchable history, actual workspace home and onboarding checklist.
+- [ ] **1.7 Release validation:** unit/integration/end-to-end checks, clean migration, security/accessibility review, responsive/theme review, clean setup, production builds, documented gaps.
+
+Phase 1 acceptance requires a user to register, verify, sign in, create a workspace, invite another user, assign appropriate permissions, manage teams, switch organizations, update settings, manage sessions, and see relevant audit history. Unauthorized, cross-tenant, owner-lockout, and privilege-escalation attempts must fail.
+
+## Phase 2 — Core CRM
+
+Leads, contacts, companies, deals, pipelines/stages, kanban, activities/tasks, notes/tags/files, ownership and relationships, custom fields/views, search/filtering, bulk operations, CSV import/export, activity timelines, duplicate detection/merging.
+
+## Phase 3 — Sales intelligence, automation, commercialization
+
+Reports/dashboards, revenue and forecasting, targets, visual workflows and execution engine, schedules/retries, email/calendar integrations, templates/webhooks, billing/plans/trials/entitlements/usage limits, platform administration.
+
+## Phase 4 — AI-native CRM
+
+Lead scoring, email assistance, conversation/meeting summaries, next actions, natural-language search/reports, deal risk, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, observability.
+
+## Phase 5 — Enterprise and ecosystem
+
+SSO/SAML/SCIM, enterprise roles/audit/security, public APIs, marketplace, custom objects, advanced reporting, customer support and marketing, localization, regional hosting/retention, scalability improvements.

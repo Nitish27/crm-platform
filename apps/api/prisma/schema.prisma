@@ -1,0 +1,237 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleKey {
+  OWNER
+  ADMIN
+  MANAGER
+  MEMBER
+  VIEWER
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+model User {
+  id                  String                   @id @default(uuid()) @db.Uuid
+  email               String                   @unique @db.VarChar(320)
+  name                String                   @db.VarChar(100)
+  avatarUrl           String?
+  passwordHash        String
+  emailVerifiedAt     DateTime?                @db.Timestamptz(3)
+  createdAt           DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                 @updatedAt @db.Timestamptz(3)
+  memberships         OrganizationMembership[]
+  sessions            Session[]
+  verificationTokens  EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
+  preference          UserPreference?
+  auditLogs           AuditLog[]
+}
+
+model Organization {
+  id          String                   @id @default(uuid()) @db.Uuid
+  name        String                   @db.VarChar(120)
+  slug        String                   @unique @db.VarChar(80)
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(3)
+  memberships OrganizationMembership[]
+  roles       Role[]
+  teams       Team[]
+  invitations Invitation[]
+  setting     OrganizationSetting?
+  auditLogs   AuditLog[]
+}
+
+model OrganizationMembership {
+  id              String           @id @default(uuid()) @db.Uuid
+  organizationId  String           @db.Uuid
+  userId          String           @db.Uuid
+  roleId          String           @db.Uuid
+  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role            Role             @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
+  teamMemberships TeamMembership[]
+  sentInvitations Invitation[]
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId, id])
+  @@index([userId])
+  @@index([organizationId, roleId])
+}
+
+model Role {
+  id             String                   @id @default(uuid()) @db.Uuid
+  organizationId String                   @db.Uuid
+  key            RoleKey
+  name           String                   @db.VarChar(80)
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime                 @updatedAt @db.Timestamptz(3)
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions    RolePermission[]
+  memberships    OrganizationMembership[]
+  invitations    Invitation[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, key])
+  @@unique([organizationId, name])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique @db.VarChar(100)
+  description String           @db.VarChar(240)
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  organizationId String     @db.Uuid
+  roleId         String     @db.Uuid
+  permissionId   String     @db.Uuid
+  role           Role       @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([organizationId, roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Team {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  name           String           @db.VarChar(100)
+  description    String?          @db.VarChar(500)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        TeamMembership[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+}
+
+model TeamMembership {
+  id                       String                 @id @default(uuid()) @db.Uuid
+  organizationId           String                 @db.Uuid
+  teamId                   String                 @db.Uuid
+  organizationMembershipId String                 @db.Uuid
+  createdAt                DateTime               @default(now()) @db.Timestamptz(3)
+  team                     Team                   @relation(fields: [organizationId, teamId], references: [organizationId, id], onDelete: Cascade)
+  membership               OrganizationMembership @relation(fields: [organizationId, organizationMembershipId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([teamId, organizationMembershipId])
+  @@index([organizationId, organizationMembershipId])
+}
+
+model Invitation {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  organizationId      String                 @db.Uuid
+  email               String                 @db.VarChar(320)
+  roleId              String                 @db.Uuid
+  inviterMembershipId String                 @db.Uuid
+  tokenHash           String                 @unique @db.VarChar(64)
+  expiresAt           DateTime               @db.Timestamptz(3)
+  acceptedAt          DateTime?              @db.Timestamptz(3)
+  revokedAt           DateTime?              @db.Timestamptz(3)
+  createdAt           DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime               @updatedAt @db.Timestamptz(3)
+  organization        Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role                Role                   @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
+  inviter             OrganizationMembership @relation(fields: [organizationId, inviterMembershipId], references: [organizationId, id], onDelete: Restrict)
+
+  @@unique([organizationId, email])
+  @@index([organizationId, roleId])
+  @@index([organizationId, inviterMembershipId])
+  @@index([expiresAt])
+}
+
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.VarChar(64)
+  userAgent  String?   @db.VarChar(500)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  lastSeenAt DateTime  @default(now()) @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model UserPreference {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @db.Uuid
+  theme            Theme    @default(SYSTEM)
+  locale           String   @default("en") @db.VarChar(20)
+  timeZone         String   @default("UTC") @db.VarChar(80)
+  sidebarCollapsed Boolean  @default(false)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OrganizationSetting {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @unique @db.Uuid
+  defaultLocale  String       @default("en") @db.VarChar(20)
+  timeZone       String       @default("UTC") @db.VarChar(80)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  actorUserId    String?      @db.Uuid
+  action         String       @db.VarChar(100)
+  resourceType   String       @db.VarChar(80)
+  resourceId     String?      @db.Uuid
+  metadata       Json?
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt(sort: Desc), id])
+  @@index([organizationId, action])
+  @@index([actorUserId])
+}
