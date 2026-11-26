@@ -1,27 +1,71 @@
 import { z } from 'zod';
 
-const environmentSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'test', 'production'])
-    .default('development'),
-  API_HOST: z.string().min(1).default('127.0.0.1'),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(4100),
-  WEB_ORIGIN: z.url().refine((value) => {
-    const url = new URL(value);
-    return ['http:', 'https:'].includes(url.protocol) && value === url.origin;
-  }, 'Must be an exact HTTP(S) origin without a trailing slash'),
-  DATABASE_URL: z
-    .url()
-    .refine((value) =>
-      ['postgres:', 'postgresql:'].includes(new URL(value).protocol),
-    ),
-  REDIS_URL: z
-    .url()
-    .refine((value) => ['redis:', 'rediss:'].includes(new URL(value).protocol)),
-  LOG_LEVEL: z
-    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
-    .default('info'),
-});
+const environmentSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(['development', 'test', 'production'])
+      .default('development'),
+    API_HOST: z.string().min(1).default('127.0.0.1'),
+    API_PORT: z.coerce.number().int().min(1).max(65535).default(4100),
+    WEB_ORIGIN: z.url().refine((value) => {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) && value === url.origin;
+    }, 'Must be an exact HTTP(S) origin without a trailing slash'),
+    DATABASE_URL: z
+      .url()
+      .refine((value) =>
+        ['postgres:', 'postgresql:'].includes(new URL(value).protocol),
+      ),
+    REDIS_URL: z
+      .url()
+      .refine((value) =>
+        ['redis:', 'rediss:'].includes(new URL(value).protocol),
+      ),
+    AUTH_SECRET: z
+      .string()
+      .regex(
+        /^[a-f0-9]{64}$/,
+        'Must be 32 random bytes encoded as lowercase hex',
+      ),
+    AUTH_RATE_NAMESPACE: z
+      .string()
+      .regex(/^[a-zA-Z0-9:_-]{1,100}$/)
+      .default('crm:auth'),
+    SMTP_HOST: z.string().min(1).default('127.0.0.1'),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(51025),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    SMTP_FROM: z.email().default('accounts@crm.local'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+  })
+  .superRefine((config, context) => {
+    if (Boolean(config.SMTP_USER) !== Boolean(config.SMTP_PASSWORD))
+      context.addIssue({
+        code: 'custom',
+        path: ['SMTP_USER'],
+        message: 'SMTP credentials must be supplied together',
+      });
+    if (config.NODE_ENV === 'production') {
+      if (!config.WEB_ORIGIN.startsWith('https://'))
+        context.addIssue({
+          code: 'custom',
+          path: ['WEB_ORIGIN'],
+          message: 'HTTPS is required',
+        });
+      if (
+        !config.SMTP_USER ||
+        config.SMTP_HOST === '127.0.0.1' ||
+        config.SMTP_PORT === 51025
+      )
+        context.addIssue({
+          code: 'custom',
+          path: ['SMTP_HOST'],
+          message: 'Production SMTP configuration is required',
+        });
+    }
+  });
 
 export type AppConfig = z.infer<typeof environmentSchema>;
 export const APP_CONFIG = Symbol('APP_CONFIG');

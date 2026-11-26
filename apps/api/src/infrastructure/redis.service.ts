@@ -21,6 +21,11 @@ export class RedisService implements OnModuleDestroy {
   }
 
   async check(): Promise<boolean> {
+    await this.connect();
+    return (await this.client.ping()) === 'PONG';
+  }
+
+  private async connect(): Promise<void> {
     if (this.client.status === 'wait' || this.client.status === 'end') {
       this.connecting = this.client.connect();
     }
@@ -31,7 +36,29 @@ export class RedisService implements OnModuleDestroy {
         this.connecting = undefined;
       }
     }
-    return (await this.client.ping()) === 'PONG';
+  }
+
+  async consume(
+    key: string,
+    limit: number,
+    seconds: number,
+  ): Promise<{ allowed: boolean; retryAfter: number }> {
+    await this.connect();
+    const result = await this.client.eval(
+      `local n = redis.call('INCR', KEYS[1])
+       if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+       return {n, redis.call('TTL', KEYS[1])}`,
+      1,
+      key,
+      seconds,
+    );
+    if (
+      !Array.isArray(result) ||
+      typeof result[0] !== 'number' ||
+      typeof result[1] !== 'number'
+    )
+      throw new Error('Invalid rate limiter result');
+    return { allowed: result[0] <= limit, retryAfter: Math.max(1, result[1]) };
   }
 
   onModuleDestroy(): void {

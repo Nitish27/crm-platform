@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Request, Response } from 'express';
+import { AuthError } from '../auth/auth-error.js';
 
 @Catch()
 export class ProblemFilter implements ExceptionFilter {
@@ -27,6 +28,8 @@ export class ProblemFilter implements ExceptionFilter {
         : status === 404
           ? 'The requested resource was not found.'
           : 'The request could not be accepted.';
+    if (exception instanceof AuthError && exception.retryAfter)
+      response.setHeader('Retry-After', exception.retryAfter);
     response
       .status(status)
       .type('application/problem+json')
@@ -34,7 +37,13 @@ export class ProblemFilter implements ExceptionFilter {
         type: 'about:blank',
         title,
         status,
-        detail,
+        detail: exception instanceof AuthError ? exception.detail : detail,
+        ...(exception instanceof AuthError
+          ? {
+              code: exception.code,
+              ...(exception.fields ? { fields: exception.fields } : {}),
+            }
+          : {}),
         // Mounted routers shorten path; originalUrl preserves the full public route.
         instance: request.originalUrl.split('?')[0],
         requestId: String(request.id ?? randomUUID()),
