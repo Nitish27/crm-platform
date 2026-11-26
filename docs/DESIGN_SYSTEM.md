@@ -2,25 +2,68 @@
 
 ## Direction
 
-Create a quiet, precise workspace inspired by the interaction quality of Linear, Attio, and Stripe. Prefer typography, alignment, useful density, and clear hierarchy over decorative cards or gradients. Brand naming is pending.
+Create a quiet, precise workspace inspired by the interaction quality of Linear, Attio, and Stripe. Prefer typography, alignment, useful density, and clear hierarchy. Brand naming is pending. Milestone 1.2 delivers a shared system and application shell; the Overview retains real service diagnostics while customer workspace flows remain pending.
 
-Semantic CSS tokens in `apps/web/src/styles.css` define application background, surfaces, foreground, muted foreground, borders, accent, focus, and feedback colors. Tailwind maps to these tokens. Use a 4px spacing rhythm, moderate radii, restrained shadows, and consistent Lucide icons. The initial font stack is local system sans; selecting and self-hosting the final font belongs to milestone 1.2.
+## Tokens and typography
 
-## Foundation screen
+`packages/ui/src/styles.css` is the token source and shared component stylesheet. `apps/web/src/styles.css` imports it, maps Tailwind tokens, and loads scoped shell/layout/feature styles. Light tokens are the default; `:root[data-theme='dark']` provides explicit dark values.
 
-Milestone 1.1 provides a responsive development entry screen with live API readiness, individual dependency states, retry, and automatic light/dark appearance using the system preference. Status uses text as well as color. No customer records or sales statistics are fabricated. The full application shell, persistent theme preference, command palette, and reusable Radix/shadcn components belong to milestone 1.2.
+| Purpose             | Tokens                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Surfaces            | `--background`, `--surface`, `--elevated`, `--sidebar`, `--muted-surface`                                        |
+| Text                | `--foreground`, `--secondary-foreground`, `--muted`, `--primary-foreground`                                      |
+| Interaction         | `--border`, `--input`, `--hover`, `--accent`, `--accent-subtle`, `--focus`                                       |
+| Feedback            | `--success`, `--warning`, `--error`, `--info`, and matching `-subtle` values                                     |
+| Data visualization  | `--chart-1` through `--chart-5`                                                                                  |
+| Geometry and motion | `--space-unit`, `--radius-sm`, `--radius`, `--radius-lg`, `--shadow-sm`, `--shadow-overlay`, `--motion-duration` |
 
-## Required interaction standards
+Geist Variable is self-hosted through `@fontsource-variable/geist`; no remote font request is required. The supplied license is at `apps/web/public/fonts/geist-LICENSE.txt`. Use the four-pixel spacing rhythm, 16px body text, at least 14px task labels, consistent Lucide icons, and semantic colors. Keep task status understandable through text as well as color. Reduced-motion preferences disable nonessential animation.
 
-- Semantic landmarks, visible focus, descriptive labels, and keyboard access.
-- At least 16px body text and 14px task-critical labels.
-- Accessible status feedback and error messages with a recovery action.
-- Respect `prefers-reduced-motion`.
-- Design mobile composition intentionally; avoid horizontal page overflow.
-- Validate WCAG 2.2 AA contrast when each theme/component is added.
-- Use dialogs for short tasks, dedicated pages for complex workflows, and panels for contextual editing.
-- Never expose a link to an unimplemented destination.
+## Shared components
 
-## Future component acceptance
+Import components from `@crm/ui`. Locally owned shadcn-style source lives in `packages/ui/src/components`, with Radix providing keyboard, focus, and portal behavior. `components.json` records the local ownership convention. Match existing semantic classes when adding components.
 
-Each component needs appropriate loading, empty, error, disabled, hover, focus, and success states. The later theme provider must support light/dark/system preferences without flashing. Browser review at desktop and mobile widths is required before claiming a screen visually complete.
+Available primitives include Button, Input/Label, Dialog/Sheet, Tooltip, RadioGroup, Switch, Skeleton, StatusMessage, and EmptyState. The package also exports cmdk Command, Radix DropdownMenu, Sonner Toaster/toast, and `cn`. Button variants are `default` (primary), `secondary`, `ghost`, and `destructive`; sizes are `default`, `sm`, and `icon`. Buttons default to `type="button"`; forms must request submit explicitly. Use `asChild` for a navigational link.
+
+```tsx
+import { Button, StatusMessage } from '@crm/ui';
+
+<StatusMessage title="Preferences saved">
+  Your appearance choice is available on this device.
+</StatusMessage>;
+<Button variant="secondary" onClick={retry}>
+  Try again
+</Button>;
+```
+
+Label every field and icon-only control. Dialogs need a title, description, and sensible initial focus; use the shared portal content. Loading, empty, recoverable error, disabled, and success states have working examples in the interface kit. Toasts describe the action actually completed.
+
+## Appearance and persistence
+
+The Appearance page saves immediately. `features/appearance/preferences.ts` validates and whitelists the versioned `crm:appearance` browser value:
+
+```json
+{ "version": 1, "theme": "system", "sidebarCollapsed": false }
+```
+
+Supported choices are `light`, `dark`, and `system`. Invalid, corrupt, or future-version data falls back to system theme and expanded navigation. The blocking `public/theme-init.js` resolves the initial theme before application modules run; `ThemeProvider` keeps the document theme, color scheme, and theme-color metadata current. Its validation must stay consistent with the preference parser.
+
+The Zustand store preserves both preferences on updates and synchronizes storage changes/clears across same-origin tabs. System mode follows media-query changes. Blocked storage keeps the controls usable in memory and reports that changes last for the session. These are device-local visual preferences, with no identity, organization, permission, or server state.
+
+## Shell and routes
+
+`AppShell` provides the skip link, main landmark, topbar, breadcrumbs, sidebar, and command dialog. Navigation shows only functional destinations: `/` (Overview), `/settings/appearance` (Appearance), and `/design-system` (Interface kit). Page transitions update the document title and focus the new heading. Route loading, failure with retry/reload, and unknown-location recovery have explicit states.
+
+At widths below 900px, navigation becomes a modal sheet with focus trapping and Escape/close behavior. Desktop navigation supports a persistent compact mode with tooltips. Crossing into desktop closes the sheet. Opening commands from the sheet and navigating between pages preserve sensible focus ownership.
+
+Cmd+K or Ctrl+K toggles the lazy-loaded command palette. Search filters real page and theme actions; arrow keys select, Enter activates, and Escape closes. The palette traps focus, restores its trigger, and displays an empty result state. Mobile navigation and dialogs render through portals.
+
+`AuthLayout` is a reusable branded/content frame with responsive mobile composition. Its only current consumer is the explicitly labeled preview inside the Interface kit. Authentication forms/routes and account, organization, notification, and permission-aware controls await their actual backend milestones.
+
+## Verification and future acceptance
+
+Behavioral and browser tests cover persistence, pre-paint theming with app modules blocked, system preference changes, cross-tab/clear events, corrupt/blocked storage, keyboard actions, focus traps/restoration, route failure recovery, and real health loading/retry. The same 48 desktop/mobile Chromium cases pass against development and the production web build.
+
+Axe checks find no violations in tested WCAG A/AA rules across all three pages in both themes and tested overlays. Screenshots were inspected on desktop/mobile, including the authentication preview, command palette, and 320px navigation. Reflow is checked at 320px, 640px (200% equivalent viewport), and 768px. Native browser zoom and manual VoiceOver/NVDA checks have not been performed; automated scans do not establish complete accessibility conformance.
+
+For future features, continue semantic landmarks, visible focus, descriptive labels, adequate contrast, reduced motion, responsive composition, and complete feedback states. Use dialogs for short tasks, dedicated pages for complex workflows, and panels for contextual editing. Expose navigation when the destination actually works.

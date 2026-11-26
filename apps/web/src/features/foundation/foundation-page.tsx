@@ -4,21 +4,20 @@ import { ServiceHealth } from './service-health';
 const nextSteps = [
   {
     icon: Blocks,
-    title: 'A considered workspace',
-    description:
-      'A flexible design system, intuitive navigation, and an interface that stays out of your way.',
+    title: 'Secure access',
+    description: 'Verified accounts and secure sessions for every workspace.',
   },
   {
     icon: ShieldCheck,
-    title: 'Secure from the start',
+    title: 'Bring your team together',
     description:
-      'Account security, verified access, and clear boundaries between every organization.',
+      'Create organizations, invite teammates, and choose who can do what.',
   },
   {
     icon: Users,
-    title: 'Better, together',
+    title: 'Make space for your work',
     description:
-      'Bring your team into one workspace with invitations, roles, and the right permissions.',
+      'Personal settings, workspace preferences, and useful activity history.',
   },
 ];
 

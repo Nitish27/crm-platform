@@ -1,9 +1,9 @@
 # Execution state
 
 - Current phase: 1, SaaS foundation.
-- Completed plan: `plans/01-01-PLAN.md`, milestone 1.1.
-- Completed tasks: repository/toolchain/docs; database/API foundation; web entry/CI/verification.
-- Verification: 11 API/web tests, 7 real database integration tests, 12 desktop/mobile end-to-end tests; accessibility scans and builds passed.
-- Stable checkpoint: locally runnable foundation, with full handoff in `docs/PROGRESS.md`.
-- In progress: milestone 1.2 (`plans/01-02-PLAN.md`). Shared UI and appearance controls implemented; theme persistence/system-switch browser acceptance passed on desktop/mobile. Next: reusable shell, mobile navigation, command palette, and component guide. Route splitting will keep optional UI off the initial bundle.
+- Completed plans: `plans/01-01-PLAN.md` (1.1) and `plans/01-02-PLAN.md` (1.2), all tasks locally verified.
+- Completed milestone 1.2: shared UI/tokens, persistent appearance, responsive shell, accessible command palette, interactive interface kit, and reusable authentication layout preview.
+- Verification: 18 API/web tests, 7 real PostgreSQL integration tests, and 48 desktop/mobile browser cases passing against each of the development server and built web preview. Builds, lint, type checks, accessibility scans, screenshots, and development smoke check passed; formatting is checked at handoff.
+- Stable checkpoint: `feat/design-system-shell`, with full handoff in `docs/PROGRESS.md` and `plans/01-02-SUMMARY.md`.
+- Next milestone: 1.3, authentication. Authentication, tenant context, authorization/team operations, customer workspace/settings, and CRM features remain pending. Do not begin the next milestone without the user's instruction.
 - Open external decisions: brand/domain, remote repository, production hosting/provider budget.

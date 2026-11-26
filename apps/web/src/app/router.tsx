@@ -35,6 +35,14 @@ export const router = createRouter({
         'AppearancePage',
       ),
     }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/design-system',
+      component: lazyRouteComponent(
+        () => import('../features/design-system/design-system-page'),
+        'DesignSystemPage',
+      ),
+    }),
   ]),
   defaultPreload: 'intent',
   defaultPendingComponent: PageSkeleton,

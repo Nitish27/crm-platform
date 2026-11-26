@@ -4,6 +4,7 @@ import {
   Check,
   CircleAlert,
   Database,
+  LoaderCircle,
   Radio,
   RefreshCw,
   Server,
@@ -55,7 +56,9 @@ export function ServiceHealth() {
         <span
           className={`health-symbol ${!isError && data?.status === 'ok' ? 'healthy' : ''}`}
         >
-          {!isError && data?.status === 'ok' ? (
+          {isPending ? (
+            <LoaderCircle size={20} className="spin" aria-hidden="true" />
+          ) : !isError && data?.status === 'ok' ? (
             <Check size={20} />
           ) : (
             <CircleAlert size={20} />

@@ -1,4 +1,4 @@
-import { LayoutGrid, Palette } from 'lucide-react';
+import { Blocks, LayoutGrid, Palette } from 'lucide-react';
 
 export const navigationItems = [
   {
@@ -12,6 +12,12 @@ export const navigationItems = [
     title: 'Appearance',
     command: 'Go to appearance',
     icon: Palette,
+  },
+  {
+    to: '/design-system' as const,
+    title: 'Interface kit',
+    command: 'Go to interface kit',
+    icon: Blocks,
   },
 ];
 

@@ -52,10 +52,19 @@ pnpm test:integration
 pnpm build
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm test:e2e:preview
 pnpm format:check
 ```
 
-`test:integration` validates the dedicated test URL, deploys migrations there, tests real foreign-key rejection, and cleans up only its own records. It never resets the application database. Playwright starts its own app servers on the normal development ports; stop a separate `pnpm dev` first. CI runs the same checks with disposable PostgreSQL and Redis services.
+`test:integration` validates the dedicated test URL, deploys migrations there, tests real foreign-key rejection, and cleans up only its own records. It never resets the application database. Playwright starts its own app servers on the normal development ports; stop a separate `pnpm dev` first. `test:e2e` uses Vite development; `test:e2e:preview` runs the same suite against the previously built web assets. Build before either browser run because both start the compiled API. CI is configured for both runs with disposable PostgreSQL and Redis services.
+
+## UI development
+
+The available routes are `/`, `/settings/appearance`, and `/design-system`. Use Cmd+K or Ctrl+K for navigation/theme commands. Desktop navigation supports a compact mode; mobile uses a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
+
+`pnpm dev` watches both shared packages as well as the apps. When running an app by itself, build its shared dependencies first (`pnpm --filter @crm/contracts build` and `pnpm --filter @crm/ui build`). Edit shared components in `packages/ui/src/components` and tokens in `packages/ui/src/styles.css`; the web stylesheet imports the shared CSS directly. The component guide exercises real controls and the auth layout without a fake sign-in flow.
+
+Browser artifacts are ignored under `test-results/` and `playwright-report/`. The visual suite saves page/theme screenshots, a 320px drawer view, authentication-layout captures, and a command accessibility-tree snapshot. The latest browser run replaces the previous report.
 
 ## Troubleshooting
 

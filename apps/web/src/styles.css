@@ -2,7 +2,9 @@
 @import '../../../packages/ui/src/styles.css';
 @import './features/appearance/appearance.css';
 @import './features/foundation/foundation.css';
+@import './features/design-system/design-system.css';
 @import './app/shell.css';
+@import './app/layouts/auth-layout.css';
 @source '../../../packages/ui/src';
 
 @theme inline {
