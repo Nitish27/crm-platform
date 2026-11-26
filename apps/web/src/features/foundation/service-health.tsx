@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Button, Skeleton } from '@crm/ui';
 import {
   Check,
   CircleAlert,
@@ -84,13 +85,15 @@ export function ServiceHealth() {
               <span>{description}</span>
             </div>
             <span className={`service-state ${state ?? 'unknown'}`}>
-              {state === 'up'
-                ? 'Connected'
-                : state === 'down'
-                  ? 'Unavailable'
-                  : isPending
-                    ? 'Checking'
-                    : 'Unknown'}
+              {isPending ? (
+                <Skeleton className="service-state-skeleton" />
+              ) : state === 'up' ? (
+                'Connected'
+              ) : state === 'down' ? (
+                'Unavailable'
+              ) : (
+                'Unknown'
+              )}
             </span>
           </li>
         ))}
@@ -101,8 +104,9 @@ export function ServiceHealth() {
             ? `Checked ${new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
             : 'Checks every 30 seconds'}
         </span>
-        <button
-          className="refresh-button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => void refetch()}
           disabled={isFetching}
         >
@@ -112,7 +116,7 @@ export function ServiceHealth() {
             aria-hidden="true"
           />
           {isFetching ? 'Checking…' : 'Check again'}
-        </button>
+        </Button>
       </div>
     </section>
   );

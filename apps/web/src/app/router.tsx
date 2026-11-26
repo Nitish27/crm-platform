@@ -2,19 +2,21 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  Outlet,
+  lazyRouteComponent,
 } from '@tanstack/react-router';
 import { FoundationPage } from '../features/foundation/foundation-page';
-import { AppearancePage } from '../features/appearance/appearance-page';
+import { AppShell } from './layouts/app-shell';
+import { PageSkeleton } from './components/page-skeleton';
+import { RouteError } from './components/route-error';
 
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: AppShell,
   notFoundComponent: () => (
-    <main className="not-found">
-      <h1>Page not found</h1>
+    <div className="not-found">
+      <h1 tabIndex={-1}>Page not found</h1>
       <p>This destination is not available.</p>
       <a href="/">Return to overview</a>
-    </main>
+    </div>
   ),
 });
 const overviewRoute = createRoute({
@@ -28,9 +30,15 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/settings/appearance',
-      component: AppearancePage,
+      component: lazyRouteComponent(
+        () => import('../features/appearance/appearance-page'),
+        'AppearancePage',
+      ),
     }),
   ]),
+  defaultPreload: 'intent',
+  defaultPendingComponent: PageSkeleton,
+  defaultErrorComponent: RouteError,
 });
 
 declare module '@tanstack/react-router' {
