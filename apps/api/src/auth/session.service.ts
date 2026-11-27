@@ -11,6 +11,7 @@ import { verifyPassword } from './password.js';
 export type SessionContext = {
   id: string;
   userId: string;
+  activeOrganizationId: string | null;
   user: AccountUser;
   expiresAt: Date;
 };
@@ -43,9 +44,15 @@ export class SessionService {
         where: { tokenHash: hashToken(previousToken), revokedAt: null },
         data: { revokedAt: new Date() },
       });
+    const membership = await tx.organizationMembership.findFirst({
+      where: { userId: user.id },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { organizationId: true },
+    });
     const row = await tx.session.create({
       data: {
         userId: user.id,
+        activeOrganizationId: membership?.organizationId ?? null,
         tokenHash: hashToken(token),
         userAgent: userAgent.slice(0, 500),
         expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS),
@@ -56,6 +63,7 @@ export class SessionService {
       context: {
         id: row.id,
         userId: user.id,
+        activeOrganizationId: row.activeOrganizationId,
         user: presentUser(user),
         expiresAt: row.expiresAt,
       },
@@ -103,6 +111,7 @@ export class SessionService {
     return {
       id: row.id,
       userId: row.userId,
+      activeOrganizationId: row.activeOrganizationId,
       user: presentUser(row.user),
       expiresAt: row.expiresAt,
     };
@@ -137,7 +146,7 @@ export class SessionService {
       });
   }
 
-  private async requireActive(
+  async assertActive(
     tx: Prisma.TransactionClient,
     context: SessionContext,
   ): Promise<void> {
@@ -158,7 +167,7 @@ export class SessionService {
   async revoke(context: SessionContext, id: string): Promise<void> {
     await this.database.client.$transaction(async (tx) => {
       await lockAccount(tx, context.userId);
-      await this.requireActive(tx, context);
+      await this.assertActive(tx, context);
       const owned = await tx.session.findFirst({
         where: { id, userId: context.userId },
         select: { id: true },
@@ -180,7 +189,7 @@ export class SessionService {
       throw new AuthError('INVALID_CREDENTIALS');
     await this.database.client.$transaction(async (tx) => {
       await lockAccount(tx, context.userId);
-      await this.requireActive(tx, context);
+      await this.assertActive(tx, context);
       const current = await tx.user.findUniqueOrThrow({
         where: { id: context.userId },
         select: { passwordHash: true },

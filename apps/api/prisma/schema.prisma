@@ -38,6 +38,7 @@ model User {
   preference          UserPreference?
   auditLogs           AuditLog[]
   mailDeliveries      MailDelivery[]
+  organizationCreations OrganizationCreation[]
 }
 
 model MailDelivery {
@@ -68,6 +69,8 @@ model Organization {
   invitations Invitation[]
   setting     OrganizationSetting?
   auditLogs   AuditLog[]
+  activeSessions Session[]
+  creationRecord OrganizationCreation?
 }
 
 model OrganizationMembership {
@@ -183,9 +186,24 @@ model Session {
   lastSeenAt DateTime  @default(now()) @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeOrganizationId String? @db.Uuid
+  activeOrganization Organization? @relation(fields: [activeOrganizationId], references: [id], onDelete: SetNull)
 
   @@index([userId, expiresAt])
   @@index([expiresAt])
+  @@index([activeOrganizationId])
+}
+
+model OrganizationCreation {
+  userId String @db.Uuid
+  requestKey String @db.Uuid
+  organizationId String @unique @db.Uuid
+  requestHash String @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, requestKey])
 }
 
 model EmailVerificationToken {

@@ -1,4 +1,4 @@
-import { HttpException } from '@nestjs/common';
+import { SafeProblem } from '../common/safe-problem.js';
 import type { AuthErrorCode } from '@crm/contracts';
 
 const problems: Record<AuthErrorCode, { status: number; detail: string }> = {
@@ -31,15 +31,13 @@ const problems: Record<AuthErrorCode, { status: number; detail: string }> = {
   },
 };
 
-export class AuthError extends HttpException {
-  readonly detail: string;
+export class AuthError extends SafeProblem<AuthErrorCode> {
   constructor(
-    readonly code: AuthErrorCode,
-    readonly fields?: Record<string, string>,
-    readonly retryAfter?: number,
+    code: AuthErrorCode,
+    fields?: Record<string, string>,
+    retryAfter?: number,
   ) {
     const problem = problems[code];
-    super(problem.detail, problem.status);
-    this.detail = problem.detail;
+    super(code, problem.status, problem.detail, fields, retryAfter);
   }
 }

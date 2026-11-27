@@ -19,5 +19,6 @@ import { SessionGuard } from './session.guard.js';
     SessionService,
     SessionGuard,
   ],
+  exports: [SessionService, SessionGuard, AuthCookies, RateLimiter],
 })
 export class AuthModule {}
