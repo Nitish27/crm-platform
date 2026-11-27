@@ -27,6 +27,7 @@ model User {
   email                 String                   @unique @db.VarChar(320)
   name                  String                   @db.VarChar(100)
   avatarUrl             String?
+  profileRevision       Int                      @default(0)
   passwordHash          String
   emailVerifiedAt       DateTime?                @db.Timestamptz(3)
   createdAt             DateTime                 @default(now()) @db.Timestamptz(3)
@@ -244,15 +245,19 @@ model PasswordResetToken {
 }
 
 model UserPreference {
-  id               String   @id @default(uuid()) @db.Uuid
-  userId           String   @unique @db.Uuid
-  theme            Theme    @default(SYSTEM)
-  locale           String   @default("en") @db.VarChar(20)
-  timeZone         String   @default("UTC") @db.VarChar(80)
-  sidebarCollapsed Boolean  @default(false)
-  createdAt        DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @unique @db.Uuid
+  theme             Theme     @default(SYSTEM)
+  locale            String    @default("en") @db.VarChar(20)
+  timeZone          String    @default("UTC") @db.VarChar(80)
+  sidebarCollapsed  Boolean   @default(false)
+  teamNotifications Boolean   @default(true)
+  revision          Int       @default(0)
+  reviewedAt        DateTime? @db.Timestamptz(3)
+  appearanceSavedAt DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model OrganizationSetting {
@@ -260,6 +265,8 @@ model OrganizationSetting {
   organizationId String       @unique @db.Uuid
   defaultLocale  String       @default("en") @db.VarChar(20)
   timeZone       String       @default("UTC") @db.VarChar(80)
+  revision       Int          @default(0)
+  reviewedAt     DateTime?    @db.Timestamptz(3)
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

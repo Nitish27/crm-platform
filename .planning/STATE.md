@@ -2,6 +2,8 @@
 
 Active milestone **1.6 — Settings and audit**, authorized and in progress on `feat/settings-audit`. ADR 0006 and plans 1.6A–D define implementation and acceptance. The entries below are the completed 1.5 baseline until final 1.6 verification. CRM remains pending.
 
+Plan 1.6A task 1 is implemented: strict account/profile/preferences/appearance-default APIs, workspace General read/update, revision conflicts and Owner/Admin organization.update/audit.read backfill. New settings tests pass **11 scenarios**; full integration **62**, unit/HTTP **39**, schema/lint/types pass. Migrations 006/007 applied only to the isolated test DB so far. Notification/checklist/home, audit coverage/readers, frontend and final acceptance remain.
+
 - Current phase: **1 — SaaS foundation**, still in progress.
 - Completed locally: **1.1–1.5**, including roles, permissions, invitations, member administration and teams. Plans 1.5A–D are delivered.
 - Branch: `feat/roles-permissions-teams`. Handoff: [Progress](../docs/PROGRESS.md), [Authorization](../docs/AUTHORIZATION.md), [Authorization review](../docs/AUTHORIZATION_REVIEW.md), ADR 0005 and [1.5 summary](plans/01-05-SUMMARY.md).

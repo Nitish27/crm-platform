@@ -7,6 +7,7 @@ import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { CollaborationModule } from './collaboration/collaboration.module.js';
+import { SettingsModule } from './settings/settings.module.js';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { CollaborationModule } from './collaboration/collaboration.module.js';
     AuthModule,
     OrganizationsModule,
     CollaborationModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}
