@@ -901,4 +901,240 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       });
     }
   });
+  async function createTeam(index: number, name: string, id = organizationId) {
+    const response = await signed(await login(index), path('teams', id), {
+      name,
+      description: 'A real workspace team',
+    });
+    expect(response.status).toBe(201);
+    return response.body.team as {
+      id: string;
+      name: string;
+      memberCount: number;
+    };
+  }
+  it('supports authorized team create, edit, details, idempotent assignment, removal and deletion', async () => {
+    const team = await createTeam(3, 'Growth');
+    expect(
+      (
+        await signed(
+          await login(3),
+          path(`teams/${team.id}`),
+          { name: 'Growth updated', description: 'Updated description' },
+          'patch',
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await (
+          await login(5)
+        )
+          .get(`/api/v1/${path(`teams/${team.id}`)}`)
+          .expect(200)
+      ).body.team.name,
+    ).toBe('Growth updated');
+    for (let attempt = 0; attempt < 2; attempt++)
+      expect(
+        (
+          await signed(
+            await login(3),
+            path(`teams/${team.id}/members/${memberships[4]}`),
+            {},
+            'put',
+          )
+        ).status,
+      ).toBe(200);
+    expect(
+      await db.teamMembership.count({
+        where: { teamId: team.id, organizationId },
+      }),
+    ).toBe(1);
+    const people = await (
+      await login(5)
+    )
+      .get(`/api/v1/${path(`teams/${team.id}/members`)}`)
+      .expect(200);
+    expect(people.body.members[0].membershipId).toBe(memberships[4]);
+    expect(
+      (
+        await (
+          await login(3)
+        )
+          .get(`/api/v1/${path(`teams/${team.id}`)}`)
+          .expect(200)
+      ).body.team.memberCount,
+    ).toBe(1);
+    expect(
+      (
+        await signed(
+          await login(3),
+          path(`teams/${team.id}/members/${memberships[4]}`),
+          {},
+          'delete',
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await signed(await login(3), path(`teams/${team.id}`), {}, 'delete'))
+        .status,
+    ).toBe(200);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path(`teams/${team.id}`)}`)
+      .expect(404);
+  });
+  it('keeps read-only roles read-only and rejects unvalidated team identity fields', async () => {
+    const team = await createTeam(0, 'Read only');
+    await (await login(4)).get(`/api/v1/${path('teams')}`).expect(200);
+    await request(app.getHttpServer())
+      .get(`/api/v1/${path('teams')}`)
+      .expect(401);
+    expect(
+      (await signed(await login(4), path('teams'), { name: 'Denied' })).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(
+          await login(5),
+          path(`teams/${team.id}`),
+          { name: 'Denied' },
+          'patch',
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (await signed(await login(5), path(`teams/${team.id}`), {}, 'delete'))
+        .status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(
+          await login(4),
+          path(`teams/${team.id}/members/${memberships[4]}`),
+          {},
+          'put',
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(
+          await login(4),
+          path(`teams/${team.id}/members/${memberships[4]}`),
+          {},
+          'delete',
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(await login(0), path('teams'), {
+          name: 'Injected',
+          organizationId: foreignId,
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await signed(await login(0), path('teams'), { name: '' })).status,
+    ).toBe(400);
+  });
+  it('denies foreign teams, members and cursors independently of forged headers', async () => {
+    const own = await createTeam(0, 'Own team');
+    const foreign = await createTeam(1, 'Foreign team', foreignId);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path(`teams/${foreign.id}`)}`)
+      .set('X-Organization-Id', foreignId)
+      .expect(404);
+    await (
+      await login(1)
+    )
+      .get(`/api/v1/${path(`teams/${own.id}`)}`)
+      .expect(404);
+    expect(
+      (
+        await signed(
+          await login(0),
+          path(`teams/${own.id}/members/${foreignMembership}`),
+          {},
+          'put',
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (await signed(await login(0), path(`teams/${foreign.id}`), {}, 'delete'))
+        .status,
+    ).toBe(404);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}?cursor=${foreign.id}`)
+      .expect(400);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}?limit=10000`)
+      .expect(400);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}?organizationId=${foreignId}`)
+      .expect(400);
+    const listing = await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}`)
+      .expect(200);
+    expect(
+      listing.body.teams.some((row: { id: string }) => row.id === foreign.id),
+    ).toBe(false);
+  });
+  it('reports safe team name conflicts and bounded searched team-member pages', async () => {
+    const team = await createTeam(0, 'Duplicate');
+    const duplicate = await signed(await login(0), path('teams'), {
+      name: 'Duplicate',
+    });
+    expect(duplicate.status).toBe(409);
+    expect(duplicate.body.code).toBe('TEAM_NAME_UNAVAILABLE');
+    expect(
+      (
+        await signed(
+          await login(0),
+          path(`teams/${team.id}/members/${memberships[4]}`),
+          {},
+          'put',
+        )
+      ).status,
+    ).toBe(200);
+    const matched = await (
+      await login(0)
+    )
+      .get(
+        `/api/v1/${path(`teams/${team.id}/members`)}?q=${encodeURIComponent(emails[4]!)}&limit=1`,
+      )
+      .expect(200);
+    expect(matched.body.total).toBe(1);
+    expect(matched.body.members[0].membershipId).toBe(memberships[4]);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path(`teams/${team.id}/members`)}?cursor=${randomUUID()}`)
+      .expect(400);
+    const page = await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}?limit=1`)
+      .expect(200);
+    expect(page.body.teams).toHaveLength(1);
+    expect(page.body.nextCursor).not.toBeNull();
+    const next = await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('teams')}?limit=1&cursor=${page.body.nextCursor}`)
+      .expect(200);
+    expect(next.body.teams[0].id).not.toBe(page.body.teams[0].id);
+  });
 });

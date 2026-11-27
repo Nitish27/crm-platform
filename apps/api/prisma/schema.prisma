@@ -145,6 +145,7 @@ model Team {
 
   @@unique([organizationId, id])
   @@unique([organizationId, name])
+  @@index([organizationId, createdAt, id])
 }
 
 model TeamMembership {
@@ -158,6 +159,7 @@ model TeamMembership {
 
   @@unique([teamId, organizationMembershipId])
   @@index([organizationId, organizationMembershipId])
+  @@index([organizationId, teamId, createdAt, id])
 }
 
 model Invitation {

@@ -13,6 +13,9 @@ import { InvitationsService } from './invitations.service.js';
 import { InvitationsRepository } from './invitations.repository.js';
 import { InvitationAcceptanceController } from './invitation-acceptance.controller.js';
 import { InvitationAcceptanceService } from './invitation-acceptance.service.js';
+import { TeamsController } from './teams.controller.js';
+import { TeamsService } from './teams.service.js';
+import { TeamsRepository } from './teams.repository.js';
 @Module({
   imports: [
     InfrastructureModule,
@@ -25,6 +28,7 @@ import { InvitationAcceptanceService } from './invitation-acceptance.service.js'
     MembersController,
     InvitationsController,
     InvitationAcceptanceController,
+    TeamsController,
   ],
   providers: [
     CollaborationTransactions,
@@ -33,6 +37,8 @@ import { InvitationAcceptanceService } from './invitation-acceptance.service.js'
     InvitationsService,
     InvitationsRepository,
     InvitationAcceptanceService,
+    TeamsService,
+    TeamsRepository,
   ],
 })
 export class CollaborationModule {}
