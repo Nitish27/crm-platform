@@ -1,0 +1,110 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
+import {
+  CollaborationTransactions,
+  type CollaborationScope,
+} from '../authorization/collaboration-transactions.js';
+import {
+  roleAuthority,
+  roleGrantsInclude,
+} from '../authorization/authorization.service.js';
+import {
+  canAssignRole,
+  canManageRole,
+} from '../authorization/permission-policy.js';
+import { CollaborationError } from '../authorization/collaboration-error.js';
+
+@Injectable()
+export class MembersService {
+  constructor(
+    @Inject(CollaborationTransactions)
+    private readonly transactions: CollaborationTransactions,
+  ) {}
+  private async target(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    id: string,
+  ) {
+    const member = await tx.organizationMembership.findFirst({
+      where: { id, organizationId },
+      include: { role: true },
+    });
+    if (!member) throw new NotFoundException();
+    return member;
+  }
+  private async protectOwner(
+    tx: Prisma.TransactionClient,
+    organizationId: string,
+    key: string,
+  ) {
+    if (
+      key === 'OWNER' &&
+      (await tx.organizationMembership.count({
+        where: { organizationId, role: { key: 'OWNER' } },
+      })) <= 1
+    )
+      throw new CollaborationError('LAST_OWNER');
+  }
+  async changeRole(scope: CollaborationScope, id: string, roleId: string) {
+    return this.transactions.run(scope, 'members.update', async (tx, actor) => {
+      const member = await this.target(tx, scope.tenant.organizationId, id);
+      const role = await tx.role.findFirst({
+        where: { id: roleId, organizationId: scope.tenant.organizationId },
+        include: roleGrantsInclude,
+      });
+      if (!role) throw new NotFoundException();
+      const authority = roleAuthority(actor.role);
+      if (
+        !canManageRole(authority, member.role.key) ||
+        !canAssignRole(authority, roleAuthority(role))
+      )
+        throw new CollaborationError('ROLE_NOT_ASSIGNABLE');
+      if (role.id !== member.roleId) {
+        await this.protectOwner(
+          tx,
+          scope.tenant.organizationId,
+          member.role.key,
+        );
+        await tx.organizationMembership.updateMany({
+          where: {
+            id,
+            organizationId: scope.tenant.organizationId,
+            userId: member.userId,
+          },
+          data: { roleId: role.id },
+        });
+      }
+      return { ok: true as const };
+    });
+  }
+  async remove(scope: CollaborationScope, id: string) {
+    return this.transactions.run(scope, 'members.remove', async (tx, actor) => {
+      const member = await this.target(tx, scope.tenant.organizationId, id);
+      if (!canManageRole(roleAuthority(actor.role), member.role.key))
+        throw new CollaborationError('ROLE_NOT_ASSIGNABLE');
+      await this.protectOwner(tx, scope.tenant.organizationId, member.role.key);
+      // Inviter references restrict deletion. Invalidating records also prevents link reuse.
+      await tx.invitation.deleteMany({
+        where: {
+          organizationId: scope.tenant.organizationId,
+          inviterMembershipId: id,
+        },
+      });
+      await tx.organizationMembership.deleteMany({
+        where: {
+          id,
+          organizationId: scope.tenant.organizationId,
+          userId: member.userId,
+        },
+      });
+      await tx.session.updateMany({
+        where: {
+          userId: member.userId,
+          activeOrganizationId: scope.tenant.organizationId,
+        },
+        data: { activeOrganizationId: null },
+      });
+      return { ok: true as const };
+    });
+  }
+}

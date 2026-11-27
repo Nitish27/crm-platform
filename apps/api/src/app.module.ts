@@ -6,6 +6,7 @@ import { APP_CONFIG, type AppConfig } from './config/environment.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
+import { CollaborationModule } from './collaboration/collaboration.module.js';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { OrganizationsModule } from './organizations/organizations.module.js';
     HealthModule,
     AuthModule,
     OrganizationsModule,
+    CollaborationModule,
   ],
 })
 export class AppModule {}
