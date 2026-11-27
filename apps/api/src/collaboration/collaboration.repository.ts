@@ -26,9 +26,7 @@ export function presentRole(role: {
 }) {
   return { id: role.id, key: role.key, name: role.name };
 }
-export function afterCursor(
-  cursor: { id: string; createdAt: Date } | null,
-): Prisma.OrganizationMembershipWhereInput {
+export function afterCursor(cursor: { id: string; createdAt: Date } | null) {
   return cursor
     ? {
         OR: [

@@ -10,6 +10,8 @@ import { configureApp } from '../src/common/configure-app.js';
 import { DatabaseService } from '../src/infrastructure/database.service.js';
 import { MailService } from '../src/mail/mail.service.js';
 import { hashPassword } from '../src/auth/password.js';
+import { hashToken } from '../src/auth/auth-crypto.js';
+import { decryptMail } from '../src/mail/mail-crypto.js';
 import { workspaceAccessSchema, type RoleKey } from '@crm/contracts';
 
 let safe = false;
@@ -161,6 +163,25 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
   }
   const path = (tail: string, id = organizationId) =>
     `organizations/${id}/${tail}`;
+  async function credential(email: string, id = organizationId) {
+    const invitation = await db.invitation.findFirstOrThrow({
+      where: { organizationId: id, email },
+    });
+    const job = await db.mailDelivery.findFirstOrThrow({
+      where: {
+        organizationId: id,
+        invitationId: invitation.id,
+        payload: { not: null },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    const payload = decryptMail(config.AUTH_SECRET, job.payload!);
+    const token = payload.text.match(/#token=([a-f0-9]{64})/)?.[1];
+    if (!token) throw new Error('Expected a local invitation fragment');
+    expect(invitation.tokenHash).toBe(hashToken(token));
+    expect(job.payload).not.toContain(token);
+    return { invitation, job, token, payload };
+  }
   it('provides current server permissions and assignable roles, with guarded role reference', async () => {
     const owner = workspaceAccessSchema.parse(
       (await (await login(0)).get(`/api/v1/${path('access')}`).expect(200))
@@ -441,6 +462,31 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       });
     }
   });
+  it('queues a scoped invitation without exposing its credential and lists the pending role', async () => {
+    const response = await signed(await login(0), path('invitations'), {
+      email: emails[6],
+      roleId: roles.get('VIEWER'),
+    });
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({ ok: true });
+    const listing = await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('invitations')}`)
+      .expect(200);
+    expect(listing.body.invitations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          email: emails[6],
+          status: 'PENDING',
+          role: expect.objectContaining({ key: 'VIEWER' }),
+        }),
+      ]),
+    );
+    expect(JSON.stringify(listing.body)).not.toMatch(
+      /tokenHash|payload|passwordHash/,
+    );
+  });
   it('rechecks a demoted actor and transaction-time session revocation instead of trusting a cached login', async () => {
     await db.organizationMembership.update({
       where: { id: memberships[2]! },
@@ -477,26 +523,24 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       data: { revokedAt: new Date() },
     });
     await expect(
-      app
-        .get(MembersService)
-        .changeRole(
-          {
-            account: {
-              id: session.id,
-              userId: session.userId,
-              activeOrganizationId: session.activeOrganizationId,
-              expiresAt: session.expiresAt,
-              user: snapshot.user,
-            },
-            tenant: {
-              userId: users[0]!,
-              organizationId,
-              membershipId: memberships[0]!,
-            },
+      app.get(MembersService).changeRole(
+        {
+          account: {
+            id: session.id,
+            userId: session.userId,
+            activeOrganizationId: session.activeOrganizationId,
+            expiresAt: session.expiresAt,
+            user: snapshot.user,
           },
-          memberships[4]!,
-          roles.get('VIEWER')!,
-        ),
+          tenant: {
+            userId: users[0]!,
+            organizationId,
+            membershipId: memberships[0]!,
+          },
+        },
+        memberships[4]!,
+        roles.get('VIEWER')!,
+      ),
     ).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
     expect(
       (
@@ -505,5 +549,356 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
         })
       ).roleId,
     ).toBe(roles.get('MEMBER'));
+  });
+  it('delivers a real invitation and accepts only the matching verified recipient once', async () => {
+    const { invitation, token, job } = await credential(emails[6]!);
+    await app.get(MailService).flush();
+    expect(
+      (await db.mailDelivery.findUniqueOrThrow({ where: { id: job.id } }))
+        .sentAt,
+    ).not.toBeNull();
+    const mail = await fetch(
+      `http://127.0.0.1:58025/api/v1/search?query=${encodeURIComponent(`to:${emails[6]} subject:"Your CRM Platform workspace invitation"`)}`,
+    );
+    expect(
+      ((await mail.json()) as { messages: unknown[] }).messages.length,
+    ).toBeGreaterThan(0);
+    expect(
+      (await signed(await login(1), 'invitations/inspect', { token })).body
+        .code,
+    ).toBe('INVITATION_EMAIL_MISMATCH');
+    await (
+      await login(6)
+    )
+      .post('/api/v1/invitations/accept')
+      .send({ token })
+      .expect(403);
+    const preview = await signed(await login(6), 'invitations/inspect', {
+      token,
+    });
+    expect(preview.status).toBe(200);
+    expect(preview.body.role).toBe('Viewer');
+    const accepted = await signed(await login(6), 'invitations/accept', {
+      token,
+    });
+    expect(accepted.status).toBe(200);
+    expect(accepted.body.organization.id).toBe(organizationId);
+    expect(accepted.body.organization.membership.role.key).toBe('VIEWER');
+    expect(
+      (await db.invitation.findUniqueOrThrow({ where: { id: invitation.id } }))
+        .acceptedAt,
+    ).not.toBeNull();
+    expect(
+      (await (await login(6)).get('/api/v1/organizations')).body
+        .activeOrganization.id,
+    ).toBe(organizationId);
+    expect(
+      (await signed(await login(6), 'invitations/accept', { token })).body.code,
+    ).toBe('INVALID_INVITATION');
+    expect(
+      await db.organizationMembership.count({
+        where: { organizationId, userId: users[6]! },
+      }),
+    ).toBe(1);
+  });
+  it('blocks unauthorized invitation roles, duplicate pending requests and existing members', async () => {
+    const email = `pending-${run}@example.test`;
+    for (const key of ['OWNER', 'ADMIN'] as const)
+      expect(
+        (
+          await signed(await login(2), path('invitations'), {
+            email,
+            roleId: roles.get(key),
+          })
+        ).status,
+      ).toBe(403);
+    expect(
+      (
+        await signed(await login(5), path('invitations'), {
+          email,
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email,
+          roleId: foreignRole,
+        })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email: emails[4],
+          roleId: roles.get('VIEWER'),
+        })
+      ).body.code,
+    ).toBe('ALREADY_MEMBER');
+    expect(
+      (
+        await signed(await login(2), path('invitations'), {
+          email,
+          roleId: roles.get('MEMBER'),
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email,
+          roleId: roles.get('MEMBER'),
+        })
+      ).body.code,
+    ).toBe('INVITATION_PENDING');
+    const listing = await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('invitations')}?limit=1`)
+      .expect(200);
+    expect(listing.body.invitations).toHaveLength(1);
+    await (await login(5)).get(`/api/v1/${path('invitations')}`).expect(403);
+    await (await login(1)).get(`/api/v1/${path('invitations')}`).expect(404);
+    await (
+      await login(0)
+    )
+      .get(`/api/v1/${path('invitations')}?cursor=${randomUUID()}`)
+      .expect(400);
+  });
+  it('rotates resend credentials, consumes concurrent acceptance once and does not overwrite an existing role', async () => {
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email: emails[7],
+          roleId: roles.get('MEMBER'),
+        })
+      ).status,
+    ).toBe(201);
+    const original = await credential(emails[7]!);
+    const resend = await signed(
+      await login(0),
+      path(`invitations/${original.invitation.id}/resend`),
+    );
+    expect(resend.status).toBe(200);
+    const replacement = await credential(emails[7]!);
+    expect(replacement.token).not.toBe(original.token);
+    expect(
+      (
+        await signed(await login(7), 'invitations/inspect', {
+          token: original.token,
+        })
+      ).body.code,
+    ).toBe('INVALID_INVITATION');
+    await db.organizationMembership.create({
+      data: { organizationId, userId: users[7]!, roleId: roles.get('VIEWER')! },
+    });
+    const responses = await Promise.all([
+      signed(await login(7), 'invitations/accept', {
+        token: replacement.token,
+      }),
+      signed(await login(7), 'invitations/accept', {
+        token: replacement.token,
+      }),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      200, 400,
+    ]);
+    expect(
+      (
+        await db.organizationMembership.findFirstOrThrow({
+          where: { organizationId, userId: users[7]! },
+        })
+      ).roleId,
+    ).toBe(roles.get('VIEWER'));
+    expect(
+      await db.mailDelivery.count({
+        where: { invitationId: original.invitation.id, sentAt: null },
+      }),
+    ).toBe(0);
+  });
+  it('revokes and expires invitations and scopes invitation IDs and mail references', async () => {
+    const email = `revoke-${run}@example.test`;
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email,
+          roleId: roles.get('OWNER'),
+        })
+      ).status,
+    ).toBe(201);
+    const issued = await credential(email);
+    expect(
+      (
+        await signed(
+          await login(2),
+          path(`invitations/${issued.invitation.id}/resend`),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(
+          await login(2),
+          path(`invitations/${issued.invitation.id}/revoke`),
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await signed(
+          await login(1),
+          path(`invitations/${issued.invitation.id}/revoke`, foreignId),
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await signed(
+          await login(0),
+          path(`invitations/${issued.invitation.id}/revoke`),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await signed(await login(6), 'invitations/inspect', {
+          token: issued.token,
+        })
+      ).body.code,
+    ).toBe('INVALID_INVITATION');
+    expect(
+      await db.mailDelivery.count({
+        where: { invitationId: issued.invitation.id, sentAt: null },
+      }),
+    ).toBe(0);
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email,
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(201);
+    const expired = await credential(email);
+    await db.invitation.update({
+      where: { id: expired.invitation.id },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+    expect(
+      (
+        await signed(await login(6), 'invitations/accept', {
+          token: expired.token,
+        })
+      ).body.code,
+    ).toBe('INVALID_INVITATION');
+    await expect(
+      db.mailDelivery.create({
+        data: {
+          userId: users[0]!,
+          kind: 'membership-invitation',
+          organizationId: foreignId,
+          invitationId: issued.invitation.id,
+          invitationTokenHash: expired.invitation.tokenHash,
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'P2003' });
+  });
+  it('invalidates issued invitations and pending mail when an inviter is removed', async () => {
+    const email = `removed-inviter-${run}@example.test`;
+    expect(
+      (
+        await signed(await login(2), path('invitations'), {
+          email,
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(201);
+    const issued = await credential(email);
+    expect(
+      (
+        await signed(
+          await login(0),
+          path(`members/${memberships[2]}`),
+          {},
+          'delete',
+        )
+      ).status,
+    ).toBe(200);
+    try {
+      expect(
+        (
+          await signed(await login(6), 'invitations/inspect', {
+            token: issued.token,
+          })
+        ).body.code,
+      ).toBe('INVALID_INVITATION');
+      expect(
+        await db.invitation.count({ where: { id: issued.invitation.id } }),
+      ).toBe(0);
+      expect(
+        await db.mailDelivery.count({
+          where: { invitationId: issued.invitation.id },
+        }),
+      ).toBe(0);
+    } finally {
+      await db.organizationMembership.create({
+        data: {
+          id: memberships[2]!,
+          organizationId,
+          userId: users[2]!,
+          roleId: roles.get('ADMIN')!,
+        },
+      });
+    }
+  });
+  it('revalidates inviter grants before acceptance and SMTP delivery', async () => {
+    const email = `demoted-inviter-${run}@example.test`;
+    expect(
+      (
+        await signed(await login(2), path('invitations'), {
+          email,
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(201);
+    const issued = await credential(email);
+    await db.organizationMembership.update({
+      where: { id: memberships[2]! },
+      data: { roleId: roles.get('VIEWER')! },
+    });
+    try {
+      // Use the matching recipient email without granting a membership.
+      const previous = await db.user.findUniqueOrThrow({
+        where: { id: users[6]! },
+      });
+      await db.user.update({ where: { id: users[6]! }, data: { email } });
+      try {
+        expect(
+          (
+            await signed(await login(6), 'invitations/accept', {
+              token: issued.token,
+            })
+          ).body.code,
+        ).toBe('INVALID_INVITATION');
+      } finally {
+        await db.user.update({
+          where: { id: users[6]! },
+          data: { email: previous.email },
+        });
+      }
+      await app.get(MailService).flush();
+      const job = await db.mailDelivery.findUniqueOrThrow({
+        where: { id: issued.job.id },
+      });
+      expect(job.sentAt).toBeNull();
+      expect(job.payload).toBeNull();
+      expect(job.attempts).toBe(5);
+    } finally {
+      await db.organizationMembership.update({
+        where: { id: memberships[2]! },
+        data: { roleId: roles.get('ADMIN')! },
+      });
+    }
   });
 });

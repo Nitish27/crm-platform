@@ -7,18 +7,32 @@ import { CollaborationTransactions } from '../authorization/collaboration-transa
 import { CollaborationRepository } from './collaboration.repository.js';
 import { MembersService } from './members.service.js';
 import { MembersController } from './members.controller.js';
+import { MailModule } from '../mail/mail.module.js';
+import { InvitationsController } from './invitations.controller.js';
+import { InvitationsService } from './invitations.service.js';
+import { InvitationsRepository } from './invitations.repository.js';
+import { InvitationAcceptanceController } from './invitation-acceptance.controller.js';
+import { InvitationAcceptanceService } from './invitation-acceptance.service.js';
 @Module({
   imports: [
     InfrastructureModule,
     AuthModule,
     OrganizationsModule,
     AuthorizationModule,
+    MailModule,
   ],
-  controllers: [MembersController],
+  controllers: [
+    MembersController,
+    InvitationsController,
+    InvitationAcceptanceController,
+  ],
   providers: [
     CollaborationTransactions,
     CollaborationRepository,
     MembersService,
+    InvitationsService,
+    InvitationsRepository,
+    InvitationAcceptanceService,
   ],
 })
 export class CollaborationModule {}

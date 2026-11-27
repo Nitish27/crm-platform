@@ -10,6 +10,7 @@ import { APP_CONFIG, type AppConfig } from '../config/environment.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { decryptMail, encryptMail, type MailPayload } from './mail-crypto.js';
+import { validInvitationDelivery } from './invitation-mail.js';
 
 @Injectable()
 export class MailService implements OnModuleInit, OnModuleDestroy {
@@ -43,12 +44,18 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
     userId: string,
     kind: string,
     payload: MailPayload,
+    invitationScope?: {
+      organizationId: string;
+      invitationId: string;
+      invitationTokenHash: string;
+    },
   ) {
     return tx.mailDelivery.create({
       data: {
         userId,
         kind,
         payload: encryptMail(this.config.AUTH_SECRET, payload),
+        ...invitationScope,
       },
     });
   }
@@ -101,6 +108,13 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
       });
       if (!claim.count || !job.payload) continue;
       try {
+        if (!(await validInvitationDelivery(this.database.client, job))) {
+          await this.database.client.mailDelivery.updateMany({
+            where: { id: job.id, attempts: job.attempts + 1 },
+            data: { payload: null, failedAt: new Date(), attempts: 5 },
+          });
+          continue;
+        }
         const payload = decryptMail(this.config.AUTH_SECRET, job.payload);
         const result = await this.transport.sendMail({
           from: this.config.SMTP_FROM,

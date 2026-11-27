@@ -37,7 +37,7 @@ export function CollaborationMutation(
     ApiOperation({
       summary,
       description:
-        'Verified membership and backend permission required. Send JSON from the configured web origin with the current session-bound CSRF proof.',
+        'Requires a verified account. Workspace administration also requires membership and the operation’s permission. Send JSON from the configured web origin with the current session-bound CSRF proof.',
     }),
     ApiHeader({ name: 'X-CSRF-Token', required: true }),
     ApiBody({ schema: apiSchema(input, 'input') }),
