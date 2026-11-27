@@ -1,0 +1,62 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { permissionKeySchema, type PermissionKey } from '@crm/contracts';
+import type { Prisma } from '../generated/prisma/client.js';
+import { DatabaseService } from '../infrastructure/database.service.js';
+import type { TenantContext } from '../organizations/organizations.repository.js';
+import { CollaborationError } from './collaboration-error.js';
+
+export const roleGrantsInclude = {
+  permissions: { include: { permission: true } },
+} satisfies Prisma.RoleInclude;
+export type GrantedRole = Prisma.RoleGetPayload<{
+  include: typeof roleGrantsInclude;
+}>;
+export function roleAuthority(role: GrantedRole) {
+  return {
+    key: role.key,
+    permissions: role.permissions.flatMap((grant) => {
+      const key = permissionKeySchema.safeParse(grant.permission.key);
+      return key.success ? [key.data] : [];
+    }),
+  };
+}
+export function scopedOrganization(
+  context: TenantContext,
+  permission: PermissionKey,
+): Prisma.OrganizationWhereInput {
+  return {
+    id: context.organizationId,
+    memberships: {
+      some: {
+        id: context.membershipId,
+        userId: context.userId,
+        role: { permissions: { some: { permission: { key: permission } } } },
+      },
+    },
+  };
+}
+@Injectable()
+export class AuthorizationService {
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+  ) {}
+  async require(
+    context: TenantContext,
+    permission: PermissionKey,
+    tx: Pick<Prisma.TransactionClient, 'organizationMembership'> = this.database
+      .client,
+  ) {
+    const member = await tx.organizationMembership.findFirst({
+      where: {
+        id: context.membershipId,
+        organizationId: context.organizationId,
+        userId: context.userId,
+      },
+      include: { role: { include: roleGrantsInclude } },
+    });
+    if (!member) throw new NotFoundException();
+    if (!roleAuthority(member.role).permissions.includes(permission))
+      throw new CollaborationError('FORBIDDEN');
+    return member;
+  }
+}

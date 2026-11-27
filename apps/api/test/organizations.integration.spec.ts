@@ -130,6 +130,14 @@ describe('membership-scoped organization HTTP boundary', () => {
     expect(organizationDirectorySchema.parse(empty.body).total).toBe(0);
     const { organization } = await create(agent, 'first');
     expect(organization.membership.role.key).toBe('OWNER');
+    expect(
+      await db.role.count({ where: { organizationId: organization.id } }),
+    ).toBe(5);
+    expect(
+      await db.rolePermission.count({
+        where: { organizationId: organization.id, role: { key: 'OWNER' } },
+      }),
+    ).toBe(11);
     const detail = await agent
       .get(`/api/v1/organizations/${organization.id}`)
       .expect(200);
@@ -454,5 +462,47 @@ describe('membership-scoped organization HTTP boundary', () => {
     await expect(repository.view(context)).rejects.toMatchObject({
       status: 404,
     });
+  });
+  it('denies a revoked permission in both HTTP guard and scoped data query', async () => {
+    const owner = await login();
+    const { organization } = await create(owner, 'revoked-grant');
+    const userId = (await owner.get('/api/v1/auth/session')).body.user
+      .id as string;
+    const role = await db.role.findFirstOrThrow({
+      where: { organizationId: organization.id, key: 'OWNER' },
+    });
+    const permission = await db.permission.findUniqueOrThrow({
+      where: { key: 'organization.read' },
+    });
+    await db.rolePermission.deleteMany({
+      where: {
+        organizationId: organization.id,
+        roleId: role.id,
+        permissionId: permission.id,
+      },
+    });
+    try {
+      const denied = await owner
+        .get(`/api/v1/organizations/${organization.id}`)
+        .expect(403);
+      expect(denied.body.code).toBe('FORBIDDEN');
+      await expect(
+        app
+          .get(OrganizationsRepository)
+          .view({
+            organizationId: organization.id,
+            membershipId: organization.membership.id,
+            userId,
+          }),
+      ).rejects.toMatchObject({ status: 404 });
+    } finally {
+      await db.rolePermission.create({
+        data: {
+          organizationId: organization.id,
+          roleId: role.id,
+          permissionId: permission.id,
+        },
+      });
+    }
   });
 });

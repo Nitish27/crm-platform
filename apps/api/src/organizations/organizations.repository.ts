@@ -7,6 +7,7 @@ import type {
 import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import { AuthError } from '../auth/auth-error.js';
+import { scopedOrganization } from '../authorization/authorization.service.js';
 
 const summaryInclude = {
   organization: true,
@@ -107,6 +108,7 @@ export class OrganizationsRepository {
         id: context.membershipId,
         organizationId: context.organizationId,
         userId: context.userId,
+        organization: scopedOrganization(context, 'organization.read'),
       },
       include: {
         ...summaryInclude,
