@@ -82,6 +82,13 @@ test('settings, home and history retain keyboard focus, contrast and contained r
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const switcher = await page
+      .getByRole('button', { name: 'Switch workspace', exact: true })
+      .boundingBox();
+    const command = await page
+      .getByRole('button', { name: 'Open command menu', exact: true })
+      .boundingBox();
+    expect(switcher!.x + switcher!.width).toBeLessThanOrEqual(command!.x);
     if (path.endsWith('/audit')) {
       const region = page.getByRole('region', {
         name: 'Activity events',

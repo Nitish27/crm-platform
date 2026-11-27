@@ -60,6 +60,17 @@
   color: var(--muted);
   font-size: 0.75rem;
 }
+@media (max-width: 600px) {
+  .shell-location,
+  .shell-location nav {
+    flex: 1;
+    min-width: 0;
+  }
+  .shell-location .workspace-switcher-trigger {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 @media (max-width: 360px) {
   .shell-topbar {
     padding-inline: 10px;

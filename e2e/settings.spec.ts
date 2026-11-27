@@ -282,9 +282,16 @@ test('General retains a same-workspace draft across another tab update and resol
       .click();
     await expect(name).toHaveValue('Saved in another tab');
     await name.fill('Reviewed workspace');
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        response.url().endsWith(`/organizations/${organizationId}/settings`) &&
+        response.status() === 200,
+    );
     await page
       .getByRole('button', { name: 'Save workspace settings', exact: true })
       .click();
+    await saved;
     await page.reload();
     await expect(name).toHaveValue('Reviewed workspace');
   } finally {
