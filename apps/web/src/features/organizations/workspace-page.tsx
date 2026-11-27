@@ -118,38 +118,40 @@ function WorkspaceContent({
       </section>
       <div className="workspace-lower-grid">
         <WorkspaceChecklist scope={scope} items={home.data.checklist} />
-        <WorkspaceActivity home={home.data} workspace={view.data} />
-        <WorkspacePeople home={home.data} />
-        <section
-          className="workspace-card workspace-next"
-          aria-labelledby="workspace-next-heading"
-        >
-          <p className="section-eyebrow">WHAT COMES NEXT</p>
-          <h2 id="workspace-next-heading">Make yourself at home.</h2>
-          <p>
-            Your workspace supports people, roles and teams. CRM features are
-            still pending.
-          </p>
-          <div className="workspace-links">
-            {home.data.teamCount !== null && (
-              <Link to="/teams">
-                View {format.number(home.data.teamCount)} teams{' '}
+        <div className="workspace-home-aside">
+          <WorkspaceActivity home={home.data} workspace={view.data} />
+          <WorkspacePeople home={home.data} />
+          <section
+            className="workspace-card workspace-next"
+            aria-labelledby="workspace-next-heading"
+          >
+            <p className="section-eyebrow">WHAT COMES NEXT</p>
+            <h2 id="workspace-next-heading">Make yourself at home.</h2>
+            <p>
+              Your workspace supports people, roles and teams. CRM features are
+              still pending.
+            </p>
+            <div className="workspace-links">
+              {home.data.teamCount !== null && (
+                <Link to="/teams">
+                  View {format.number(home.data.teamCount)} teams{' '}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              )}
+              <Link to="/settings/workspace">
+                Workspace settings <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/workspaces">
+                Manage your workspaces{' '}
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-            )}
-            <Link to="/settings/workspace">
-              Workspace settings <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <Link to="/workspaces">
-              Manage your workspaces{' '}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-            <Link to="/settings/security">
-              Review account security{' '}
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </section>
+              <Link to="/settings/security">
+                Review account security{' '}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

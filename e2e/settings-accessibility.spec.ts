@@ -95,6 +95,7 @@ test('settings, home and history retain keyboard focus, contrast and contained r
         ),
       ).toBe(true);
     }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: testInfo.outputPath(`${path.replaceAll('/', '-')}-320.png`),
       fullPage: true,
