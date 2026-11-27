@@ -175,3 +175,22 @@ export const auditQuerySchema = organizationDirectoryQuerySchema
 export type AuditMetadata = z.infer<typeof auditMetadataSchema>;
 export type AuditField = z.infer<typeof auditFieldSchema>;
 export type AuditQuery = z.infer<typeof auditQuerySchema>;
+export const auditEventSchema = z.strictObject({
+  id: z.uuid(),
+  action: z.union([auditActionSchema, z.literal('legacy')]),
+  actionLabel: z.string(),
+  actor: z.strictObject({ id: z.uuid().nullable(), name: z.string() }),
+  resource: z.strictObject({
+    type: z.string(),
+    id: z.uuid().nullable(),
+    label: z.string(),
+  }),
+  details: z.array(z.string()).max(10),
+  createdAt: z.iso.datetime(),
+});
+export const auditListSchema = z.strictObject({
+  events: z.array(auditEventSchema).max(50),
+  total: z.number().int().nonnegative(),
+  nextCursor: z.uuid().nullable(),
+});
+export type AuditEvent = z.infer<typeof auditEventSchema>;

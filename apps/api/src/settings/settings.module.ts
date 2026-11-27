@@ -12,6 +12,7 @@ import { NotificationsService } from './notifications.service.js';
 import { NotificationsController } from './notifications.controller.js';
 import { HomeService } from './home.service.js';
 import { HomeController } from './home.controller.js';
+import { AuditModule } from '../audit/audit.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { HomeController } from './home.controller.js';
     AuthModule,
     OrganizationsModule,
     AuthorizationModule,
+    AuditModule,
   ],
   controllers: [
     AccountSettingsController,

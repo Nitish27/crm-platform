@@ -13,6 +13,7 @@ import {
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { homeChecklist } from './home-checklist.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import { AuditRepository } from '../audit/audit.repository.js';
 
 @Injectable()
 export class HomeService {
@@ -22,6 +23,7 @@ export class HomeService {
     private readonly authorization: AuthorizationService,
     @Inject(CollaborationTransactions)
     private readonly transactions: CollaborationTransactions,
+    @Inject(AuditRepository) private readonly audit: AuditRepository,
   ) {}
   async read(context: TenantContext): Promise<WorkspaceHome> {
     const actor = await this.authorization.require(
@@ -48,6 +50,7 @@ export class HomeService {
       pendingInvitations,
       preference,
       dismissed,
+      activity,
     ] = await Promise.all([
       can('members.read')
         ? db.organizationMembership.count({ where: membersWhere })
@@ -98,9 +101,14 @@ export class HomeService {
         },
         select: { step: true },
       }),
+      can('audit.read')
+        ? this.audit.workspace(context, { q: '', limit: 5 })
+        : null,
     ]);
     return {
       organizationId: context.organizationId,
+      activityAvailable: can('audit.read'),
+      activity: activity?.events ?? [],
       memberCount,
       teamCount,
       people: people.map((row) => ({

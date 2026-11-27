@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { auditEventSchema } from './audit.js';
 
 export const optionalOnboardingStepSchema = z.enum([
   'preferences',
@@ -28,6 +29,8 @@ export const workspaceHomeSchema = z.strictObject({
     .array(z.strictObject({ id: z.uuid(), name: z.string(), role: z.string() }))
     .max(5),
   checklist: z.array(checklistItemSchema),
+  activityAvailable: z.boolean(),
+  activity: z.array(auditEventSchema).max(5),
 });
 export type OptionalOnboardingStep = z.infer<
   typeof optionalOnboardingStepSchema

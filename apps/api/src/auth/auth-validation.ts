@@ -28,6 +28,9 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'teamNotifications',
         'theme',
         'sidebarCollapsed',
+        'action',
+        'from',
+        'to',
       ].includes(field) &&
       !fields[field]
     )
