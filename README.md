@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, and authentication implemented. Organization onboarding, team management, CRM records, and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
+**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, and workspace tenancy/onboarding implemented. Roles/permissions, invitations, team management, settings/audit, CRM records, and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
 
 ## Quick start
 
@@ -20,6 +20,8 @@ Available pages: [Overview](http://localhost:5174/), [Appearance](http://localho
 
 Create an account at [Sign up](http://localhost:5174/sign-up), open its verification email in [local Mailpit](http://localhost:58025), confirm the link, then [sign in](http://localhost:5174/sign-in). [Account security](http://localhost:5174/settings/security) lists real sessions and supports revocation. Verification/resend and password recovery are integrated; there is no seeded demo password. [Authentication guide](docs/AUTHENTICATION.md).
 
+Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the topbar menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
+
 ## Foundation
 
 - React, TypeScript, Vite, Tailwind 4, and TanStack Router/Query.
@@ -27,6 +29,7 @@ Create an account at [Sign up](http://localhost:5174/sign-up), open its verifica
 - Interactive component guide, recovery/loading states, and a reusable authentication layout preview.
 - Registration/email verification, password recovery, Argon2id, cookie sessions with rotation/expiry/revocation, CSRF protection, Redis throttling, and encrypted durable SMTP delivery.
 - NestJS REST API and shared Zod response contracts.
+- Atomic workspace/Owner/settings creation, retry-safe onboarding, searchable/paginated memberships, session-local switching, membership-derived tenant context, and scoped workspace summaries.
 - PostgreSQL/Prisma schema with tenant-aware relationship constraints.
 - Isolated local PostgreSQL, Redis, and Mailpit services.
 - Automated checks and a roadmap for the remaining Phase 1 milestones.

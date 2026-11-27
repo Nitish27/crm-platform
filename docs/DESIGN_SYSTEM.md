@@ -58,7 +58,9 @@ At widths below 900px, navigation becomes a modal sheet with focus trapping and 
 
 Cmd+K or Ctrl+K toggles the lazy-loaded command palette. Search filters real page and theme actions; arrow keys select, Enter activates, and Escape closes. The palette traps focus, restores its trigger, and displays an empty result state. Mobile navigation and dialogs render through portals.
 
-`AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, and password recovery use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state. Organization, notification, and permission-aware tenant controls remain in their later milestones.
+`AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, password recovery, and two-step workspace creation use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state.
+
+The signed-in shell adds workspace home and a real workspace menu. The menu uses a Radix portal with nonmodal keyboard behavior, selected indicators, bounded membership choices, and links to all workspaces/creation. Highlighted secondary text inherits the readable foreground. The directory has actual search/paging and empty/error states; the summary shows only real organization data and initial completed checks. Onboarding retains its in-memory draft across review/back and context refreshes. Notifications, invitations and permission-aware feature navigation remain pending.
 
 ## Verification and future acceptance
 

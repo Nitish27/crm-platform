@@ -14,6 +14,7 @@ Read `docs/MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/PROGRESS.md` befor
 - Keep `docs/PROGRESS.md` accurate, including commands actually executed and unverified work.
 - Reuse the existing exact-Origin/session-bound CSRF boundary for every future cookie-authenticated mutation, including routes outside `/auth`.
 - `SessionGuard` establishes a verified account, not organization membership or permissions. Passive session checks must not keep idle sessions alive. Never persist account/credential state in browser storage.
+- Follow `OrganizationsModule`/`TenantGuard` for tenant access: repeat user/organization/membership predicates in data queries. Active session selection never grants access. Keep tenant queries keyed by account and organization; cancel/remove old scope on switching and authentication changes.
 - Do not deploy, provision paid resources, reset a database, or begin later phases without authorization.
 
 Brand, domain, and remote repository are undecided. `crm-platform` is a working name.

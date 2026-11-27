@@ -44,7 +44,7 @@ import {
 } from './tenant.guard.js';
 
 @ApiTags('Organizations')
-@ApiCookieAuth('session')
+@ApiCookieAuth()
 @UseGuards(SessionGuard)
 @Controller('organizations')
 export class OrganizationsController {

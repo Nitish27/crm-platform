@@ -2,7 +2,7 @@
 
 ## Current security boundary
 
-Milestones 1.1–1.3 provide public foundation pages and real account authentication. Registration/verification, login/logout, recovery, protected session management, CSRF, and throttling are implemented. Organization membership, tenant authorization, team/customer-data APIs, and complete Phase 1 release validation remain pending.
+Milestones 1.1–1.4 provide public foundation pages, real account authentication and membership-scoped workspace tenancy/onboarding. Registration/verification, login/logout, recovery, protected session management, CSRF, throttling, atomic workspace creation and authorized switching/reads are implemented. Full RBAC, invitation/team/customer-data APIs and complete Phase 1 release validation remain pending.
 
 Foundation controls include strict configuration validation, safe request IDs, security headers, explicit CORS origin, log redaction, query-free request logging, generic internal-error responses, dependency timeouts, loopback-only development ports, and tenant-aware database references. Dependency readiness returns only `up`/`down` states, never exception messages or connection URLs. Swagger is disabled in production.
 
@@ -23,7 +23,13 @@ See [Authentication](AUTHENTICATION.md) for the complete endpoint/behavior inven
 - Password/token/cookie values are excluded from request serializers. Error responses use curated codes/messages; Pino omits request queries, bodies, headers, and unsafe driver diagnostics. Fragment links and no-referrer avoid sending email credentials in request URLs/referrers.
 - Browser state clears immediately after acknowledged logout/reset. Session checks do not keep idle sessions alive; explicit account activity updates last-seen time. Cross-tab messages carry no identity or credentials.
 
-These controls have local behavioral, HTTP/database, browser, and automated accessibility coverage. They do not establish organization authorization or a verified deployed production environment.
+These account controls have local behavioral, HTTP/database, browser, and automated accessibility coverage. Organization authorization is a separate membership boundary; a deployed production environment remains unverified.
+
+## Organization boundary
+
+See [Tenancy](TENANCY.md) and [Tenancy review](TENANCY_REVIEW.md). Verified membership establishes organization context, and workspace data queries repeat user/organization/membership predicates. Client headers and active selection are never grants. Missing/foreign workspace responses are indistinguishable; directory cursors are account/search-scoped. Mutations share the existing Origin/JSON/session-CSRF boundary and reject unknown identity/role fields. Creation/selection serialize with session revocation using account locks and conditional active-session updates.
+
+Creation retries are deduplicated by account/request key and normalized payload digest. Replays cannot restore lost membership. Scoped cache keys, aborted old requests, private-cache clearing on auth changes, and server-refetched cross-tab selection prevent old-scope data from painting a new workspace. Directory/session polling is passive. RLS, fine-grained permission guards, role management and invitation/owner safeguards are still separate future work; no CRM data API is exposed.
 
 ## Dependency review
 

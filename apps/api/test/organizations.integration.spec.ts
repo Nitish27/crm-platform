@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { OrganizationsModule } from '../src/organizations/organizations.module.js';
 import { OrganizationsService } from '../src/organizations/organizations.service.js';
+import { OrganizationsRepository } from '../src/organizations/organizations.repository.js';
 import type { SessionContext } from '../src/auth/session.service.js';
 import { APP_CONFIG, parseEnvironment } from '../src/config/environment.js';
 import { configureApp } from '../src/common/configure-app.js';
@@ -391,19 +392,67 @@ describe('membership-scoped organization HTTP boundary', () => {
     });
     const slug = `revoked-${run}`;
     await expect(
-      app
-        .get(OrganizationsService)
-        .create(context, {
-          name: 'Revoked',
-          slug,
-          timeZone: 'UTC',
-          requestKey: randomUUID(),
-        }),
+      app.get(OrganizationsService).create(context, {
+        name: 'Revoked',
+        slug,
+        timeZone: 'UTC',
+        requestKey: randomUUID(),
+      }),
     ).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
     await expect(
       app.get(OrganizationsService).switch(context, organizationIds[0]!),
     ).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
     expect(await db.organization.count({ where: { slug } })).toBe(0);
     await agent.get('/api/v1/organizations').expect(401);
+  });
+  it('keeps identical request UUIDs independent between accounts', async () => {
+    const requestKey = randomUUID();
+    const first = await signed(await login(), 'organizations', {
+      name: 'Independent A',
+      slug: `independent-a-${run}`,
+      requestKey,
+    });
+    const second = await signed(await login(1), 'organizations', {
+      name: 'Independent B',
+      slug: `independent-b-${run}`,
+      requestKey,
+    });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    const a = organizationCreatedSchema.parse(first.body).organization;
+    const b = organizationCreatedSchema.parse(second.body).organization;
+    organizationIds.push(a.id, b.id);
+    expect(a.id).not.toBe(b.id);
+    await (await login()).get(`/api/v1/organizations/${b.id}`).expect(404);
+    await (await login(1)).get(`/api/v1/organizations/${a.id}`).expect(404);
+  });
+  it('rechecks all tenant predicates in the repository after the guard boundary', async () => {
+    const owner = await login();
+    const { organization } = await create(owner, 'repository');
+    const ownerId = (await owner.get('/api/v1/auth/session')).body.user
+      .id as string;
+    const foreignId = (await (await login(1)).get('/api/v1/auth/session')).body
+      .user.id as string;
+    const context = {
+      organizationId: organization.id,
+      membershipId: organization.membership.id,
+      userId: ownerId,
+    };
+    const repository = app.get(OrganizationsRepository);
+    await expect(
+      repository.view({ ...context, userId: foreignId }),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      repository.view({ ...context, organizationId: organizationIds[0]! }),
+    ).rejects.toMatchObject({ status: 404 });
+    await db.organizationMembership.deleteMany({
+      where: {
+        id: context.membershipId,
+        organizationId: context.organizationId,
+      },
+    });
+    await expect(repository.view(context)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

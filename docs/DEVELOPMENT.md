@@ -51,6 +51,8 @@ No authentication is required for these narrow health checks. They never return 
 
 ## Checks
 
+After registering, verifying through Mailpit and signing in, `/workspace` enters the selected workspace or first-run onboarding. Use `/workspaces` for real membership search/pagination and `/workspaces/new` for another workspace. Selection belongs to the server session. No demo organizations are seeded. See [Tenancy](TENANCY.md) for endpoints, retry semantics, isolation rules and cross-tab behavior.
+
 ```bash
 pnpm lint
 pnpm typecheck
