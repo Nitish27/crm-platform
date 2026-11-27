@@ -4,6 +4,8 @@ Active milestone **1.6 — Settings and audit**, authorized and in progress on `
 
 Plan 1.6A task 1 is implemented: strict account/profile/preferences/appearance-default APIs, workspace General read/update, revision conflicts and Owner/Admin organization.update/audit.read backfill. New settings tests pass **11 scenarios**; full integration **62**, unit/HTTP **39**, schema/lint/types pass. Migrations 006/007 applied only to the isolated test DB so far. Notification/checklist/home, audit coverage/readers, frontend and final acceptance remain.
 
+Plan 1.6A task 2 is also implemented: recipient-owned team notifications with effective opt-out, bounded/passive reads and idempotent acknowledgement; actual home counts/people and per-membership optional checklist skip/restore. **4 notification + 3 home** cases pass; full integration **69**, unit/HTTP **39**, lint/types pass. Migrations 008/009 are test-DB-only so far. Audit activity integrates in 1.6B; frontend and final acceptance remain.
+
 - Current phase: **1 — SaaS foundation**, still in progress.
 - Completed locally: **1.1–1.5**, including roles, permissions, invitations, member administration and teams. Plans 1.5A–D are delivered.
 - Branch: `feat/roles-permissions-teams`. Handoff: [Progress](../docs/PROGRESS.md), [Authorization](../docs/AUTHORIZATION.md), [Authorization review](../docs/AUTHORIZATION_REVIEW.md), ADR 0005 and [1.5 summary](plans/01-05-SUMMARY.md).

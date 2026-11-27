@@ -8,6 +8,10 @@ import { AuthorizationModule } from '../authorization/authorization.module.js';
 import { CollaborationTransactions } from '../authorization/collaboration-transactions.js';
 import { WorkspaceSettingsController } from './workspace-settings.controller.js';
 import { WorkspaceSettingsService } from './workspace-settings.service.js';
+import { NotificationsService } from './notifications.service.js';
+import { NotificationsController } from './notifications.controller.js';
+import { HomeService } from './home.service.js';
+import { HomeController } from './home.controller.js';
 
 @Module({
   imports: [
@@ -16,11 +20,18 @@ import { WorkspaceSettingsService } from './workspace-settings.service.js';
     OrganizationsModule,
     AuthorizationModule,
   ],
-  controllers: [AccountSettingsController, WorkspaceSettingsController],
+  controllers: [
+    AccountSettingsController,
+    WorkspaceSettingsController,
+    NotificationsController,
+    HomeController,
+  ],
   providers: [
     AccountSettingsService,
     WorkspaceSettingsService,
     CollaborationTransactions,
+    NotificationsService,
+    HomeService,
   ],
 })
 export class SettingsModule {}

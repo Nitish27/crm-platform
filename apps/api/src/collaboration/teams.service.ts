@@ -88,10 +88,18 @@ export class TeamsService {
           id: membershipId,
           organizationId: scope.tenant.organizationId,
         },
-        select: { id: true },
+        select: { id: true, userId: true },
       });
       if (!member) throw new NotFoundException();
-      if (add)
+      if (add) {
+        const existing = await tx.teamMembership.findFirst({
+          where: {
+            organizationId: scope.tenant.organizationId,
+            teamId,
+            organizationMembershipId: membershipId,
+          },
+          select: { id: true },
+        });
         await tx.teamMembership.upsert({
           where: {
             teamId_organizationMembershipId: {
@@ -106,7 +114,22 @@ export class TeamsService {
           },
           update: {},
         });
-      else
+        if (!existing && member.userId !== scope.account.userId) {
+          const preference = await tx.userPreference.findUnique({
+            where: { userId: member.userId },
+            select: { teamNotifications: true },
+          });
+          if (preference?.teamNotifications !== false)
+            await tx.notification.create({
+              data: {
+                organizationId: scope.tenant.organizationId,
+                userId: member.userId,
+                recipientMembershipId: membershipId,
+                teamId,
+              },
+            });
+        }
+      } else
         await tx.teamMembership.deleteMany({
           where: {
             organizationId: scope.tenant.organizationId,
