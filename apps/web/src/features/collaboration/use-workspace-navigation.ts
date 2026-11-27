@@ -4,6 +4,8 @@ import {
   LayoutGrid,
   Network,
   ShieldCheck,
+  Settings2,
+  History,
   UsersRound,
 } from 'lucide-react';
 import { navigationItems } from '../../app/navigation';
@@ -30,6 +32,20 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'organization.read' as const,
+      to: '/settings/workspace' as const,
+      title: 'General',
+      command: 'Go to workspace settings',
+      icon: Settings2,
+    },
+    {
+      permission: 'audit.read' as const,
+      to: '/settings/audit' as const,
+      title: 'Audit history',
+      command: 'Go to audit history',
+      icon: History,
+    },
     {
       permission: 'members.read' as const,
       to: '/members' as const,

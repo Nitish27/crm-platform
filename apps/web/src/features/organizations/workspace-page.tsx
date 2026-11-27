@@ -1,12 +1,18 @@
 import { Navigate, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Button, StatusMessage } from '@crm/ui';
-import { Building2, Check, ArrowUpRight, UsersRound } from 'lucide-react';
+import { Building2, ArrowUpRight, UsersRound } from 'lucide-react';
 import type { AccountUser, OrganizationSummary } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import { WorkspaceAccess } from './workspace-access';
 import { organizationOptions } from './queries';
+import { accessOptions } from '../collaboration/queries';
+import { homeOptions } from '../settings/queries';
+import { useRegionalFormat } from '../settings/use-regional-format';
+import { WorkspaceChecklist } from './workspace-checklist';
+import { WorkspaceActivity } from './workspace-activity';
+import { WorkspacePeople } from './workspace-people';
 
 export function WorkspacePage() {
   return (
@@ -35,9 +41,22 @@ function WorkspaceContent({
   user: AccountUser;
   organization: OrganizationSummary;
 }) {
+  const scope = { userId: user.id, organizationId: organization.id };
   const view = useQuery(organizationOptions(user.id, organization.id));
-  if (view.isPending) return <PageSkeleton />;
-  if (view.isError)
+  const access = useQuery(accessOptions(scope));
+  const signature = access.data
+    ? [access.data.role.id, ...access.data.permissions].join(':')
+    : '';
+  const options = homeOptions(scope);
+  const home = useQuery({
+    ...options,
+    queryKey: [...options.queryKey, signature],
+    enabled: access.isSuccess,
+  });
+  const format = useRegionalFormat(view.data);
+  if (view.isPending || access.isPending || (home.isPending && !access.isError))
+    return <PageSkeleton />;
+  if (view.isError || home.isError || access.isError)
     return (
       <StatusMessage
         tone="error"
@@ -48,9 +67,10 @@ function WorkspaceContent({
           </Button>
         }
       >
-        {view.error.message}
+        {view.error?.message ?? home.error?.message ?? access.error?.message}
       </StatusMessage>
     );
+  if (!home.data) return <PageSkeleton />;
   return (
     <div className="workspace-page">
       <PageHeader
@@ -80,7 +100,11 @@ function WorkspaceContent({
               <UsersRound size={16} aria-hidden="true" />
               Members
             </dt>
-            <dd>{view.data.memberCount}</dd>
+            <dd>
+              {home.data.memberCount === null
+                ? 'Restricted'
+                : format.number(home.data.memberCount)}
+            </dd>
           </div>
           <div>
             <dt>Time zone</dt>
@@ -88,54 +112,34 @@ function WorkspaceContent({
           </div>
           <div>
             <dt>Created</dt>
-            <dd>
-              {new Intl.DateTimeFormat('en', {
-                dateStyle: 'medium',
-                timeZone: view.data.timeZone,
-              }).format(new Date(view.data.createdAt))}
-            </dd>
+            <dd>{format.date(view.data.createdAt)}</dd>
           </div>
         </dl>
       </section>
       <div className="workspace-lower-grid">
-        <section
-          className="workspace-card"
-          aria-labelledby="workspace-setup-heading"
-        >
-          <p className="section-eyebrow">THE FIRST STEPS</p>
-          <h2 id="workspace-setup-heading">You’re off to a good start.</h2>
-          <p>Your account and workspace are ready.</p>
-          <ul className="workspace-checklist">
-            <li>
-              <Check size={17} aria-hidden="true" />
-              <div>
-                <strong>Email verified</strong>
-                <span>Your account is confirmed.</span>
-              </div>
-            </li>
-            <li>
-              <Check size={17} aria-hidden="true" />
-              <div>
-                <strong>Workspace created</strong>
-                <span>
-                  You’re signed in as{' '}
-                  {view.data.membership.role.name.toLowerCase()}.
-                </span>
-              </div>
-            </li>
-          </ul>
-        </section>
+        <WorkspaceChecklist scope={scope} items={home.data.checklist} />
+        <WorkspaceActivity home={home.data} workspace={view.data} />
+        <WorkspacePeople home={home.data} />
         <section
           className="workspace-card workspace-next"
           aria-labelledby="workspace-next-heading"
         >
           <p className="section-eyebrow">WHAT COMES NEXT</p>
-          <h2 id="workspace-next-heading">Building the foundation.</h2>
+          <h2 id="workspace-next-heading">Make yourself at home.</h2>
           <p>
             Your workspace supports people, roles and teams. CRM features are
             still pending.
           </p>
           <div className="workspace-links">
+            {home.data.teamCount !== null && (
+              <Link to="/teams">
+                View {format.number(home.data.teamCount)} teams{' '}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            )}
+            <Link to="/settings/workspace">
+              Workspace settings <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
             <Link to="/workspaces">
               Manage your workspaces{' '}
               <ArrowUpRight size={16} aria-hidden="true" />

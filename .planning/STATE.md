@@ -10,6 +10,8 @@ Plan 1.6B task 1 is implemented: closed action/metadata writer, exclusive accoun
 
 Plan 1.6B task 2 is implemented: permission-scoped workspace/account history, safe view-ready events, bounded filters/cursors and at most five authorized home events. **5 reader/home scenarios**, full integration **84**, unit/HTTP **41**, lint/types pass. Frontend 1.6C and final acceptance remain.
 
+Plan 1.6C is implemented: real personal/General settings and explicit appearance defaults, grouped navigation, recipient notifications, audit filters/pages and actual home/checklist/people/activity. **18 new desktop/mobile browser cases** pass, including two-tab revision conflicts, failed-reload draft preservation, actual workspace changes, late appearance acknowledgements after account switching, notification opt-out/read/open, formatting, axe/themes/focus/320px reflow. Lint/types pass. Full 1.6D acceptance/docs remain.
+
 - Current phase: **1 — SaaS foundation**, still in progress.
 - Completed locally: **1.1–1.5**, including roles, permissions, invitations, member administration and teams. Plans 1.5A–D are delivered.
 - Branch: `feat/roles-permissions-teams`. Handoff: [Progress](../docs/PROGRESS.md), [Authorization](../docs/AUTHORIZATION.md), [Authorization review](../docs/AUTHORIZATION_REVIEW.md), ADR 0005 and [1.5 summary](plans/01-05-SUMMARY.md).
