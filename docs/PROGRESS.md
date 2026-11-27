@@ -6,10 +6,10 @@ Updated: 2026-11-27 (Asia/Kolkata).
 
 - Phase: **1 — SaaS foundation, in progress**.
 - Completed locally: **1.1 Repository/infrastructure**, **1.2 Design system/application shell**, **1.3 Authentication**, **1.4 Tenancy/onboarding** and **1.5 Roles, permissions and teams**.
-- Next milestone: **1.6 — Settings and audit**. Complete Phase 1 release validation remains 1.7.
+- Active milestone: **1.6 — Settings and audit**, authorized and in progress. ADR 0006/plans 1.6A–D define execution; the verification table below remains the completed 1.5 baseline until final acceptance. Phase 1 release validation remains 1.7.
 - **CRM features remain pending.** No Phase 2 work, deployment, remote push or paid resource was started.
 - Working name: `crm-platform`; brand/domain/remote repository remain undecided.
-- Local branch: `feat/roles-permissions-teams`.
+- Local branch: `feat/settings-audit`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Completed functionality

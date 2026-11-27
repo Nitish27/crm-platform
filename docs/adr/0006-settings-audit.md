@@ -1,0 +1,19 @@
+# ADR 0006 — Settings, audit history and workspace completion
+
+Date: 2026-11-27. Status: accepted within the user's authorized milestone 1.6 and MASTER_SPEC settings/audit/home requirements. Preserve React/Vite, NestJS, Prisma/PostgreSQL and opaque sessions. CRM and 1.7 release acceptance remain pending.
+
+Personal settings edit display name and account-owned preferences: English formatting locale (en/en-US/en-GB), IANA time zone and in-app team assignment alerts. Email/verification identity remains read-only; existing security/reset/session flows remain authoritative. No avatar upload, email-change flow or unused notification channel. Add revision integers for profile/preferences/workspace General; stale saves return safe conflicts and preserve drafts for deliberate reload.
+
+Preserve immediate device-local theme/sidebar controls. Add explicit saving of current choices as account appearance defaults, applied after account resolution/login and refreshed by notification-only broadcasts. Accounts without saved defaults retain device appearance. No identity/credential persistence. Passive account reads cannot extend idle expiry. Authentication/context changes cancel/remove private caches. Background refresh cannot discard dirty forms.
+
+Workspace General edits name, identifier, time zone and formatting locale. Add organization.update and audit.read for Owner/Admin only through additive backfill. Read General with organization.read and write under existing account→organization/current-session/grant locks. Saving records explicit review even when defaults are retained. No workspace deletion API.
+
+Audit successful relevant mutations inside business transactions: account registration/verification/login/logout/password reset/session revocation, personal settings, organization creation/General, people/invitations/teams. Idempotent no-op/replay does not invent duplicate domain events. Audit failure rolls back business changes. Use a closed catalog and allowlisted metadata: changed field names, role keys and affected counts. No credentials, tokens/hashes, email links, recipient emails, raw bodies or user agents. Snapshot actor/resource display names for meaningful history; document personal-data retention.
+
+Extend existing AuditLog to exactly one workspace or account scope. Workspace history requires audit.read and repeated membership/grant predicates; account history belongs only to its subject. Provide bounded descending cursor pages with search/action/date filters and scoped cursors. Application writes append only with no edit/delete API; this is not privileged-database tamper-proof storage. Retention/maintenance and release hardening remain 1.7 work.
+
+Provide one actual optional notification channel: in-app team assignment alerts. Insert only on new assignment when recipient preference allows it. Notifications carry compound membership/team tenant constraints, revalidate current teams.read on listing/acknowledgement, cascade stale memberships/teams and support passive paging plus idempotent mark-read. Security/verification/recovery/invitation emails remain mandatory transactional mail.
+
+Home uses actual summary/counts, bounded member summary, permission-aware quick actions and recent audit activity only for audit.read. Derive checklist state from verification, workspace existence, reviewed preferences/General, collaborators/invitations and teams. Optional steps can be skipped/restored per membership with compound-constrained rows. No fabricated CRM metrics.
+
+Reuse strict contracts, safe errors, Origin/JSON/session-CSRF for /settings and organization mutations, portal dialogs, semantic tokens and scoped Query keys. No new package or service. Verify real database boundaries and desktop/mobile journeys in both web modes, running root checks sequentially and cleaning only generated test records. No deployment, paid resource or remote push.
