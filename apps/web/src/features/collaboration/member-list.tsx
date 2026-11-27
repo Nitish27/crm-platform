@@ -56,7 +56,12 @@ export function MemberList({ context }: { context: CollaborationContext }) {
               Try another name or email address.
             </StatusMessage>
           ) : (
-            <div className="collaboration-table-scroll">
+            <div
+              className="collaboration-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Workspace members table"
+            >
               <table className="collaboration-table">
                 <caption className="sr-only">
                   Workspace members, roles and available actions

@@ -39,6 +39,33 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/teams',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/collaboration/teams-page'),
+        'TeamsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/teams/$teamId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/collaboration/team-details-page'),
+        'TeamDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/roles',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/collaboration/roles-page'),
+        'RolesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/members',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

@@ -9,11 +9,12 @@ import {
   DialogTitle,
 } from '@crm/ui';
 import { Laptop, Moon, Search, Sun, X } from 'lucide-react';
-import { navigationItems } from '../navigation';
+import { useWorkspaceNavigation } from '../../features/collaboration/use-workspace-navigation';
 import { restoreCommandFocus, useShellStore } from '../stores/shell-store';
 import { changeTheme } from '../../features/appearance/preference-actions';
 
 export function CommandPalette() {
+  const navigationItems = useWorkspaceNavigation();
   const navigate = useNavigate();
   const open = useShellStore((state) => state.commandOpen);
   const setOpen = useShellStore((state) => state.setCommandOpen);

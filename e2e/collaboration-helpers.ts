@@ -1,9 +1,30 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { signIn, verifiedAccount } from './auth-helpers';
+import { spawnSync } from 'node:child_process';
+import { accountEmail, signIn, testPassword } from './auth-helpers';
 
-export async function ownerWorkspace(page: Page, request: APIRequestContext) {
-  const email = await verifiedAccount(page, request);
+export async function ownerWorkspace(page: Page) {
+  const email = accountEmail();
+  // Auth journeys cover registration/verification. Collaboration fixtures avoid
+  // exhausting their real per-IP quotas while retaining actual UI sign-in.
+  const fixture = spawnSync(
+    'pnpm',
+    ['--filter', '@crm/api', 'exec', 'tsx', 'test/create-e2e-account.ts'],
+    {
+      env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL },
+      input: JSON.stringify({
+        name: 'Alex Morgan',
+        email,
+        password: testPassword,
+      }),
+      encoding: 'utf8',
+      timeout: 15000,
+    },
+  );
+  if (fixture.status !== 0)
+    throw new Error(
+      'Could not create the isolated collaboration account fixture',
+    );
   await signIn(page, email, undefined, false);
   await page
     .getByLabel('Workspace name', { exact: true })

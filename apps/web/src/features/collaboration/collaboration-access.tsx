@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { PermissionKey, WorkspaceAccess as Access } from '@crm/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate } from '@tanstack/react-router';
@@ -53,6 +53,13 @@ function PermissionContent({
   children: (context: CollaborationContext) => ReactNode;
 }) {
   const access = useQuery(accessOptions(scope));
+  const signature = access.data
+    ? `${access.data.role.id}:${[...access.data.permissions].sort().join(',')}`
+    : '';
+  useEffect(() => {
+    if (access.isSuccess)
+      document.querySelector<HTMLElement>('#main h1')?.focus();
+  }, [scope.userId, scope.organizationId, access.isSuccess, signature]);
   if (access.isPending) return <PageSkeleton />;
   if (access.isError)
     return (
@@ -83,7 +90,7 @@ function PermissionContent({
       </div>
     );
   return (
-    <div key={`${access.data.role.id}:${access.data.permissions.join(',')}`}>
+    <div key={signature}>
       {children({ ...scope, organizationName, access: access.data })}
     </div>
   );

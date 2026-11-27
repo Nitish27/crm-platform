@@ -1,0 +1,56 @@
+import { useQuery } from '@tanstack/react-query';
+import {
+  Building2,
+  LayoutGrid,
+  Network,
+  ShieldCheck,
+  UsersRound,
+} from 'lucide-react';
+import { navigationItems } from '../../app/navigation';
+import { authSessionOptions } from '../auth/api';
+import { useWorkspacePermissions } from './queries';
+
+export function useWorkspaceNavigation() {
+  const auth = useQuery(authSessionOptions);
+  const access = useWorkspacePermissions();
+  const account = auth.data?.user
+    ? [
+        {
+          to: '/workspace' as const,
+          title: 'Workspace home',
+          command: 'Go to workspace home',
+          icon: Building2,
+        },
+        {
+          to: '/workspaces' as const,
+          title: 'Workspaces',
+          command: 'View all workspaces',
+          icon: LayoutGrid,
+        },
+      ]
+    : [];
+  const workspace = [
+    {
+      permission: 'members.read' as const,
+      to: '/members' as const,
+      title: 'Members',
+      command: 'Go to members',
+      icon: UsersRound,
+    },
+    {
+      permission: 'teams.read' as const,
+      to: '/teams' as const,
+      title: 'Teams',
+      command: 'Go to teams',
+      icon: Network,
+    },
+    {
+      permission: 'roles.read' as const,
+      to: '/roles' as const,
+      title: 'Roles',
+      command: 'Go to roles',
+      icon: ShieldCheck,
+    },
+  ].filter((item) => access.permissions.includes(item.permission));
+  return [...account, ...workspace, ...navigationItems];
+}

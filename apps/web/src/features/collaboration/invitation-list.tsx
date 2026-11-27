@@ -63,7 +63,12 @@ export function InvitationList({ context }: { context: CollaborationContext }) {
               Invite a colleague when you’re ready to work together.
             </StatusMessage>
           ) : (
-            <div className="collaboration-table-scroll">
+            <div
+              className="collaboration-table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Workspace invitations table"
+            >
               <table className="collaboration-table">
                 <caption className="sr-only">
                   Workspace invitations and available actions

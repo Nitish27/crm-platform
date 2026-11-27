@@ -13,7 +13,7 @@ test('a new invitee signs up, verifies in another tab and returns to accept with
   request,
   browser,
 }) => {
-  await ownerWorkspace(page, request);
+  await ownerWorkspace(page);
   const email = accountEmail();
   await inviteThroughUi(page, email);
   const link = await emailLink(
@@ -94,7 +94,7 @@ test('wrong accounts cannot inspect invitations and resend/revoke invalidate the
   request,
   browser,
 }) => {
-  await ownerWorkspace(page, request);
+  await ownerWorkspace(page);
   const context = await browser.newContext({
     baseURL: 'http://localhost:5174',
   });

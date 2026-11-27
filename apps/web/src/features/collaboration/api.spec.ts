@@ -11,55 +11,51 @@ afterEach(() => {
 it('rejects member responses that expose credential fields', async () => {
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            total: 1,
-            nextCursor: null,
-            members: [
-              {
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          total: 1,
+          nextCursor: null,
+          members: [
+            {
+              id,
+              user: {
                 id,
-                user: {
-                  id,
-                  name: 'Colleague',
-                  email: 'colleague@example.test',
-                  passwordHash: 'private',
-                },
-                role: { id, key: 'VIEWER', name: 'Viewer' },
-                joinedAt: '2026-11-27T00:00:00.000Z',
-                status: 'ACTIVE',
-                teams: [],
-                canChangeRole: false,
-                canRemove: false,
-                lastOwner: false,
+                name: 'Colleague',
+                email: 'colleague@example.test',
+                passwordHash: 'private',
               },
-            ],
-          }),
-          { status: 200 },
-        ),
+              role: { id, key: 'VIEWER', name: 'Viewer' },
+              joinedAt: '2026-11-27T00:00:00.000Z',
+              status: 'ACTIVE',
+              teams: [],
+              canChangeRole: false,
+              canRemove: false,
+              lastOwner: false,
+            },
+          ],
+        }),
+        { status: 200 },
       ),
+    ),
   );
   await expect(getMembers(scope)).rejects.toThrow('unexpected response');
 });
 it('rejects unknown grants instead of treating them as valid client permissions', async () => {
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            organizationId: id,
-            membershipId: id,
-            role: { id, key: 'VIEWER', name: 'Viewer' },
-            permissions: ['members.*'],
-            assignableRoles: [],
-          }),
-          { status: 200 },
-        ),
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          organizationId: id,
+          membershipId: id,
+          role: { id, key: 'VIEWER', name: 'Viewer' },
+          permissions: ['members.*'],
+          assignableRoles: [],
+        }),
+        { status: 200 },
       ),
+    ),
   );
   await expect(getAccess(scope)).rejects.toThrow('unexpected response');
 });

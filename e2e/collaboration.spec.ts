@@ -7,7 +7,7 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
   request,
   browser,
 }) => {
-  await ownerWorkspace(page, request);
+  await ownerWorkspace(page);
   const context = await browser.newContext({
     baseURL: 'http://localhost:5174',
   });
@@ -145,10 +145,9 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
 
 test('switching in another tab closes an old workspace dialog and an interrupted invitation can be retried', async ({
   page,
-  request,
   context,
 }) => {
-  await ownerWorkspace(page, request);
+  await ownerWorkspace(page);
   await page.goto('/workspaces/new');
   await page
     .getByLabel('Workspace name', { exact: true })

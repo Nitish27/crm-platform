@@ -2,6 +2,53 @@
   max-width: 1200px;
   margin: 0 auto;
 }
+.collaboration-page .page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-member-picker-dialog {
+  display: flex;
+  flex-direction: column;
+  height: min(660px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+.team-member-picker-dialog > :not(.team-picker-results) {
+  flex-shrink: 0;
+}
+.team-picker-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.team-picker-results .collaboration-member-picker {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-height: 540px) {
+  .team-member-picker-dialog {
+    display: block;
+    height: auto;
+    overflow-y: auto;
+  }
+  .team-picker-results {
+    max-height: 160px;
+  }
+}
+.collaboration-page > .collaboration-search {
+  margin-top: 28px;
+}
+.collaboration-back-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 20px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
 .collaboration-section {
   background: var(--surface);
   border: 1px solid var(--border);
