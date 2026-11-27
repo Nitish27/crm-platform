@@ -59,6 +59,7 @@ export async function signIn(
   page: Page,
   email: string,
   password = testPassword,
+  visitSecurity = true,
 ) {
   await page.goto('/sign-in');
   await page
@@ -66,6 +67,9 @@ export async function signIn(
     .fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/(?:onboarding|workspace)$/);
+  if (!visitSecurity) return;
+  await page.goto('/settings/security');
   await expect(
     page.getByRole('heading', { name: 'Account security', exact: true }),
   ).toBeVisible();

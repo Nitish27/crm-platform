@@ -20,7 +20,7 @@ export function SignInPage() {
     mutationFn: login,
     onSuccess: () => {
       form.reset();
-      void navigate({ to: '/settings/security' });
+      void navigate({ to: '/workspace' });
     },
   });
   return (

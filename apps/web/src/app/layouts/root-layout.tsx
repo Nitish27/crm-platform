@@ -2,6 +2,7 @@ import { Outlet, useLocation } from '@tanstack/react-router';
 import { AppShell } from './app-shell';
 import { RouteEffects } from '../components/route-effects';
 import { ThemeMenu } from '../components/theme-menu';
+import { AccountMenu } from '../components/account-menu';
 
 const accountPaths = [
   '/sign-in',
@@ -9,6 +10,8 @@ const accountPaths = [
   '/verify-email',
   '/forgot-password',
   '/reset-password',
+  '/onboarding',
+  '/workspaces/new',
 ];
 export function RootLayout() {
   const path = useLocation({ select: (location) => location.pathname });
@@ -20,6 +23,7 @@ export function RootLayout() {
       </a>
       <div className="auth-appearance">
         <ThemeMenu />
+        {['/onboarding', '/workspaces/new'].includes(path) && <AccountMenu />}
       </div>
       <main id="main" tabIndex={-1}>
         <Outlet />

@@ -7,6 +7,7 @@
 @import './app/layouts/auth-layout.css';
 @import './features/auth/auth.css';
 @import './features/security/security.css';
+@import './features/organizations/organizations.css';
 @source '../../../packages/ui/src';
 
 @theme inline {

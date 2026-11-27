@@ -1,5 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { Blocks } from 'lucide-react';
+import { Blocks, Building2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { authSessionOptions } from '../../features/auth/api';
 import { Tooltip } from '@crm/ui';
 import { navigationItems } from '../navigation';
 
@@ -12,6 +14,7 @@ export function SidebarContent({
   onNavigate?: () => void;
   navId?: string;
 }) {
+  const auth = useQuery(authSessionOptions);
   return (
     <>
       <Link
@@ -27,6 +30,18 @@ export function SidebarContent({
       </Link>
       <div className="shell-section-label">WORKSPACE</div>
       <nav id={navId} aria-label="Main" className="shell-navigation">
+        {auth.data?.user && (
+          <Link
+            to="/workspace"
+            className="shell-nav-link"
+            activeProps={{ className: 'is-active', 'aria-current': 'page' }}
+            aria-label="Workspace home"
+            onClick={() => onNavigate?.()}
+          >
+            <Building2 size={18} aria-hidden="true" />
+            <span className="shell-nav-label">Workspace home</span>
+          </Link>
+        )}
         {navigationItems.map(({ to, title, icon: Icon }) => {
           const link = (
             <Link
