@@ -33,6 +33,10 @@ export function getPageTitle(pathname: string) {
     '/workspaces': 'All workspaces',
     '/workspaces/new': 'New workspace',
     '/onboarding': 'Create workspace',
+    '/members': 'Members',
+    '/teams': 'Teams',
+    '/roles': 'Roles',
+    '/accept-invitation': 'Accept invitation',
   };
   return (
     accountTitles[pathname] ??

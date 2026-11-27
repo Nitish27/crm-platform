@@ -1,0 +1,220 @@
+import { expect, test } from '@playwright/test';
+import { accountEmail, emailLink, verifiedAccount } from './auth-helpers';
+import { ownerWorkspace } from './collaboration-helpers';
+
+test('an owner invites a verified viewer who joins the workspace with read-only controls', async ({
+  page,
+  request,
+  browser,
+}) => {
+  await ownerWorkspace(page, request);
+  const context = await browser.newContext({
+    baseURL: 'http://localhost:5174',
+  });
+  try {
+    const recipient = await context.newPage();
+    const email = await verifiedAccount(recipient, request);
+    await page.goto('/members');
+    await expect(
+      page.getByRole('heading', { name: 'Members', exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: 'Invite member', exact: true })
+      .click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Invite a member',
+      exact: true,
+    });
+    await dialog.getByLabel('Email address', { exact: true }).fill(email);
+    await dialog
+      .getByLabel('Role', { exact: true })
+      .selectOption({ label: 'Viewer' });
+    await dialog
+      .getByRole('button', { name: 'Send invitation', exact: true })
+      .click();
+    await expect(dialog).not.toBeVisible();
+    const link = await emailLink(
+      request,
+      email,
+      'Your CRM Platform workspace invitation',
+    );
+    await recipient.goto(link);
+    await recipient
+      .getByRole('link', { name: 'Sign in to accept', exact: true })
+      .click();
+    await recipient.getByLabel('Email address', { exact: true }).fill(email);
+    await recipient
+      .getByLabel('Password', { exact: true })
+      .fill('a long and memorable passphrase');
+    await recipient
+      .getByRole('button', { name: 'Sign in', exact: true })
+      .click();
+    await expect(recipient).toHaveURL('/accept-invitation');
+    await recipient
+      .getByRole('button', { name: 'Review invitation', exact: true })
+      .click();
+    await expect(
+      recipient.getByRole('heading', {
+        name: 'Join Evergreen workspace',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await recipient
+      .getByRole('button', { name: 'Accept invitation', exact: true })
+      .click();
+    await expect(
+      recipient.getByRole('heading', {
+        name: 'Evergreen workspace',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await recipient.goto('/members');
+    await expect(
+      recipient.getByRole('heading', { name: 'Members', exact: true }),
+    ).toBeVisible();
+    await expect(
+      recipient.getByRole('button', { name: 'Invite member', exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      recipient.getByRole('button', { name: 'Change role', exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      recipient.getByRole('link', { name: 'Roles', exact: true }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(
+      page.getByRole('row').filter({ hasText: email }).first(),
+    ).toBeVisible();
+    const members = page.getByRole('table', {
+      name: 'Workspace members, roles and available actions',
+      exact: true,
+    });
+    await expect(
+      members.getByText('Last owner', { exact: true }),
+    ).toBeVisible();
+    const row = members.getByRole('row').filter({ hasText: email });
+    await row.getByRole('button', { name: 'Change role', exact: true }).click();
+    const roleDialog = page.getByRole('dialog', {
+      name: 'Change member role',
+      exact: true,
+    });
+    await roleDialog
+      .getByLabel('New role', { exact: true })
+      .selectOption({ label: 'Manager' });
+    await roleDialog
+      .getByRole('button', { name: 'Save role', exact: true })
+      .click();
+    await expect(roleDialog).not.toBeVisible();
+    await expect(row.getByText('Manager', { exact: true })).toBeVisible();
+    await recipient.reload();
+    const directory = (await (
+      await recipient.request.get('/api/v1/organizations')
+    ).json()) as { activeOrganization: { id: string } };
+    const permissions = (await (
+      await recipient.request.get(
+        `/api/v1/organizations/${directory.activeOrganization.id}/access`,
+      )
+    ).json()) as { permissions: string[] };
+    expect(permissions.permissions).toContain('teams.create');
+    await row.getByRole('button', { name: 'Remove', exact: true }).click();
+    const removal = page.getByRole('dialog', {
+      name: 'Remove this member?',
+      exact: true,
+    });
+    await removal.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: 'Remove', exact: true }).click();
+    await removal
+      .getByRole('button', { name: 'Remove member', exact: true })
+      .click();
+    await expect(removal).not.toBeVisible();
+    await expect(
+      members.getByRole('row').filter({ hasText: email }),
+    ).toHaveCount(0);
+    await recipient.reload();
+    await expect(
+      recipient.getByRole('heading', {
+        name: 'Create your workspace',
+        exact: true,
+      }),
+    ).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('switching in another tab closes an old workspace dialog and an interrupted invitation can be retried', async ({
+  page,
+  request,
+  context,
+}) => {
+  await ownerWorkspace(page, request);
+  await page.goto('/workspaces/new');
+  await page
+    .getByLabel('Workspace name', { exact: true })
+    .fill('Alternate workspace');
+  await page
+    .getByLabel('Workspace identifier', { exact: true })
+    .fill(`alternate-${Date.now()}-${test.info().project.name}`);
+  await page
+    .getByRole('button', { name: 'Review workspace', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Create workspace', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Alternate workspace', exact: true }),
+  ).toBeVisible();
+  await page.goto('/members');
+  await page
+    .getByRole('button', { name: 'Invite member', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog', {
+    name: 'Invite a member',
+    exact: true,
+  });
+  await dialog
+    .getByLabel('Email address', { exact: true })
+    .fill(accountEmail());
+  const other = await context.newPage();
+  await other.goto('/workspace');
+  await other
+    .getByRole('button', { name: 'Switch workspace', exact: true })
+    .click();
+  await other.getByRole('menuitem', { name: /^Evergreen workspace/ }).click();
+  await expect(
+    other.getByRole('heading', { name: 'Evergreen workspace', exact: true }),
+  ).toBeVisible();
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    page.getByText('The people building Evergreen workspace, together.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await other.close();
+  await page
+    .getByRole('button', { name: 'Invite member', exact: true })
+    .click();
+  const email = accountEmail();
+  await dialog.getByLabel('Email address', { exact: true }).fill(email);
+  await page.route('**/api/v1/organizations/*/invitations', (route) =>
+    route.request().method() === 'POST'
+      ? route.abort('failed')
+      : route.continue(),
+  );
+  await dialog
+    .getByRole('button', { name: 'Send invitation', exact: true })
+    .click();
+  await expect(dialog.getByRole('alert')).toContainText(
+    'Unable to reach services',
+  );
+  await expect(dialog.getByLabel('Email address', { exact: true })).toHaveValue(
+    email,
+  );
+  await page.unrouteAll();
+  await dialog
+    .getByRole('button', { name: 'Send invitation', exact: true })
+    .click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: email })).toBeVisible();
+});

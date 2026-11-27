@@ -33,7 +33,7 @@ export async function emailLink(
   );
   const message = (await response.json()) as { Text: string };
   const link = message.Text.match(
-    /http:\/\/localhost:5174\/(?:verify-email|reset-password)#token=[a-f0-9]{64}/,
+    /http:\/\/localhost:5174\/(?:verify-email|reset-password|accept-invitation)#token=[a-f0-9]{64}/,
   )?.[0];
   if (!link)
     throw new Error('Expected a local account link in the captured email');

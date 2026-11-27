@@ -1,5 +1,9 @@
 # Execution state
 
+Active milestone **1.5 — Roles, permissions and teams**, authorized and in progress on `feat/roles-permissions-teams`. Plans 1.5A/B backend tasks are committed: `1a0a772` permissions, `75d4475` members/ownership, `0d9af27` invitations and `f039118` teams. Current checks: **36 unit/HTTP tests and 48 database integration cases**, lint/types passing. Plans 1.5C interfaces and 1.5D full acceptance/handoff remain. Read ADR 0005 and plans 1.5A–D. CRM remains pending.
+
+## Completed 1.4 baseline (historical)
+
 - Current phase: 1, SaaS foundation; phase as a whole remains in progress.
 - Completed plans: `plans/01-01-PLAN.md` (repository/infrastructure), `plans/01-02-PLAN.md` (design system/shell), `plans/01-03-PLAN.md` (authentication), and `plans/01-04-PLAN.md` (tenancy/onboarding). Locally verified.
 - Milestone 1.4 adds atomic retry-safe organization/Owner/settings creation, membership-derived tenant context, scoped reads, bounded/searchable directory, session-local switching, two-step onboarding, real initial workspace home and cache/cross-tab isolation.

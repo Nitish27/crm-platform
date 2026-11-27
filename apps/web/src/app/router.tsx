@@ -39,6 +39,23 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/members',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/collaboration/members-page'),
+        'MembersPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/accept-invitation',
+      component: lazyRouteComponent(
+        () => import('../features/invitations/accept-invitation-page'),
+        'AcceptInvitationPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/workspace',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

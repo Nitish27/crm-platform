@@ -12,6 +12,7 @@ const accountPaths = [
   '/reset-password',
   '/onboarding',
   '/workspaces/new',
+  '/accept-invitation',
 ];
 export function RootLayout() {
   const path = useLocation({ select: (location) => location.pathname });
@@ -23,7 +24,9 @@ export function RootLayout() {
       </a>
       <div className="auth-appearance">
         <ThemeMenu />
-        {['/onboarding', '/workspaces/new'].includes(path) && <AccountMenu />}
+        {['/onboarding', '/workspaces/new', '/accept-invitation'].includes(
+          path,
+        ) && <AccountMenu />}
       </div>
       <main id="main" tabIndex={-1}>
         <Outlet />

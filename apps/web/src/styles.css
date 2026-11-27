@@ -8,6 +8,7 @@
 @import './features/auth/auth.css';
 @import './features/security/security.css';
 @import './features/organizations/organizations.css';
+@import './features/collaboration/collaboration.css';
 @source '../../../packages/ui/src';
 
 @theme inline {
