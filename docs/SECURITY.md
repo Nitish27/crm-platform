@@ -2,7 +2,7 @@
 
 ## Current security boundary
 
-Milestones 1.1–1.4 provide public foundation pages, real account authentication and membership-scoped workspace tenancy/onboarding. Registration/verification, login/logout, recovery, protected session management, CSRF, throttling, atomic workspace creation and authorized switching/reads are implemented. Full RBAC, invitation/team/customer-data APIs and complete Phase 1 release validation remain pending.
+Milestones 1.1–1.5 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Settings/audit, customer-data APIs and complete Phase 1 release validation remain pending.
 
 Foundation controls include strict configuration validation, safe request IDs, security headers, explicit CORS origin, log redaction, query-free request logging, generic internal-error responses, dependency timeouts, loopback-only development ports, and tenant-aware database references. Dependency readiness returns only `up`/`down` states, never exception messages or connection URLs. Swagger is disabled in production.
 
@@ -29,7 +29,15 @@ These account controls have local behavioral, HTTP/database, browser, and automa
 
 See [Tenancy](TENANCY.md) and [Tenancy review](TENANCY_REVIEW.md). Verified membership establishes organization context, and workspace data queries repeat user/organization/membership predicates. Client headers and active selection are never grants. Missing/foreign workspace responses are indistinguishable; directory cursors are account/search-scoped. Mutations share the existing Origin/JSON/session-CSRF boundary and reject unknown identity/role fields. Creation/selection serialize with session revocation using account locks and conditional active-session updates.
 
-Creation retries are deduplicated by account/request key and normalized payload digest. Replays cannot restore lost membership. Scoped cache keys, aborted old requests, private-cache clearing on auth changes, and server-refetched cross-tab selection prevent old-scope data from painting a new workspace. Directory/session polling is passive. RLS, fine-grained permission guards, role management and invitation/owner safeguards are still separate future work; no CRM data API is exposed.
+Creation retries are deduplicated by account/request key and normalized payload digest. Replays cannot restore lost membership. Scoped cache keys, aborted old requests, private-cache clearing on auth changes, and server-refetched cross-tab selection prevent old-scope data from painting a new workspace. Directory/session/access polling is passive. RLS remains deferred; no CRM data API is exposed.
+
+## Collaboration boundary
+
+See [Authorization](AUTHORIZATION.md), [Authorization review](AUTHORIZATION_REVIEW.md) and [ADR 0005](adr/0005-authorization-collaboration.md). Tenant endpoints require explicit permission metadata and current database grants, repeated in read predicates. Mutations lock the acting account then organization and recheck session/membership/grants inside the transaction. Central assignment restrictions prevent Admin self-promotion or peer/Owner management and require destination grants to fit actor authority. Owner counts under the organization lock prevent concurrent removal/demotion of the last Owner. Team membership never grants permissions.
+
+Invitations use seven-day 256-bit fragment secrets, credential digests, matching verified email, current inviter permission/assignment checks and conditional single-use acceptance. Existing memberships retain their roles. Resend rotates the link; revoke/accept/inviter removal cancels pending delivery. Outbox jobs have compound organization/invitation/generation scope and revalidate inviter authority before SMTP. Mail already accepted by SMTP cannot be recalled; acceptance remains authoritative after concurrent changes. Issue/resend/inspect/accept use Redis throttling. The account-level invitation prefix shares exact Origin/JSON/session-CSRF and no-store controls.
+
+Browser permissions control presentation only. Current access refreshes passively on focus/every sixty seconds; a changed scope or grant set closes obsolete dialogs. Denied access hides private content, and backend checks apply immediately even before browser refresh. No invitation credential or identity is stored in browser persistence.
 
 ## Dependency review
 
@@ -55,4 +63,4 @@ The example database password is exclusively for local development, with Postgre
 
 `pnpm env:setup` generates a random project-local `AUTH_SECRET` and preserves valid existing values. Production configuration requires HTTPS and authenticated SMTP; SMTP enforces TLS. Keep secrets in the deployment's secret manager. Plan rotation around encrypted pending mail and explicit session revocation; do not silently regenerate a deployed key.
 
-Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup, remaining tenant/permission controls, and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
+Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup, settings/audit and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.

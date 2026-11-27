@@ -8,7 +8,7 @@ Milestone 1.4 implements organizations (called **workspaces** in the interface),
 
 An organization ID, header, slug, cached selection, or browser state does not establish access. Missing and foreign workspace views/switches return the same generic 404. The account directory filters membership queries by `userId`, including cursor validation. Existing compound foreign keys still prevent references between organizations.
 
-Full permission authorization, default role mappings, invitations, member/team administration, ownership transfers and last-owner rules belong to 1.5. Creation bootstraps only the Owner role needed by the existing required membership relationship. The summary/checklist is deliberately small; the complete settings/audit/home milestone remains 1.6.
+Milestone 1.5 extends this boundary with database-backed permissions, five default roles, invitations, member/team administration and transactional last-owner protection. Creation now initializes all five fixed roles/grants and assigns the creator Owner. Workspace summary reads require `organization.read` in both guard and data query. See [Authorization](AUTHORIZATION.md). The summary/checklist is deliberately small; the complete settings/audit/home milestone remains 1.6.
 
 ## Selection and sessions
 
@@ -22,7 +22,7 @@ Creation and switching lock the account row and recheck session validity inside 
 
 Creation accepts a trimmed name (1–120 characters), lowercase unique identifier (3–80 characters, letters/numbers and single interior hyphens), optional valid time zone (UTC by default), and UUID `requestKey`. Reserved routing identifiers and unknown fields, including client-supplied users/roles, are rejected.
 
-One transaction writes the organization, Owner role, creator's membership, initial locale/time-zone settings, idempotency record, and session selection. A slug collision rolls back and returns `SLUG_UNAVAILABLE` with a safe field message; no owning account is disclosed.
+One transaction writes the organization, five default roles/grants, creator's Owner membership, initial locale/time-zone settings, idempotency record, and session selection. A slug collision rolls back and returns `SLUG_UNAVAILABLE` with a safe field message; no owning account is disclosed.
 
 `OrganizationCreation` keys requests by `(userId, requestKey)` and stores a SHA-256 digest of the normalized name/identifier/time zone. Concurrent retries by the same account serialize on its account row. Matching requests return the same organization and select it again; changed details return `REQUEST_CONFLICT`. Replays require the original membership and cannot restore removed access. There is no automatic expiry of these small records yet.
 
@@ -58,4 +58,4 @@ Additive migrations introduce the selection FK, request records and membership-d
 
 Run the normal workspace checks, `pnpm test:integration`, `pnpm test:e2e`, and `pnpm test:e2e:preview`; exact final evidence is in [Progress](PROGRESS.md) and [Tenancy review](TENANCY_REVIEW.md). Tests use real local PostgreSQL/Redis/Mailpit. Targeted transport failures and a delayed response exercise recovery without pretending API success.
 
-PostgreSQL RLS is deferred until its transaction/pool strategy is designed. There are no workspace edit/delete, member administration, CRM or deployment endpoints in this milestone. Future tenant modules must repeat these membership/scoping, cache and mutation boundaries; existing schema constraints alone are insufficient.
+PostgreSQL RLS is deferred until its transaction/pool strategy is designed. Member administration is implemented in 1.5; workspace edit/delete, CRM and deployment endpoints remain absent. Future tenant modules must repeat these membership/scoping, permission, cache and mutation boundaries; existing schema constraints alone are insufficient.

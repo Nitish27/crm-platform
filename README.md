@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, and workspace tenancy/onboarding implemented. Roles/permissions, invitations, team management, settings/audit, CRM records, and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
+**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations and team management implemented. Settings/audit, CRM records and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
 
 ## Quick start
 
@@ -22,6 +22,8 @@ Create an account at [Sign up](http://localhost:5174/sign-up), open its verifica
 
 Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the topbar menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
 
+Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners/Admins manage eligible people, Managers can manage teams, and Member/Viewer access is read-only. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
+
 ## Foundation
 
 - React, TypeScript, Vite, Tailwind 4, and TanStack Router/Query.
@@ -30,6 +32,7 @@ Sign-in opens [workspace home](http://localhost:5174/workspace). First-time acco
 - Registration/email verification, password recovery, Argon2id, cookie sessions with rotation/expiry/revocation, CSRF protection, Redis throttling, and encrypted durable SMTP delivery.
 - NestJS REST API and shared Zod response contracts.
 - Atomic workspace/Owner/settings creation, retry-safe onboarding, searchable/paginated memberships, session-local switching, membership-derived tenant context, and scoped workspace summaries.
+- Database-backed permissions, secure role assignment, concurrent last-owner protection, expiring email invitations, member/team administration and permission-aware navigation.
 - PostgreSQL/Prisma schema with tenant-aware relationship constraints.
 - Isolated local PostgreSQL, Redis, and Mailpit services.
 - Automated checks and a roadmap for the remaining Phase 1 milestones.
@@ -58,7 +61,8 @@ Integration tests require the isolated `crm_test` database created by the local 
 - [Full supplied specification](docs/MASTER_SPEC.md)
 - [Product](docs/PRODUCT.md) · [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md)
 - [Design system](docs/DESIGN_SYSTEM.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md)
-- [Foundation decision](docs/adr/0001-foundation.md) · [Shell decision](docs/adr/0002-application-shell.md) · [Authentication decision](docs/adr/0003-authentication.md) · [Current plan](.planning/plans/01-03-PLAN.md)
+- [Foundation decision](docs/adr/0001-foundation.md) · [Shell decision](docs/adr/0002-application-shell.md) · [Authentication decision](docs/adr/0003-authentication.md)
+- [Tenancy decision](docs/adr/0004-tenancy-onboarding.md) · [Authorization decision](docs/adr/0005-authorization-collaboration.md) · [Milestone 1.5 handoff](.planning/plans/01-05-SUMMARY.md)
 
 ## Deployment
 

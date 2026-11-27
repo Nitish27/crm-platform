@@ -2,7 +2,7 @@
 
 ## Direction
 
-Create a quiet, precise workspace inspired by the interaction quality of Linear, Attio, and Stripe. Prefer typography, alignment, useful density, and clear hierarchy. Brand naming is pending. Milestone 1.2 delivers a shared system and application shell; the Overview retains real service diagnostics while customer workspace flows remain pending.
+Create a quiet, precise workspace inspired by the interaction quality of Linear, Attio, and Stripe. Prefer typography, alignment, useful density, and clear hierarchy. Brand naming is pending. Milestone 1.2 delivers the shared system/shell; subsequent milestones add real account, workspace and collaboration flows. Overview retains real service diagnostics; CRM remains pending.
 
 ## Tokens and typography
 
@@ -52,7 +52,7 @@ The Zustand store preserves both preferences on updates and synchronizes storage
 
 ## Shell and routes
 
-`AppShell` provides the skip link, main landmark, topbar, breadcrumbs, sidebar, and command dialog. Navigation shows only functional destinations: `/` (Overview), `/settings/appearance` (Appearance), and `/design-system` (Interface kit). Page transitions update the document title and focus the new heading. Route loading, failure with retry/reload, and unknown-location recovery have explicit states.
+`AppShell` provides the skip link, main landmark, topbar, breadcrumbs, sidebar, and command dialog. Public foundation navigation shows `/` (Overview), `/settings/appearance` (Appearance), and `/design-system` (Interface kit). Signed-in navigation adds workspace home/directory and server-permitted Members, Teams and Roles. Page transitions update the document title and focus the new heading. Route loading, failure with retry/reload, and unknown-location recovery have explicit states.
 
 At widths below 900px, navigation becomes a modal sheet with focus trapping and Escape/close behavior. Desktop navigation supports a persistent compact mode with tooltips. Crossing into desktop closes the sheet. Opening commands from the sheet and navigating between pages preserve sensible focus ownership.
 
@@ -60,12 +60,14 @@ Cmd+K or Ctrl+K toggles the lazy-loaded command palette. Search filters real pag
 
 `AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, password recovery, and two-step workspace creation use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state.
 
-The signed-in shell adds workspace home and a real workspace menu. The menu uses a Radix portal with nonmodal keyboard behavior, selected indicators, bounded membership choices, and links to all workspaces/creation. Highlighted secondary text inherits the readable foreground. The directory has actual search/paging and empty/error states; the summary shows only real organization data and initial completed checks. Onboarding retains its in-memory draft across review/back and context refreshes. Notifications, invitations and permission-aware feature navigation remain pending.
+The signed-in shell adds workspace home and a real workspace menu. The menu uses a Radix portal with nonmodal keyboard behavior, selected indicators, bounded membership choices, and links to all workspaces/creation. Highlighted secondary text inherits the readable foreground. The directory has actual search/paging and empty/error states; the summary shows only real organization data and initial completed checks. Onboarding retains its in-memory draft across review/back and context refreshes. Notifications and complete settings/audit/home remain pending.
+
+Collaboration pages use the same semantic tokens and shared controls. Members/invitations use labeled, keyboard-scrollable tables; teams use a searched/paged directory and details. Role cards explain fixed mappings. Destructive member/team/invitation actions require confirmation; Owner assignment adds a clear review warning and last-owner controls explain protection. Forms preserve drafts on request failure and focus invalid/conflicting fields. The team picker scrolls results independently of its visible footer and falls back to outer scrolling on short screens. Scope/grant changes close obsolete dialogs and focus the current heading. All action visibility derives from server capabilities; the API remains authoritative.
 
 ## Verification and future acceptance
 
-Behavioral and browser tests cover persistence, pre-paint theming with app modules blocked, system preference changes, cross-tab/clear events, corrupt/blocked storage, keyboard actions, focus traps/restoration, route failure recovery, and real health loading/retry. The same 64 desktop/mobile Chromium cases pass against development and the production web build, including real Mailpit-backed account flows, session revocation, password confirmation, same-page email links, and cross-tab sign-out.
+Behavioral and browser tests cover persistence, pre-paint theming with app modules blocked, system preference changes, cross-tab/clear events, corrupt/blocked storage, keyboard actions, focus traps/restoration, route failure recovery, real health loading/retry, Mailpit-backed account/invitation flows, session revocation, password confirmation, same-page links, workspace switching, collaboration and permission loss. [Progress](PROGRESS.md) records current counts and execution results for both web modes.
 
-Axe checks find no violations in tested WCAG A/AA rules across foundation/account surfaces in both themes and tested overlays. Screenshots were inspected on desktop/mobile, including real authentication/security pages, password confirmation, the authentication preview, command palette, and 320px navigation. Foundation reflow is checked at 320px, 640px (200% equivalent viewport), and 768px; account pages/security also pass 320px checks. Native browser zoom and manual VoiceOver/NVDA checks have not been performed; automated scans do not establish complete accessibility conformance.
+Axe checks cover tested WCAG A/AA rules across foundation/account/workspace/collaboration surfaces in both themes and tested overlays. Screenshots include Members, Teams, details, Roles and invitation/role/member/team dialogs alongside the existing shell/account surfaces. Foundation reflow is checked at 320px, 640px (200% equivalent viewport), and 768px; account/workspace/collaboration surfaces include 320px checks with contained table scrolling. Native browser zoom and manual VoiceOver/NVDA checks have not been performed; automated scans do not establish complete accessibility conformance.
 
 For future features, continue semantic landmarks, visible focus, descriptive labels, adequate contrast, reduced motion, responsive composition, and complete feedback states. Use dialogs for short tasks, dedicated pages for complex workflows, and panels for contextual editing. Expose navigation when the destination actually works.
