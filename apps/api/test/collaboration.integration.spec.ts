@@ -1215,18 +1215,16 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       data: { revokedAt: new Date() },
     });
     await expect(
-      app
-        .get(InvitationAcceptanceService)
-        .accept(
-          {
-            id: session.id,
-            userId: session.userId,
-            activeOrganizationId: session.activeOrganizationId,
-            expiresAt: session.expiresAt,
-            user: snapshot.user,
-          },
-          issued.token,
-        ),
+      app.get(InvitationAcceptanceService).accept(
+        {
+          id: session.id,
+          userId: session.userId,
+          activeOrganizationId: session.activeOrganizationId,
+          expiresAt: session.expiresAt,
+          user: snapshot.user,
+        },
+        issued.token,
+      ),
     ).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
     expect(
       (

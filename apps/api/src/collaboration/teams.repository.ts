@@ -136,15 +136,13 @@ export class TeamsRepository {
     return {
       total,
       nextCursor: pageCursor(rows, query.limit),
-      members: rows
-        .slice(0, query.limit)
-        .map((row) => ({
-          membershipId: row.organizationMembershipId,
-          name: row.membership.user.name,
-          email: row.membership.user.email,
-          role: row.membership.role.name,
-          joinedAt: row.createdAt.toISOString(),
-        })),
+      members: rows.slice(0, query.limit).map((row) => ({
+        membershipId: row.organizationMembershipId,
+        name: row.membership.user.name,
+        email: row.membership.user.email,
+        role: row.membership.role.name,
+        joinedAt: row.createdAt.toISOString(),
+      })),
     };
   }
 }

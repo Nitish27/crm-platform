@@ -487,13 +487,11 @@ describe('membership-scoped organization HTTP boundary', () => {
         .expect(403);
       expect(denied.body.code).toBe('FORBIDDEN');
       await expect(
-        app
-          .get(OrganizationsRepository)
-          .view({
-            organizationId: organization.id,
-            membershipId: organization.membership.id,
-            userId,
-          }),
+        app.get(OrganizationsRepository).view({
+          organizationId: organization.id,
+          membershipId: organization.membership.id,
+          userId,
+        }),
       ).rejects.toMatchObject({ status: 404 });
     } finally {
       await db.rolePermission.create({
