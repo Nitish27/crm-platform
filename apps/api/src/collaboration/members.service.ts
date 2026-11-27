@@ -13,6 +13,7 @@ import {
   canManageRole,
 } from '../authorization/permission-policy.js';
 import { CollaborationError } from '../authorization/collaboration-error.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class MembersService {
@@ -73,6 +74,18 @@ export class MembersService {
           },
           data: { roleId: role.id },
         });
+        const person = await tx.user.findUniqueOrThrow({
+          where: { id: member.userId },
+          select: { name: true },
+        });
+        await writeAudit(tx, {
+          organizationId: scope.tenant.organizationId,
+          actorUserId: scope.account.userId,
+          action: 'member.role_changed',
+          resourceId: id,
+          resourceLabel: person.name,
+          metadata: { fromRole: member.role.key, toRole: role.key },
+        });
       }
       return { ok: true as const };
     });
@@ -83,6 +96,10 @@ export class MembersService {
       if (!canManageRole(roleAuthority(actor.role), member.role.key))
         throw new CollaborationError('ROLE_NOT_ASSIGNABLE');
       await this.protectOwner(tx, scope.tenant.organizationId, member.role.key);
+      const person = await tx.user.findUniqueOrThrow({
+        where: { id: member.userId },
+        select: { name: true },
+      });
       // Inviter references restrict deletion. Invalidating records also prevents link reuse.
       await tx.invitation.deleteMany({
         where: {
@@ -103,6 +120,14 @@ export class MembersService {
           activeOrganizationId: scope.tenant.organizationId,
         },
         data: { activeOrganizationId: null },
+      });
+      await writeAudit(tx, {
+        organizationId: scope.tenant.organizationId,
+        actorUserId: scope.account.userId,
+        action: 'member.removed',
+        resourceId: id,
+        resourceLabel: person.name,
+        metadata: { fromRole: member.role.key },
       });
       return { ok: true as const };
     });

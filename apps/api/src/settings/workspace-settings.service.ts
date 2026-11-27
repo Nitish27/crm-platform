@@ -16,6 +16,7 @@ import {
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { OrganizationError } from '../organizations/organization-error.js';
 import { SettingsError } from './settings-error.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class WorkspaceSettingsService {
@@ -65,6 +66,9 @@ export class WorkspaceSettingsService {
             'organization.update',
           );
           if (current.revision !== input.revision) throw new SettingsError();
+          const fields = (
+            ['name', 'slug', 'timeZone', 'defaultLocale'] as const
+          ).filter((key) => current[key] !== input[key]);
           await tx.organization.updateMany({
             where: scopedOrganization(scope.tenant, 'organization.update'),
             data: { name: input.name, slug: input.slug },
@@ -85,6 +89,19 @@ export class WorkspaceSettingsService {
               reviewedAt: new Date(),
             },
           });
+          if (fields.length || !current.reviewedAt)
+            await writeAudit(tx, {
+              organizationId: scope.tenant.organizationId,
+              actorUserId: scope.account.userId,
+              action: fields.length
+                ? 'workspace.updated'
+                : 'workspace.settings_reviewed',
+              resourceId: scope.tenant.organizationId,
+              resourceLabel: input.name,
+              metadata: {
+                fields: fields.length ? fields : ['workspaceReviewed'],
+              },
+            });
           return this.read(scope.tenant, tx, 'organization.update');
         },
       );

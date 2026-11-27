@@ -20,6 +20,7 @@ import {
 } from './organizations.repository.js';
 import { OrganizationError } from './organization-error.js';
 import { createDefaultRoles } from '../authorization/default-roles.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -132,6 +133,13 @@ export class OrganizationsService {
           },
         });
         await this.select(tx, context, organization.id);
+        await writeAudit(tx, {
+          organizationId: organization.id,
+          actorUserId: context.userId,
+          action: 'workspace.created',
+          resourceId: organization.id,
+          resourceLabel: organization.name,
+        });
         return { organization: presentOrganization(member) };
       });
     } catch (error) {

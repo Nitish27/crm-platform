@@ -2,6 +2,8 @@
 
 Requires 1.6A/B. Match feature-oriented React, shared transport, Query keys/cancellation, existing forms/dialogs/tokens and permission-aware navigation. Preserve anonymous Appearance.
 
+Implementation note: existing workspace refreshes intentionally clear/remount tenant content. Preserve a General draft across same-scope refreshes by hoisting a transient draft reference above CollaborationAccess, keyed by account/organization/grant signature. Discard it for actual scope/grant changes. Keep revision in form state; never substitute a newly fetched revision into a stale draft. Reuse the existing hard cache-clearing boundary rather than weakening it.
+
 ## Task 1 — Personal/workspace settings and notifications
 
 **Files:** apps/web/src/features/settings/{api,queries,settings-layout,profile-page,preferences-page,workspace-settings-page,settings-form-feedback,appearance-defaults,settings-synchronization,settings.css}.ts(x); features/notifications/{notification-center,notification-list}.tsx; app routes/navigation/account menu/header; appearance/security pages; e2e/settings.spec.ts.

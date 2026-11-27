@@ -12,6 +12,7 @@ import {
 } from '../authorization/collaboration-transactions.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { homeChecklist } from './home-checklist.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class HomeService {
@@ -129,6 +130,9 @@ export class HomeService {
         membershipId: scope.tenant.membershipId,
         step,
       };
+      const before = await tx.onboardingDismissal.findUnique({
+        where: { organizationId_membershipId_step: key },
+      });
       if (skip)
         await tx.onboardingDismissal.upsert({
           where: { organizationId_membershipId_step: key },
@@ -136,6 +140,20 @@ export class HomeService {
           update: {},
         });
       else await tx.onboardingDismissal.deleteMany({ where: key });
+      if (Boolean(before) !== skip) {
+        const organization = await tx.organization.findUniqueOrThrow({
+          where: { id: scope.tenant.organizationId },
+          select: { name: true },
+        });
+        await writeAudit(tx, {
+          accountUserId: scope.account.userId,
+          actorUserId: scope.account.userId,
+          action: skip ? 'onboarding.skipped' : 'onboarding.restored',
+          resourceId: scope.tenant.organizationId,
+          resourceLabel: organization.name,
+          metadata: { fields: [step] },
+        });
+      }
       return { ok: true as const };
     });
   }

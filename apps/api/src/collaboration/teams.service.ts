@@ -7,6 +7,7 @@ import {
 } from '../authorization/collaboration-transactions.js';
 import { CollaborationError } from '../authorization/collaboration-error.js';
 import { presentTeam } from './teams.repository.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class TeamsService {
@@ -40,24 +41,42 @@ export class TeamsService {
   }
   async create(scope: CollaborationScope, input: TeamInput) {
     return this.conflict(() =>
-      this.transactions.run(scope, 'teams.create', async (tx) => ({
-        team: presentTeam(
-          await tx.team.create({
-            data: { organizationId: scope.tenant.organizationId, ...input },
-            include: { _count: { select: { members: true } } },
-          }),
-        ),
-      })),
+      this.transactions.run(scope, 'teams.create', async (tx) => {
+        const team = await tx.team.create({
+          data: { organizationId: scope.tenant.organizationId, ...input },
+          include: { _count: { select: { members: true } } },
+        });
+        await writeAudit(tx, {
+          organizationId: scope.tenant.organizationId,
+          actorUserId: scope.account.userId,
+          action: 'team.created',
+          resourceId: team.id,
+          resourceLabel: team.name,
+        });
+        return { team: presentTeam(team) };
+      }),
     );
   }
   async update(scope: CollaborationScope, id: string, input: TeamInput) {
     return this.conflict(() =>
       this.transactions.run(scope, 'teams.update', async (tx) => {
-        await this.team(tx, scope.tenant.organizationId, id);
+        const before = await this.team(tx, scope.tenant.organizationId, id);
         await tx.team.updateMany({
           where: { id, organizationId: scope.tenant.organizationId },
           data: input,
         });
+        const fields = (['name', 'description'] as const).filter(
+          (key) => (before[key] ?? '') !== input[key],
+        );
+        if (fields.length)
+          await writeAudit(tx, {
+            organizationId: scope.tenant.organizationId,
+            actorUserId: scope.account.userId,
+            action: 'team.updated',
+            resourceId: id,
+            resourceLabel: input.name,
+            metadata: { fields },
+          });
         return {
           team: presentTeam(
             await this.team(tx, scope.tenant.organizationId, id),
@@ -68,9 +87,16 @@ export class TeamsService {
   }
   async remove(scope: CollaborationScope, id: string) {
     return this.transactions.run(scope, 'teams.delete', async (tx) => {
-      await this.team(tx, scope.tenant.organizationId, id);
+      const team = await this.team(tx, scope.tenant.organizationId, id);
       await tx.team.deleteMany({
         where: { id, organizationId: scope.tenant.organizationId },
+      });
+      await writeAudit(tx, {
+        organizationId: scope.tenant.organizationId,
+        actorUserId: scope.account.userId,
+        action: 'team.deleted',
+        resourceId: id,
+        resourceLabel: team.name,
       });
       return { ok: true as const };
     });
@@ -82,15 +108,16 @@ export class TeamsService {
     add: boolean,
   ) {
     return this.transactions.run(scope, 'teams.update', async (tx) => {
-      await this.team(tx, scope.tenant.organizationId, teamId);
+      const team = await this.team(tx, scope.tenant.organizationId, teamId);
       const member = await tx.organizationMembership.findFirst({
         where: {
           id: membershipId,
           organizationId: scope.tenant.organizationId,
         },
-        select: { id: true, userId: true },
+        select: { id: true, userId: true, user: { select: { name: true } } },
       });
       if (!member) throw new NotFoundException();
+      let changed: boolean;
       if (add) {
         const existing = await tx.teamMembership.findFirst({
           where: {
@@ -100,6 +127,7 @@ export class TeamsService {
           },
           select: { id: true },
         });
+        changed = !existing;
         await tx.teamMembership.upsert({
           where: {
             teamId_organizationMembershipId: {
@@ -129,13 +157,23 @@ export class TeamsService {
               },
             });
         }
-      } else
-        await tx.teamMembership.deleteMany({
+      } else {
+        const removed = await tx.teamMembership.deleteMany({
           where: {
             organizationId: scope.tenant.organizationId,
             teamId,
             organizationMembershipId: membershipId,
           },
+        });
+        changed = removed.count > 0;
+      }
+      if (changed)
+        await writeAudit(tx, {
+          organizationId: scope.tenant.organizationId,
+          actorUserId: scope.account.userId,
+          action: add ? 'team.member_added' : 'team.member_removed',
+          resourceId: teamId,
+          resourceLabel: `${team.name} · ${member.user.name}`,
         });
       return { ok: true as const };
     });

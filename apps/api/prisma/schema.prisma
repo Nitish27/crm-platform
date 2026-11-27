@@ -37,7 +37,8 @@ model User {
   verificationTokens    EmailVerificationToken[]
   passwordResetTokens   PasswordResetToken[]
   preference            UserPreference?
-  auditLogs             AuditLog[]
+  auditLogs             AuditLog[]               @relation("AuditActor")
+  accountAuditLogs      AuditLog[]               @relation("AccountAudit")
   mailDeliveries        MailDelivery[]
   organizationCreations OrganizationCreation[]
 }
@@ -303,18 +304,24 @@ model OrganizationSetting {
 }
 
 model AuditLog {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @db.Uuid
-  actorUserId    String?      @db.Uuid
-  action         String       @db.VarChar(100)
-  resourceType   String       @db.VarChar(80)
-  resourceId     String?      @db.Uuid
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  accountUserId  String?       @db.Uuid
+  actorUserId    String?       @db.Uuid
+  actorName      String?       @db.VarChar(100)
+  action         String        @db.VarChar(100)
+  resourceType   String        @db.VarChar(80)
+  resourceId     String?       @db.Uuid
+  resourceLabel  String?       @db.VarChar(240)
   metadata       Json?
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountUser    User?         @relation("AccountAudit", fields: [accountUserId], references: [id], onDelete: Cascade)
+  actor          User?         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt(sort: Desc), id])
   @@index([organizationId, action])
   @@index([actorUserId])
+  @@index([accountUserId, createdAt(sort: Desc), id])
+  @@index([organizationId, action, createdAt(sort: Desc), id])
 }
