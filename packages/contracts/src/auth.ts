@@ -5,14 +5,21 @@ export const emailSchema = z
   .trim()
   .toLowerCase()
   .pipe(z.email('Enter a valid email address.').max(254, 'Email is too long.'));
+export const PASSWORD_INPUT_LIMIT = 512;
 export const newPasswordSchema = z
   .string()
-  .min(15, 'Use at least 15 characters.')
-  .max(128, 'Use no more than 128 characters.');
+  .max(PASSWORD_INPUT_LIMIT, 'Use no more than 128 characters.')
+  .transform((value) => value.normalize('NFC'))
+  .refine((value) => [...value].length >= 15, 'Use at least 15 characters.')
+  .refine(
+    (value) => [...value].length <= 128,
+    'Use no more than 128 characters.',
+  );
 const passwordSchema = z
   .string()
   .min(1, 'Enter your password.')
-  .max(128, 'Password is too long.');
+  .max(PASSWORD_INPUT_LIMIT, 'Password is too long.')
+  .transform((value) => value.normalize('NFC'));
 export const registrationSchema = z.strictObject({
   name: z
     .string()

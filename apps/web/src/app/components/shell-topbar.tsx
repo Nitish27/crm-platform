@@ -5,6 +5,7 @@ import { useShellStore } from '../stores/shell-store';
 import { getPageTitle } from '../navigation';
 import { MobileNavigation } from './mobile-navigation';
 import { ThemeMenu } from './theme-menu';
+import { AccountMenu } from './account-menu';
 
 export function ShellTopbar() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -32,6 +33,7 @@ export function ShellTopbar() {
           <kbd aria-hidden="true">{isApple ? '⌘ K' : 'Ctrl K'}</kbd>
         </Button>
         <ThemeMenu />
+        <AccountMenu />
       </div>
     </header>
   );

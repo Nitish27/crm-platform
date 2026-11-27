@@ -12,6 +12,8 @@ Read `docs/MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/PROGRESS.md` befor
 - Add meaningful behavioral tests for service behavior and security boundaries. Run the relevant checks before claiming completion.
 - Keep features cohesive and small. Add packages only when they have an immediate consumer.
 - Keep `docs/PROGRESS.md` accurate, including commands actually executed and unverified work.
+- Reuse the existing exact-Origin/session-bound CSRF boundary for every future cookie-authenticated mutation, including routes outside `/auth`.
+- `SessionGuard` establishes a verified account, not organization membership or permissions. Passive session checks must not keep idle sessions alive. Never persist account/credential state in browser storage.
 - Do not deploy, provision paid resources, reset a database, or begin later phases without authorization.
 
 Brand, domain, and remote repository are undecided. `crm-platform` is a working name.

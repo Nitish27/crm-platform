@@ -25,7 +25,7 @@ export class SessionGuard implements CanActivate {
     const response = context.switchToHttp().getResponse<Response>();
     const session = await this.sessions.resolve(
       this.cookies.sessionToken(request),
-      request.method !== 'GET',
+      true,
     );
     if (!session) {
       this.cookies.clearSession(response);

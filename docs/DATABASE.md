@@ -20,6 +20,7 @@ erDiagram
   User ||--o{ Session : owns
   User ||--o{ EmailVerificationToken : verifies
   User ||--o{ PasswordResetToken : recovers
+  User ||--o{ MailDelivery : queues
   User ||--o| UserPreference : configures
   Organization ||--o| OrganizationSetting : configures
   Organization ||--o{ AuditLog : records
@@ -35,7 +36,9 @@ These constraints reject cross-organization references even when the referenced 
 
 ## Identity and deletion
 
-Session, verification, reset, and invitation tokens store hashes only; generating, hashing, rotating, and consuming tokens is milestone 1.3/1.5 work. Expiry and user indexes support cleanup and active-session queries.
+Session, verification, and reset tokens are generated/hashed/consumed by the authentication module. Session/email credentials are SHA-256 digests in their token columns; passwords use salted Argon2id. Invitation operations remain in milestone 1.5. Expiry and user indexes support cleanup and active-session queries.
+
+Milestone 1.3's additive `MailDelivery` migration provides a user-owned transactional outbox. Pending delivery content is encrypted with AES-256-GCM and erased after SMTP acceptance. Sent/next-attempt and user/kind indexes support leasing/retries and account-token replacement. A nonnegative-attempt constraint protects the retry counter. Account row locks plus conditional token updates serialize login/reset/verification and enforce single use. No tenant-schema constraints were changed.
 
 Identity child records cascade when their user is deleted. Memberships and invitations restrict role deletion; team memberships cascade on removal of the associated membership/team. An invitation's inviter membership is restricted: membership removal must revoke/delete dependent invitations transactionally before removal. Audit actors are nullable so user deletion can preserve organization history. Organization deletion requires its eventual explicit product/retention policy; no deletion API is implemented.
 
@@ -43,4 +46,4 @@ Identity child records cascade when their user is deleted. Memberships and invit
 
 `pnpm db:migrate` applies checked-in migrations without resetting data. Use `pnpm db:migrate:dev --name descriptive_name` for an intentional schema change. Review generated SQL. Never use `db push` or destructive reset as a production migration strategy.
 
-Integration tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; tests must refuse application database URLs. Demo users and credentials are deferred until the authentication flow is implemented, to avoid seeding insecure or unusable accounts.
+Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.

@@ -11,7 +11,12 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
   registrationSchema,
@@ -21,6 +26,8 @@ import {
   emptyRequestSchema,
   emailRequestSchema,
   passwordResetSchema,
+  authSessionSchema,
+  sessionListSchema,
 } from '@crm/contracts';
 import { z } from 'zod';
 import { AuthService } from './auth.service.js';
@@ -29,6 +36,7 @@ import { RateLimiter } from './rate-limit.js';
 import { validateInput } from './auth-validation.js';
 import { AccountTokenService } from './account-token.service.js';
 import { SessionService } from './session.service.js';
+import { AuthMutation, apiSchema } from './auth-openapi.js';
 import {
   SessionGuard,
   accountContext,
@@ -46,6 +54,11 @@ export class AuthController {
     @Inject(AccountTokenService) private readonly tokens: AccountTokenService,
   ) {}
   @Get('session')
+  @ApiOperation({
+    summary:
+      'Resolve the current account and obtain CSRF proof; anonymous callers receive a null user.',
+  })
+  @ApiOkResponse({ schema: apiSchema(authSessionSchema) })
   async session(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -65,6 +78,11 @@ export class AuthController {
     };
   }
   @Post('register')
+  @AuthMutation(
+    'Request registration and verification email. The acknowledgement does not disclose account existence.',
+    registrationSchema,
+    202,
+  )
   @HttpCode(202)
   async register(@Body() body: unknown, @Req() req: Request) {
     const input = validateInput(registrationSchema, body);
@@ -73,6 +91,12 @@ export class AuthController {
     return { ok: true };
   }
   @Post('login')
+  @AuthMutation(
+    'Sign in with verified email and rotate the browser session.',
+    loginSchema,
+    200,
+    authSessionSchema,
+  )
   @HttpCode(200)
   async login(
     @Body() body: unknown,
@@ -94,6 +118,10 @@ export class AuthController {
     };
   }
   @Post('verify-email')
+  @AuthMutation(
+    'Confirm a single-use email link. This operation does not sign in.',
+    verificationSchema,
+  )
   @HttpCode(200)
   async verify(@Body() body: unknown, @Req() req: Request) {
     const input = validateInput(verificationSchema, body);
@@ -102,12 +130,18 @@ export class AuthController {
     return { ok: true };
   }
   @Get('sessions')
+  @ApiCookieAuth()
+  @ApiOkResponse({ schema: apiSchema(sessionListSchema) })
   @UseGuards(SessionGuard)
   async list(@Req() req: AccountRequest) {
     return { sessions: await this.sessions.list(accountContext(req)) };
   }
 
   @Post('logout')
+  @AuthMutation(
+    'Revoke the current browser session and clear its cookie.',
+    emptyRequestSchema,
+  )
   @HttpCode(200)
   async logout(
     @Body() body: unknown,
@@ -121,6 +155,11 @@ export class AuthController {
     return { ok: true };
   }
   @Delete('sessions/:id')
+  @ApiCookieAuth()
+  @AuthMutation(
+    'Revoke one session owned by the authenticated account.',
+    emptyRequestSchema,
+  )
   @HttpCode(200)
   @UseGuards(SessionGuard)
   async revoke(
@@ -140,6 +179,11 @@ export class AuthController {
     return { ok: true };
   }
   @Post('sessions/revoke-others')
+  @ApiCookieAuth()
+  @AuthMutation(
+    'Confirm the current password and revoke every other session.',
+    reauthenticationSchema,
+  )
   @HttpCode(200)
   @UseGuards(SessionGuard)
   async revokeOthers(@Body() body: unknown, @Req() req: AccountRequest) {
@@ -154,6 +198,11 @@ export class AuthController {
     return { ok: true };
   }
   @Post('resend-verification')
+  @AuthMutation(
+    'Request a replacement verification email without disclosing account existence.',
+    emailRequestSchema,
+    202,
+  )
   @HttpCode(202)
   async resend(@Body() body: unknown, @Req() req: Request) {
     const input = validateInput(emailRequestSchema, body);
@@ -162,6 +211,11 @@ export class AuthController {
     return { ok: true };
   }
   @Post('forgot-password')
+  @AuthMutation(
+    'Request password recovery without disclosing account existence.',
+    emailRequestSchema,
+    202,
+  )
   @HttpCode(202)
   async forgot(@Body() body: unknown, @Req() req: Request) {
     const input = validateInput(emailRequestSchema, body);
@@ -170,6 +224,10 @@ export class AuthController {
     return { ok: true };
   }
   @Post('reset-password')
+  @AuthMutation(
+    'Consume a reset link, update the password, and revoke every session. A fresh sign-in is required.',
+    passwordResetSchema,
+  )
   @HttpCode(200)
   async reset(
     @Body() body: unknown,

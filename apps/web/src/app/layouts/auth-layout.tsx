@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 
 export function AuthLayout({
@@ -12,6 +12,12 @@ export function AuthLayout({
   children: ReactNode;
   preview?: boolean;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousTitle = useRef(title);
+  useEffect(() => {
+    if (!preview && previousTitle.current !== title) heading.current?.focus();
+    previousTitle.current = title;
+  }, [title, preview]);
   const Heading = preview ? 'h3' : 'h1';
   return (
     <div className={`auth-layout ${preview ? 'auth-layout-preview' : ''}`}>
@@ -56,7 +62,15 @@ export function AuthLayout({
       </div>
       <div className="auth-content-panel">
         <div className="auth-form-frame">
-          <Heading>{title}</Heading>
+          {!preview && (
+            <Link to="/" className="auth-mobile-brand">
+              <img src="/favicon.svg" width="28" height="28" alt="" />
+              CRM Platform
+            </Link>
+          )}
+          <Heading ref={heading} tabIndex={preview ? undefined : -1}>
+            {title}
+          </Heading>
           <p className="auth-description">{description}</p>
           {children}
         </div>

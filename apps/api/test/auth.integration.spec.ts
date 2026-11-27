@@ -332,6 +332,27 @@ describe('persistent authentication HTTP flows', () => {
 
   it('enforces absolute and idle expiry on the server and supports ending the current session', async () => {
     const account = await verifiedAccount('expiry');
+    const lastActivity = new Date(Date.now() - 60000);
+    await db.session.update({
+      where: { id: account.view.session.id },
+      data: { lastSeenAt: lastActivity },
+    });
+    await account.agent.get('/api/v1/auth/session').expect(200);
+    expect(
+      (
+        await db.session.findUniqueOrThrow({
+          where: { id: account.view.session.id },
+        })
+      ).lastSeenAt.getTime(),
+    ).toBe(lastActivity.getTime());
+    await account.agent.get('/api/v1/auth/sessions').expect(200);
+    expect(
+      (
+        await db.session.findUniqueOrThrow({
+          where: { id: account.view.session.id },
+        })
+      ).lastSeenAt.getTime(),
+    ).toBeGreaterThan(lastActivity.getTime());
     await db.session.update({
       where: { id: account.view.session.id },
       data: { expiresAt: new Date(Date.now() - 1000) },

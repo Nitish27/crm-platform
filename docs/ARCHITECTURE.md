@@ -18,16 +18,17 @@ flowchart LR
   API --> Prisma[Prisma / pg adapter]
   Prisma --> DB[(PostgreSQL)]
   API --> Redis[(Redis)]
-  Future[Future email module] -.-> Mailpit[Local Mailpit]
+  API --> Outbox[Encrypted transactional mail outbox]
+  Outbox --> Mailpit[Local Mailpit / configured SMTP]
 ```
 
-This is a modular monolith, with independent web and API builds. There are no worker, Python, AI, billing, or CRM domain implementations yet. Add domain modules only as their milestones begin.
+This is a modular monolith, with independent web and API builds. Email delivery runs as a small leased outbox consumer inside the API process. There is no separate worker service, Python, AI, billing, or CRM domain implementation. Add domain modules as their milestones begin.
 
 ## Foundation boundaries
 
 The API owns environment validation, request IDs, structured logs, safe errors, and dependency health. Liveness is independent of PostgreSQL/Redis. Readiness performs bounded checks and reports only dependency states. Shared contracts validate health responses at the browser boundary.
 
-The web consumes relative `/api` URLs. Vite proxies local requests to the API. Production should route the SPA and API through a shared origin or explicitly configure credentialed origins, cookies, and CSRF controls during the authentication milestone.
+The web consumes relative `/api` URLs with same-origin cookies. Vite proxies local requests to the API. Authentication validates the exact configured web Origin and session-bound CSRF proof. Production must route the SPA/API through a shared HTTPS origin and validate proxy/cookie behavior; no broad proxy trust is enabled.
 
 ## Browser application
 
@@ -39,7 +40,15 @@ Working routes are `/`, `/settings/appearance`, and `/design-system`. Appearance
 
 Zustand owns two distinct concerns: versioned device-local visual preferences in `features/appearance`, and transient command/mobile-navigation state in `app/stores`. The blocking `public/theme-init.js` script resolves appearance before application modules execute. `ThemeProvider` tracks device changes and cross-tab storage events. Visual preferences never establish identity, tenant context, or authorization.
 
-The authentication layout is a reusable component shown inside the interface kit. It provides no sign-in route or form. Organization switching, identity menus, notifications, and permission-aware tenant navigation require their later backend milestones.
+`RootLayout` selects the existing shell or the shared `AuthLayout`. Lazy account routes are `/sign-in`, `/sign-up`, `/verify-email`, `/forgot-password`, and `/reset-password`. The protected `/settings/security` page and actual account menu list/revoke sessions and sign out. Organization switching, notifications, and permission-aware tenant navigation remain in later milestones.
+
+`features/auth/api.ts` validates shared contracts and keeps account/CSRF state in TanStack Query. The router uses the same query client and performs a fresh server check for protected navigation. Session-query observer remounts do not cancel the promise the router awaits. BroadcastChannel contains only change notifications; no identity/credential is persisted. Fragment link capture handles same-page navigation and clears the URL without storing the token.
+
+## Account services
+
+`AuthModule` separates strict HTTP contracts, password/crypto/CSRF/cookie boundaries, authentication, account tokens, session persistence, guards, and Redis limits. `MailModule` provides a PostgreSQL transactional outbox and bounded SMTP retries. Token/session creation, reset, verification, and revocation use Prisma transactions; account row locks serialize credential changes. Credential hashes never enter presenters. Session authentication establishes a verified user only; tenant membership/permissions are a separate future boundary.
+
+See [Authentication](AUTHENTICATION.md) for the endpoint inventory, expiry/activity rules, mail encryption/leases, and operational limits. Browser tests force the compiled API to use the validated test database and clean up only their run's generated accounts. Development and production-preview web modes use the same real API/SMTP behavior.
 
 ## Required application flow in later milestones
 

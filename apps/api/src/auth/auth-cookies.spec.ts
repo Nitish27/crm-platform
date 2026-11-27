@@ -35,6 +35,30 @@ class ProbeController {
 }
 
 describe('authentication mutation boundary', () => {
+  it('sets host-only Secure cookies in production', () => {
+    const production = new AuthCookies({ ...config, NODE_ENV: 'production' });
+    const calls: { name: string; options: Record<string, unknown> }[] = [];
+    const response = {
+      cookie(name: string, _value: string, options: Record<string, unknown>) {
+        calls.push({ name, options });
+      },
+    } as unknown as Response;
+    production.setSession(response, 'a'.repeat(64));
+    production.rotateCsrf(response, 'a'.repeat(64));
+    expect(calls.map((call) => call.name)).toEqual([
+      '__Host-crm_session',
+      '__Host-crm_csrf',
+    ]);
+    for (const { options } of calls) {
+      expect(options).toMatchObject({
+        secure: true,
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+      });
+      expect(options).not.toHaveProperty('domain');
+    }
+  });
   let app: INestApplication;
   beforeAll(async () => {
     const module = await Test.createTestingModule({

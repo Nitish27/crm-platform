@@ -22,7 +22,16 @@ export const navigationItems = [
 ];
 
 export function getPageTitle(pathname: string) {
+  const accountTitles: Record<string, string> = {
+    '/sign-in': 'Sign in',
+    '/sign-up': 'Create account',
+    '/verify-email': 'Verify email',
+    '/forgot-password': 'Forgot password',
+    '/reset-password': 'Reset password',
+    '/settings/security': 'Account security',
+  };
   return (
+    accountTitles[pathname] ??
     navigationItems.find((item) => item.to === pathname)?.title ??
     'Page not found'
   );
