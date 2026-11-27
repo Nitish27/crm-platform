@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CollaborationModule } from '../src/collaboration/collaboration.module.js';
 import { MembersService } from '../src/collaboration/members.service.js';
+import { InvitationAcceptanceService } from '../src/collaboration/invitation-acceptance.service.js';
 import { APP_CONFIG, parseEnvironment } from '../src/config/environment.js';
 import { configureApp } from '../src/common/configure-app.js';
 import { DatabaseService } from '../src/infrastructure/database.service.js';
@@ -49,6 +50,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
   });
   type Agent = ReturnType<typeof request.agent>;
   const agents = new Map<number, Agent>();
+  let passwordHash: string;
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       imports: [CollaborationModule],
@@ -69,7 +71,23 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
     configureApp(app, config);
     await app.init();
     db = app.get(DatabaseService).client;
-    const passwordHash = await hashPassword(password);
+    passwordHash = await hashPassword(password);
+  });
+  beforeEach(async () => {
+    agents.clear();
+    roles.clear();
+    users.length = 0;
+    memberships.length = 0;
+    organizationIds.length = 0;
+    const scenario = randomUUID();
+    emails.splice(
+      0,
+      emails.length,
+      ...Array.from(
+        { length: 8 },
+        (_, index) => `rbac-${scenario}-${index}@example.test`,
+      ),
+    );
     for (const [index, email] of emails.entries())
       users[index] = (
         await db.user.create({
@@ -110,7 +128,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
         })
       ).id;
   });
-  afterAll(async () => {
+  afterEach(async () => {
     if (db) {
       await db.invitation.deleteMany({
         where: { organizationId: { in: organizationIds } },
@@ -123,6 +141,8 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       });
       await db.user.deleteMany({ where: { email: { in: emails } } });
     }
+  });
+  afterAll(async () => {
     await app?.close();
   });
   async function signed(
@@ -463,8 +483,9 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
     }
   });
   it('queues a scoped invitation without exposing its credential and lists the pending role', async () => {
+    const email = `queued-${run}@example.test`;
     const response = await signed(await login(0), path('invitations'), {
-      email: emails[6],
+      email: email,
       roleId: roles.get('VIEWER'),
     });
     expect(response.status).toBe(201);
@@ -477,7 +498,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
     expect(listing.body.invitations).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          email: emails[6],
+          email: email,
           status: 'PENDING',
           role: expect.objectContaining({ key: 'VIEWER' }),
         }),
@@ -551,6 +572,14 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
     ).toBe(roles.get('MEMBER'));
   });
   it('delivers a real invitation and accepts only the matching verified recipient once', async () => {
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email: emails[6],
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(201);
     const { invitation, token, job } = await credential(emails[6]!);
     await app.get(MailService).flush();
     expect(
@@ -853,7 +882,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
     }
   });
   it('revalidates inviter grants before acceptance and SMTP delivery', async () => {
-    const email = `demoted-inviter-${run}@example.test`;
+    const email = emails[6]!;
     expect(
       (
         await signed(await login(2), path('invitations'), {
@@ -868,25 +897,13 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       data: { roleId: roles.get('VIEWER')! },
     });
     try {
-      // Use the matching recipient email without granting a membership.
-      const previous = await db.user.findUniqueOrThrow({
-        where: { id: users[6]! },
-      });
-      await db.user.update({ where: { id: users[6]! }, data: { email } });
-      try {
-        expect(
-          (
-            await signed(await login(6), 'invitations/accept', {
-              token: issued.token,
-            })
-          ).body.code,
-        ).toBe('INVALID_INVITATION');
-      } finally {
-        await db.user.update({
-          where: { id: users[6]! },
-          data: { email: previous.email },
-        });
-      }
+      expect(
+        (
+          await signed(await login(6), 'invitations/accept', {
+            token: issued.token,
+          })
+        ).body.code,
+      ).toBe('INVALID_INVITATION');
       await app.get(MailService).flush();
       const job = await db.mailDelivery.findUniqueOrThrow({
         where: { id: issued.job.id },
@@ -1094,6 +1111,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
   });
   it('reports safe team name conflicts and bounded searched team-member pages', async () => {
     const team = await createTeam(0, 'Duplicate');
+    await createTeam(0, 'Second page');
     const duplicate = await signed(await login(0), path('teams'), {
       name: 'Duplicate',
     });
@@ -1136,5 +1154,117 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       .get(`/api/v1/${path('teams')}?limit=1&cursor=${page.body.nextCursor}`)
       .expect(200);
     expect(next.body.teams[0].id).not.toBe(page.body.teams[0].id);
+  });
+  it('serializes simultaneous owner removals and rejects admin removal of peers or owners', async () => {
+    for (const id of [memberships[0]!, memberships[2]!])
+      expect(
+        (await signed(await login(2), path(`members/${id}`), {}, 'delete'))
+          .status,
+      ).toBe(403);
+    const isolated = await createOrganization(await login(0), 'deletion');
+    const owner = await db.role.findFirstOrThrow({
+      where: { organizationId: isolated.id, key: 'OWNER' },
+    });
+    const second = await db.organizationMembership.create({
+      data: {
+        organizationId: isolated.id,
+        userId: users[1]!,
+        roleId: owner.id,
+      },
+    });
+    const responses = await Promise.all([
+      signed(
+        await login(0),
+        path(`members/${isolated.membership.id}`, isolated.id),
+        {},
+        'delete',
+      ),
+      signed(
+        await login(1),
+        path(`members/${second.id}`, isolated.id),
+        {},
+        'delete',
+      ),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([
+      200, 409,
+    ]);
+    expect(
+      await db.organizationMembership.count({
+        where: { organizationId: isolated.id, role: { key: 'OWNER' } },
+      }),
+    ).toBe(1);
+  });
+  it('rolls back invitation acceptance when the authenticated session was revoked after its guard', async () => {
+    expect(
+      (
+        await signed(await login(0), path('invitations'), {
+          email: emails[6],
+          roleId: roles.get('VIEWER'),
+        })
+      ).status,
+    ).toBe(201);
+    const issued = await credential(emails[6]!);
+    const agent = await login(6);
+    const snapshot = (await agent.get('/api/v1/auth/session')).body;
+    const session = await db.session.findUniqueOrThrow({
+      where: { id: snapshot.session.id as string },
+    });
+    await db.session.update({
+      where: { id: session.id },
+      data: { revokedAt: new Date() },
+    });
+    await expect(
+      app
+        .get(InvitationAcceptanceService)
+        .accept(
+          {
+            id: session.id,
+            userId: session.userId,
+            activeOrganizationId: session.activeOrganizationId,
+            expiresAt: session.expiresAt,
+            user: snapshot.user,
+          },
+          issued.token,
+        ),
+    ).rejects.toMatchObject({ code: 'AUTH_REQUIRED' });
+    expect(
+      (
+        await db.invitation.findUniqueOrThrow({
+          where: { id: issued.invitation.id },
+        })
+      ).acceptedAt,
+    ).toBeNull();
+    expect(
+      await db.organizationMembership.count({
+        where: { organizationId, userId: users[6]! },
+      }),
+    ).toBe(0);
+  });
+  it('refreshes access permissions passively without extending idle sessions', async () => {
+    const agent = await login(0);
+    const snapshot = (await agent.get('/api/v1/auth/session')).body;
+    const before = new Date(Date.now() - 10 * 60_000);
+    await db.session.update({
+      where: { id: snapshot.session.id as string },
+      data: { lastSeenAt: before },
+    });
+    const access = await agent.get(`/api/v1/${path('access')}`).expect(200);
+    expect(access.headers['cache-control']).toBe('no-store');
+    expect(
+      (
+        await db.session.findUniqueOrThrow({
+          where: { id: snapshot.session.id as string },
+        })
+      ).lastSeenAt,
+    ).toEqual(before);
+    await agent.get(`/api/v1/${path('members')}`).expect(200);
+    expect(
+      (
+        await db.session.findUniqueOrThrow({
+          where: { id: snapshot.session.id as string },
+        })
+      ).lastSeenAt.getTime(),
+    ).toBeGreaterThan(before.getTime());
   });
 });
