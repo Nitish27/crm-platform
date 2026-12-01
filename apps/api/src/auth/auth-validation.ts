@@ -31,6 +31,13 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'action',
         'from',
         'to',
+        'firstName',
+        'lastName',
+        'phone',
+        'title',
+        'companyId',
+        'industry',
+        'website',
       ].includes(field) &&
       !fields[field]
     )
