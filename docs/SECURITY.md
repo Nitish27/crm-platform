@@ -41,7 +41,7 @@ Browser permissions control presentation only. Current access refreshes passivel
 
 ## Dependency review
 
-The 2026-11-27 full-workspace `pnpm audit --json` scan reports zero advisories after explicit overrides for `glob` 14.0.2, `minimatch` 11.0.1, and Prisma configuration's `effect` 3.22.1. These fix GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, and GHSA-7589-6fvf-x4pw, all found in development/tooling paths. Node 24 compatibility, Prisma generation/migrations, and test/build behavior are checked after the upgrades. Recheck on dependency changes and during milestone 1.7.
+On 2026-12-01 the full-workspace registry scan identified advisories for `glob` and `cross-spawn`. The workspace now resolves these packages to `glob` 14.0.6 and `cross-spawn` 7.1.0. The full `pnpm audit --json` scan reported zero advisories after the updates. Existing minimum patches for `minimatch` and Prisma configuration's `effect` remain pinned. [Phase 1 release validation](RELEASE_VALIDATION.md#dependency-updates) records the audit and compatibility checks.
 
 New direct runtime dependencies have immediate consumers: Argon2 password hashing (MIT), Nodemailer SMTP (MIT-0), cookie-parser (MIT), React Hook Form/Zod resolver (MIT), and frontend Zod contracts (MIT). Versions are pinned; hashing, transport, and form boundaries keep replacements localized. Build permission is explicit for the Argon2 native addon. No new authentication vendor or external service is required.
 
@@ -63,7 +63,7 @@ The example database password is exclusively for local development, with Postgre
 
 `pnpm env:setup` generates a random project-local `AUTH_SECRET` and preserves valid existing values. Production configuration requires HTTPS and authenticated SMTP; SMTP enforces TLS. Keep secrets in the deployment's secret manager. Plan rotation around encrypted pending mail and explicit session revocation; do not silently regenerate a deployed key.
 
-Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
+Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, and retention/cleanup. The [Phase 1 release validation](RELEASE_VALIDATION.md) describes the local evidence and the remaining production checks. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
 
 ## Settings and audit boundary
 

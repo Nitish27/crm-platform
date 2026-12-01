@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations, team management, personal/workspace settings, audit history and workspace home implemented. Full Phase 1 release validation, CRM records and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
+**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations, team management, personal/workspace settings, audit history and workspace home implemented. Phase 1 has passed local release validation. Core CRM records and AI features are planned for later phases. [Release validation](docs/RELEASE_VALIDATION.md)
 
 Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 
@@ -91,7 +91,7 @@ Use [Profile](http://localhost:5174/settings/profile), [Preferences](http://loca
 
 ## Deployment
 
-No infrastructure has been deployed. Local credentials and Compose are for development only. Production hosting, SMTP delivery, secrets, TLS, backup/restore, remaining Phase 1 functionality, and release validation must be resolved before launch.
+No infrastructure has been deployed. Local credentials and Compose are for development only. Production hosting, SMTP delivery, secrets, TLS, backup restoration, retention, and operational monitoring remain open before launch. [Production checks](docs/RELEASE_VALIDATION.md#production-checks-still-to-schedule)
 
 ## Contributing
 
