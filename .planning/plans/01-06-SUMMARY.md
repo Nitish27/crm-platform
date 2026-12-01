@@ -20,7 +20,7 @@ The frontend integrates grouped settings and real actions, revision conflicts wi
 
 [ADR 0006](../../docs/adr/0006-settings-audit.md), [guide](../../docs/SETTINGS_AUDIT.md) and [review](../../docs/SETTINGS_AUDIT_REVIEW.md) document counter/default behavior, notification opt-out and essential mail, audit coverage/sanitization/retention and checklist semantics. Audit writes are application-append-only, not WORM against database administrators. Retention, queue/backup monitoring, search scaling, deployed transport and manual screen-reader/zoom remain release work.
 
-Commits: plan `4ccf940`, settings `34d74e3`, notification/home `b041f64`, writer `3674af0`, reader `faf19c7`, interfaces `892e76c`; home review `67e38ae`, narrow-header/save-acknowledgement review `246f3af`; final documentation handoff follows. No package was added, and the lockfile is unchanged. No database reset, deployment, paid resource or CRM implementation occurred. Git publication was separately authorized on 2026-12-01 to `git@github.com:Nitish27/crm-platform.git`.
+Commits: plan `4efd4f8`, settings `0ef6313`, notification/home `3095a2c`, writer `74c0cff`, reader `085c917`, interfaces `b7a0447`; home review `489b736`, narrow-header/save-acknowledgement review `f61dfb8`; final documentation handoff follows. No package was added, and the lockfile is unchanged. No database reset, deployment, paid resource or CRM implementation occurred. Git publication was separately authorized on 2026-12-01 to `git@github.com:Nitish27/crm-platform.git`.
 
 ## Continue
 

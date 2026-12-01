@@ -52,7 +52,7 @@ Integration and browser workers run sequentially against the validated `_test` d
 
 [Settings and audit](SETTINGS_AUDIT.md), [review](SETTINGS_AUDIT_REVIEW.md), [ADR 0006](adr/0006-settings-audit.md) and [1.6 summary](../.planning/plans/01-06-SUMMARY.md) document revisions/defaults, actual optional alerts, audit coverage/privacy and home semantics. Existing [Authentication](AUTHENTICATION.md), [Tenancy](TENANCY.md) and [Authorization](AUTHORIZATION.md) remain authoritative for their boundaries.
 
-Implementation commits: plans/ADR `4ccf940`; settings/revisions `34d74e3`; notifications/home API `b041f64`; atomic audit events `3674af0`; scoped readers/home activity `faf19c7`; interfaces/browser regressions `892e76c`. Home review `67e38ae` and narrow-header/save-acknowledgement review `246f3af`; final documentation handoff follows.
+Implementation commits: plans/ADR `4efd4f8`; settings/revisions `0ef6313`; notifications/home API `3095a2c`; atomic audit events `74c0cff`; scoped readers/home activity `085c917`; interfaces/browser regressions `b7a0447`. Home review `489b736` and narrow-header/save-acknowledgement review `f61dfb8`; final documentation handoff follows.
 
 Review corrections include runtime scope XOR, useful audit filter feedback, failed-reload draft preservation, account-bound late acknowledgements, same-scope General draft retention and grant-keyed home queries. No unresolved critical/high finding was identified in this focused review; production release acceptance remains separate.
 
@@ -75,6 +75,6 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 
 ## Git publication — 2026-12-01
 
-The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The current `feat/settings-audit` branch preserves the existing implementation history; new commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
+The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The current `feat/settings-audit` branch preserves the implementation history. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
 
 Publication checks passed: lint, typecheck, **41 unit/HTTP tests** (23 API, 18 web), build, formatting, whitespace and relative documentation links. Credential-pattern scans found no matches in the publishable files or 607 historical file versions. Database/browser acceptance was not rerun for this publication; milestone 1.6 final acceptance remains pending. Publishing the implementation does not mark release validation complete.
