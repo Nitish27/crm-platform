@@ -22,7 +22,7 @@ flowchart LR
   Outbox --> Mailpit[Local Mailpit / configured SMTP]
 ```
 
-This is a modular monolith, with independent web and API builds. Email delivery runs as a small leased outbox consumer inside the API process. The CRM module covers leads, contacts, companies, deals, sales pipelines, and workspace record ownership.
+This is a modular monolith, with independent web and API builds. Email delivery runs as a small leased outbox consumer inside the API process. The CRM module covers leads, contacts, companies, deals, sales pipelines, and workspace record ownership and activities.
 
 ## Foundation boundaries
 
@@ -85,3 +85,5 @@ The frontend adds cohesive `settings`, `notifications` and `audit` features. Set
 `CrmModule` handles lead, contact, company, deal, and pipeline reads and mutations. Each table owns `organizationId`. A contact’s optional company, record owners, and a lead’s conversion targets use compound tenant foreign keys. Current grants scope list, detail, filter, and relationship reads. Mutations use the existing account and organization locks, revision checks, and transactional audit writer with generic record labels.
 
 The browser CRM feature reuses workspace access, request cancellation, shared forms and paged directory controls. Read cache keys include the account, workspace and relevant read grants. Mutations invalidate current workspace CRM and audit queries. Lead conversion and assignment use the same mutation locks and audit writer. The member-removal transaction clears CRM ownership before deleting the membership. Pipeline stage configuration and deal movement reuse the organization lock. Deal rows reference a stage by workspace, pipeline and stage ID together. The Kanban uses bounded scoped reads and an accessible move dialog alongside drag-and-drop. [CRM directory](CRM_DIRECTORY.md) · [Leads and ownership](LEADS.md) · [Deals and pipelines](DEALS_PIPELINES.md)
+
+Activities use current CRM record grants in the timeline, workspace feed, My Tasks, and file download. File bodies live in a separate PostgreSQL table so lists select metadata only. The upload endpoint has its own bounded JSON parser. [Activities](ACTIVITIES.md)

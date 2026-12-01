@@ -10,6 +10,7 @@ import { useRegionalFormat } from '../settings/use-regional-format';
 import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
 import { deleteRecord, recordPaths, type CrmKind } from './api';
+import { RecordTimeline } from '../activities/activities-page';
 import { OwnerDialog, type Owner } from './record-owner';
 
 const listRoutes = {
@@ -143,6 +144,13 @@ export function RecordDetails({
       <section className="crm-record-panel" aria-label="Record details">
         {children}
       </section>
+      {context.access.permissions.includes('activities.read') && (
+        <RecordTimeline
+          key={record.id}
+          context={context}
+          record={{ kind, id: record.id }}
+        />
+      )}
       {assigning && (
         <OwnerDialog
           context={context}

@@ -9,7 +9,7 @@ Open **Leads** in a workspace. Add a potential customer, then use **Edit lead** 
 3. Open a Qualified lead and choose **Convert lead**. Create a contact on its own, link an existing workspace company, or create a company from the lead's company name.
 4. Follow the links from the converted lead to the resulting records. The converted lead keeps its status and timestamp if either result is later deleted.
 
-Conversion copies the lead's person fields and owner to the new contact. A new company also inherits the lead's owner. An existing company's ownership stays with its current owner. A conversion creates one contact, and simultaneous requests at the same revision can complete once. Converted leads are retained as read-only history. Lead conversion creates its audit events in the same transaction as the records.
+Conversion copies the lead's person fields and owner to the new contact. A new company also inherits the lead's owner. An existing company's ownership stays with its current owner. A conversion creates one contact, and simultaneous requests at the same revision can complete once. Converted lead fields stay fixed. The record timeline can still hold activity. [Activities](ACTIVITIES.md) Lead conversion creates its audit events in the same transaction as the records.
 
 ## Ownership and permissions
 

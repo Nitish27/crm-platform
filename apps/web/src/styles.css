@@ -13,6 +13,7 @@
 @import './features/audit/audit.css';
 @import './features/notifications/notifications.css';
 @import './features/crm/crm.css';
+@import './features/activities/activities.css';
 @source '../../../packages/ui/src';
 
 @theme inline {

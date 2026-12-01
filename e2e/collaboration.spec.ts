@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { accountEmail, emailLink, verifiedAccount } from './auth-helpers';
-import { ownerWorkspace } from './collaboration-helpers';
+import { browserMutation, ownerWorkspace } from './collaboration-helpers';
 
 test('an owner invites a verified viewer who joins the workspace with read-only controls', async ({
   page,
   request,
   browser,
 }) => {
-  await ownerWorkspace(page);
+  const { organizationId } = await ownerWorkspace(page);
   const context = await browser.newContext({
     baseURL: 'http://localhost:5174',
   });
@@ -96,6 +96,36 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
         recipient.getByRole('button', { name: add, exact: true }),
       ).toHaveCount(0);
     }
+    const crmRoot = 'organizations/' + organizationId;
+    const contact = await browserMutation(page, crmRoot + '/contacts', {
+      firstName: 'Timeline contact',
+    });
+    expect(contact.status()).toBe(201);
+    const id = (await contact.json()).contact.id as string;
+    const note = await browserMutation(page, crmRoot + '/activities', {
+      kind: 'NOTE',
+      record: { kind: 'contact', id },
+      title: 'Viewer note',
+      body: 'Readable workspace context.',
+    });
+    expect(note.status()).toBe(201);
+    await recipient.goto('/contacts/' + id);
+    const timeline = recipient.getByRole('region', {
+      name: 'Activity timeline',
+    });
+    await expect(
+      timeline.getByRole('heading', { name: 'Viewer note' }),
+    ).toBeVisible();
+    await expect(
+      timeline.getByRole('button', { name: 'Add note' }),
+    ).toHaveCount(0);
+    await expect(
+      timeline.getByRole('button', { name: 'Edit note' }),
+    ).toHaveCount(0);
+    await recipient.goto('/activities');
+    await expect(
+      recipient.getByRole('heading', { name: 'Viewer note' }),
+    ).toBeVisible();
     await page.reload();
     await expect(
       page.getByRole('row').filter({ hasText: email }).first(),

@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-The SaaS foundation passed local release validation, including authentication, workspace onboarding, roles, teams, settings and audit. Core CRM includes leads, contacts, companies, record ownership, lead conversion, deals, and customizable pipelines. [Release validation](docs/RELEASE_VALIDATION.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
+The SaaS foundation passed local release validation, including authentication, workspace onboarding, roles, teams, settings and audit. Core CRM includes leads, contacts, companies, record ownership, lead conversion, deals, customizable pipelines, and record activities. [Release validation](docs/RELEASE_VALIDATION.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 
@@ -29,6 +29,8 @@ Use Members to invite verified recipients, change eligible roles and remove memb
 Open **Leads**, **Contacts**, or **Companies** in a workspace. Qualify a lead, choose its owner, and convert it into a contact with an optional company. [Leads and ownership guide](docs/LEADS.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 Open **Deals** to move opportunities through the Kanban board. Configure stages in **Pipelines**. [Deals and pipelines guide](docs/DEALS_PIPELINES.md)
+
+Add tasks, notes, tags, and files from a CRM record. Browse **Activities** or open **My Tasks** to manage assigned follow-ups. [Activities guide](docs/ACTIVITIES.md)
 
 ## Screenshots
 

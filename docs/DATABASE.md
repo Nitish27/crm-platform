@@ -103,3 +103,9 @@ A lead has bounded person, company, and source fields, an explicit status, and a
 Migration `202612010003_deals_and_pipelines` adds SalesPipeline, SalesStage and Deal. Each stage has an ordered position, open/won/lost kind, and a validated probability. A deal references `SalesStage(organizationId, pipelineId, id)`. Compound membership, contact and company foreign keys keep relationship IDs inside the workspace.
 
 Deal paging uses workspace, pipeline, stage, creation time and ID. Separate owner and relationship indexes support scoped filters and clearing links. Deleting a linked record or removing the owner membership clears the affected references in the same transaction and increments deal revisions. The migration also backfills the starter Sales pipeline and six grants. New workspace creation installs the same configuration atomically. [Deals and pipelines](DEALS_PIPELINES.md)
+
+## Record activity and attachment storage
+
+Migration `202612010004_record_activities` adds RecordActivity and ActivityAttachment. A database check requires exactly one lead, contact, company, or deal reference. Compound keys scope each parent and an optional task assignee to the workspace. Parent deletion cascades through activity metadata and any attachment bytes. Member removal clears task assignments and advances their revisions.
+
+Indexes support newest-first activity paging, per-record timelines, and task assignment queries. Files use a workspace-scoped one-to-one bytea table with a per-file size check. The service enforces record and workspace quotas under the organization lock. The migration also backfills three activity permissions. [Activities](ACTIVITIES.md)
