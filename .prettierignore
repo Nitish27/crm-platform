@@ -7,3 +7,7 @@ test-results
 pnpm-lock.yaml
 apps/api/src/generated
 docs/MASTER_SPEC.md
+# Preserve the pinned upstream Prisma agent guidance.
+apps/api/.agents/
+apps/api/.claude/
+apps/api/.windsurf/
