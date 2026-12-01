@@ -26,6 +26,26 @@ Sign-in opens [workspace home](http://localhost:5174/workspace). First-time acco
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners/Admins manage eligible people, Managers can manage teams, and Member/Viewer access is read-only. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
 
+## Screenshots
+
+The local app running with a sample workspace and teams.
+
+### Workspace home
+
+![Workspace home showing the setup checklist, recent activity, and people in Northstar Studio](docs/screenshots/workspace-home.png)
+
+### Teams
+
+![Teams directory with search and cards for Customer Success, Partnerships, and Sales Operations](docs/screenshots/teams.png)
+
+### Audit history
+
+![Workspace audit history in dark mode with filters and workspace and team creation events](docs/screenshots/audit-history.png)
+
+### Sign-in
+
+![Dark mode sign-in page with empty email and password fields](docs/screenshots/sign-in.png)
+
 ## Foundation
 
 - React, TypeScript, Vite, Tailwind 4, and TanStack Router/Query.
