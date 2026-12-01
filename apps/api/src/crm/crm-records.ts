@@ -62,6 +62,7 @@ const recordLabels = {
   lead: 'Lead record',
   deal: 'Deal record',
   pipeline: 'Sales pipeline',
+  activity: 'CRM activity',
   contact: 'Contact record',
   company: 'Company record',
 };

@@ -43,6 +43,9 @@ export const PERMISSION_KEYS = [
   'deals.delete',
   'pipelines.read',
   'pipelines.manage',
+  'activities.read',
+  'activities.write',
+  'activities.delete',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
@@ -61,6 +64,8 @@ const crmEditorPermissions = [
   'deals.create',
   'deals.update',
   'pipelines.read',
+  'activities.read',
+  'activities.write',
 ] as const;
 export const DEFAULT_ROLE_PERMISSIONS: Record<
   RoleKey,
@@ -95,6 +100,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'leads.read',
     'deals.read',
     'pipelines.read',
+    'activities.read',
   ],
 };
 export const roleSummarySchema = z.strictObject({

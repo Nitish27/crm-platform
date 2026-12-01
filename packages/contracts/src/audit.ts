@@ -3,6 +3,31 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'activity.created': {
+    label: 'Activity added',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.updated': {
+    label: 'Activity updated',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.deleted': {
+    label: 'Activity removed',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.completed': {
+    label: 'Task completed',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.reopened': {
+    label: 'Task reopened',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
   'deal.created': {
     label: 'Deal created',
     scope: 'workspace',

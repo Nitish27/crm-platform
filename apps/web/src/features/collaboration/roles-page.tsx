@@ -43,6 +43,9 @@ const labels: Record<PermissionKey, string> = {
   'deals.delete': 'Delete deals',
   'pipelines.read': 'View sales pipelines',
   'pipelines.manage': 'Configure pipelines and stages',
+  'activities.read': 'View activities and attachments',
+  'activities.write': 'Add and edit activities',
+  'activities.delete': 'Delete activities',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

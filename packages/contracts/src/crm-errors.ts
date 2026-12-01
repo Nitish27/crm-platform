@@ -10,5 +10,10 @@ export const crmErrorCodeSchema = z.enum([
   'PIPELINE_LIMIT',
   'PIPELINE_HAS_DEALS',
   'STAGE_HAS_DEALS',
+  'TAG_ALREADY_ADDED',
+  'ACTIVITY_KIND_MISMATCH',
+  'TASK_ASSIGNEE_UNAVAILABLE',
+  'ATTACHMENT_INVALID',
+  'ATTACHMENT_LIMIT',
 ]);
 export type CrmErrorCode = z.infer<typeof crmErrorCodeSchema>;

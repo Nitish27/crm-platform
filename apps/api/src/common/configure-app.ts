@@ -1,4 +1,11 @@
-import type { INestApplication } from '@nestjs/common';
+import {
+  BadRequestException,
+  PayloadTooLargeException,
+  type INestApplication,
+} from '@nestjs/common';
+import { MAX_ATTACHMENT_BASE64 } from '@crm/contracts';
+import express from 'express';
+import { AuthError } from '../auth/auth-error.js';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import type { Request, Response, NextFunction } from 'express';
@@ -31,6 +38,26 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
       }
     },
   );
+  const parseAttachment = express.json({
+    limit: MAX_ATTACHMENT_BASE64 + 4096,
+    inflate: false,
+  });
+  const uploadPath = /^\/api\/v1\/organizations\/[^/]+\/activities\/files\/?$/i;
+  app.use((request: Request, response: Response, next: NextFunction) => {
+    if (request.method !== 'POST' || !uploadPath.test(request.path)) {
+      next();
+      return;
+    }
+    if (!cookies.sessionToken(request)) {
+      next(new AuthError('AUTH_REQUIRED'));
+      return;
+    }
+    parseAttachment(request, response, (error?: { status?: number }) => {
+      if (!error) next();
+      else if (error.status === 413) next(new PayloadTooLargeException());
+      else next(new BadRequestException());
+    });
+  });
   app.enableCors({ origin: config.WEB_ORIGIN, credentials: true });
   app.useGlobalFilters(new ProblemFilter());
 }
