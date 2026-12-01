@@ -1,0 +1,39 @@
+# Settings and audit review
+
+Scope: milestone 1.6 on `feat/settings-audit`, local PostgreSQL/Redis/Mailpit, React/Vite and compiled NestJS API. Review covers the new settings, audit, notification and home surfaces plus regressions through existing account/tenancy/collaboration flows. It does not certify a deployed environment or complete milestone 1.7.
+
+## Boundaries checked
+
+| Boundary                      | Evidence                                                                                                                                                                                                                                      |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile/preferences ownership | Strict contracts, session-derived subject, isolated accounts, no credential fields in DTOs; active-session recheck under account lock.                                                                                                        |
+| General authorization         | organization.update only Owner/Admin by default; current membership/grant predicates and transaction rechecks; foreign/removed/denied actors rejected.                                                                                        |
+| Concurrent settings           | Independent profile/General counters, shared preferences/appearance counter; stale and concurrent writes rejected; slug conflicts safely focus the field.                                                                                     |
+| Browser drafts                | Original revisions stay in form state; same-scope General refresh preserves draft; actual scope/grant changes and denial discard it. Explicit failed reload retains profile draft.                                                            |
+| Appearance/account switch     | Immediate device controls preserved; explicit saved defaults; account-keyed component and current-account check reject delayed acknowledgements for a different account. Real browser regression holds the response through a session switch. |
+| Notifications                 | New non-self assignment only, recipient opt-out honored, idempotent acknowledgement; compound recipient user/membership and team foreign keys; current recipient teams.read; foreign IDs/cursors rejected.                                    |
+| Audit atomicity               | Closed typed/runtime action and metadata validation; business transaction awaits insertion; injected persistence failure rolls back actual profile/team assignment/notification writes.                                                       |
+| Audit scope/privacy           | Database XOR, authenticated account subject, scoped audit.read workspace reader, safe actor/resource snapshots and presenter; arbitrary legacy JSON/credential-shaped metadata not forwarded.                                                 |
+| History filters               | Bounded search/action/date/page limits, ordered inclusive dates, scope/filter-owned cursors, deterministic descending time/tie ordering. Revoked grants rechecked in repository.                                                              |
+| Home/checklist                | Actual counts, max-five people/activity, missing grants yield no restricted payload; grant-signature query keys; own per-membership optional skip/restore and derived completion.                                                             |
+| HTTP/session                  | Existing exact Origin/JSON/session-CSRF and no-store boundary reused; passive preference/notification reads do not extend idle sessions.                                                                                                      |
+| Browser accessibility         | Labeled fields/errors, focus after invalid submit, portal notification dialog and focus restoration, contained table scrolling, automated axe, both themes and 320px reflow.                                                                  |
+| Fixture safety                | Decoded `_test` URL validation before connection, unique scenario/run accounts, targeted cleanup and sequential integration/browser workers; no reset.                                                                                        |
+
+## Findings resolved
+
+1. Runtime audit scope validation originally accepted a caller supplying both scopes. A unit regression now requires exactly one scope before persistence; the database enforces the same XOR.
+2. Audit filter validation originally returned a generic response without action/date field feedback. A failing integration case led to adding the closed filter keys to safe validation feedback.
+3. Conflict-reload failure originally unmounted a profile form despite cached settings, losing the draft. A failing real-browser regression now proves the draft remains through a failed reload and is discarded only after successful explicit reload.
+4. Appearance save completion is bound to its initiating account. A held response after another account signs in cannot populate that account's settings cache.
+5. Existing tenant refresh intentionally removes/remounts private content. General now keeps its original draft/revision above that boundary for the same scope rather than weakening cache isolation. Actual workspace changes have a browser regression.
+6. Home's data query key includes current role/grants, preventing a refreshed authority from reusing the previous activity response. API queries still independently enforce current authority.
+7. Full-suite onboarding assertions initially matched “Workspace created” in both setup and activity. The existing journey now targets the setup region explicitly. Screenshot review also replaced a stretched activity card with a compact stacked activity/people/actions column. Narrow full-page captures scroll to the top after focus checks so sticky headers are represented correctly.
+8. Production assets exposed a test timing issue: the General journey reloaded before its final mutation was sent. The trace showed only the previous save and expected conflict. The journey now awaits the actual successful PATCH response before reloading.
+9. Screenshot review found the workspace switcher crowding header tools at 320px. A direct button-boundary assertion reproduces the overlap; responsive flex sizing now truncates the workspace name within its own space. The failing boundary check and production acknowledgement journey both pass after correction.
+
+The original settings/audit/home journeys were observed failing before implementation. The final targeted run passed **18 desktop/mobile cases**. Full integration passes **84** cases across nine suites; unit/HTTP passes **41** (23 API, 18 web). Final acceptance commands and exact full-browser results are recorded in [Progress](PROGRESS.md).
+
+## Limits and remaining work
+
+No unresolved critical/high finding was identified in this focused review. This is not an exhaustive production security audit. Release acceptance is milestone 1.7. Deployment-specific TLS/proxy/cookies/SMTP, backup/restore, retention/archival, audit storage privileges, queue monitoring/cleanup, measured search scaling, manual native screen-reader and zoom validation remain unverified. Application history has no edit/delete API but is not WORM storage against database administrators. Browser grant refresh is on focus/next sixty-second check; API checks are immediate. Failed attempts and credential-link requests are not success history. CRM, custom-role editing, identity email changes, avatar upload, billing and AI remain outside 1.6.

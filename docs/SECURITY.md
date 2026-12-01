@@ -2,7 +2,7 @@
 
 ## Current security boundary
 
-Milestones 1.1–1.5 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Settings/audit, customer-data APIs and complete Phase 1 release validation remain pending.
+Milestones 1.1–1.6 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Settings/audit are implemented; customer-data APIs and complete Phase 1 release validation remain pending.
 
 Foundation controls include strict configuration validation, safe request IDs, security headers, explicit CORS origin, log redaction, query-free request logging, generic internal-error responses, dependency timeouts, loopback-only development ports, and tenant-aware database references. Dependency readiness returns only `up`/`down` states, never exception messages or connection URLs. Swagger is disabled in production.
 
@@ -63,4 +63,12 @@ The example database password is exclusively for local development, with Postgre
 
 `pnpm env:setup` generates a random project-local `AUTH_SECRET` and preserves valid existing values. Production configuration requires HTTPS and authenticated SMTP; SMTP enforces TLS. Keep secrets in the deployment's secret manager. Plan rotation around encrypted pending mail and explicit session revocation; do not silently regenerate a deployed key.
 
-Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup, settings/audit and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
+Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
+
+## Settings and audit boundary
+
+Settings repeat current account/session or membership/grants under existing locks. Strict mutation schemas and revisions reject injected ownership fields and stale overwrites. General editing uses organization.update; workspace history uses audit.read. Personal history always derives account scope from the session. Notification recipient/team compound foreign keys and current teams.read predicates protect both reads and acknowledgements.
+
+Closed audit actions and field/role/count metadata are awaited inside each relevant domain transaction. Audit failure rolls back the associated write. Snapshots contain display/resource names, not credentials, recipient email or raw requests. Legacy metadata is sanitized before presentation. Scope XOR is enforced by PostgreSQL; there is no history mutation API. This is application-level append-only behavior, not privileged-database tamper resistance. Retention/archive and deployment monitoring remain operational decisions.
+
+Browser settings retain original form revisions/drafts through refetch failures, cancel obsolete scoped reads and bind appearance acknowledgements to the initiating account. Home cache keys include grants; lower-role home responses contain no audit events. [Settings/audit review](SETTINGS_AUDIT_REVIEW.md) records targeted verification and remaining limits.

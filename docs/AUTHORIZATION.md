@@ -1,26 +1,28 @@
 # Roles, permissions and teams
 
-Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Settings/audit are next in 1.6; CRM remains pending. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
+Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Milestone 1.6 consumes organization.update and audit.read for General and workspace history; CRM remains pending. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
 
 ## Default roles
 
 Each organization owns five fixed roles and their database-backed `RolePermission` grants. The additive migration backfills existing organizations while preserving their memberships and role IDs; new organizations create the same mappings.
 
-| Permission          | Owner | Admin | Manager | Member | Viewer |
-| ------------------- | ----- | ----- | ------- | ------ | ------ |
-| `organization.read` | Yes   | Yes   | Yes     | Yes    | Yes    |
-| `members.read`      | Yes   | Yes   | Yes     | Yes    | Yes    |
-| `members.invite`    | Yes   | Yes   | —       | —      | —      |
-| `members.update`    | Yes   | Yes   | —       | —      | —      |
-| `members.remove`    | Yes   | Yes   | —       | —      | —      |
-| `teams.read`        | Yes   | Yes   | Yes     | Yes    | Yes    |
-| `teams.create`      | Yes   | Yes   | Yes     | —      | —      |
-| `teams.update`      | Yes   | Yes   | Yes     | —      | —      |
-| `teams.delete`      | Yes   | Yes   | Yes     | —      | —      |
-| `roles.read`        | Yes   | Yes   | Yes     | —      | —      |
-| `roles.manage`      | Yes   | —     | —       | —      | —      |
+| Permission            | Owner | Admin | Manager | Member | Viewer |
+| --------------------- | ----- | ----- | ------- | ------ | ------ |
+| `organization.read`   | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `organization.update` | Yes   | Yes   | —       | —      | —      |
+| `audit.read`          | Yes   | Yes   | —       | —      | —      |
+| `members.read`        | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `members.invite`      | Yes   | Yes   | —       | —      | —      |
+| `members.update`      | Yes   | Yes   | —       | —      | —      |
+| `members.remove`      | Yes   | Yes   | —       | —      | —      |
+| `teams.read`          | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `teams.create`        | Yes   | Yes   | Yes     | —      | —      |
+| `teams.update`        | Yes   | Yes   | Yes     | —      | —      |
+| `teams.delete`        | Yes   | Yes   | Yes     | —      | —      |
+| `roles.read`          | Yes   | Yes   | Yes     | —      | —      |
+| `roles.manage`        | Yes   | —     | —       | —      | —      |
 
-Member and Viewer currently have identical grants because CRM record editing is not implemented. Future `leads.*`, `contacts.*` and `deals.*` permissions must be introduced alongside their actual consumers. No unused CRM/settings grants, custom-role editor or role-definition mutation API exists. `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
+Member and Viewer currently have identical grants because CRM record editing is not implemented. Future `leads.*`, `contacts.*` and `deals.*` permissions must be introduced alongside their actual consumers. The thirteen permissions each have an implemented consumer. No unused CRM grants, custom-role editor or role-definition mutation API exists. `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
 
 An Owner can assign/manage all default roles. Assigning or managing an Owner/Admin requires `roles.manage`. An Admin can invite, change or remove only Manager, Member and Viewer memberships; peers, Owners and self-promotion are forbidden. A destination role's actual grants must also be a subset of the actor's grants. These rules are centralized in `authorization/permission-policy.ts`; endpoints first require their operation's permission.
 
@@ -86,4 +88,4 @@ Query keys include account and organization. Acknowledged mutations cancel/remov
 
 Apply the three additive 1.5 migrations with `pnpm db:migrate`; never reset a database. They backfill roles/grants, scope invitation delivery and add team-directory indexes. See [Development](DEVELOPMENT.md) for local services, validated `_test` databases and scoped cleanup. Run integration and browser suites sequentially because their API mail workers share the local test database.
 
-[Progress](PROGRESS.md) records actual checks and [Authorization review](AUTHORIZATION_REVIEW.md) records boundaries and findings. Settings/audit writes/history, custom roles, retention/cleanup, RLS, production transport/SMTP and complete Phase 1 release validation remain separate work. No CRM endpoint, deployment or remote push is part of this milestone.
+[Progress](PROGRESS.md) records actual checks and [Authorization review](AUTHORIZATION_REVIEW.md) records boundaries and findings. Settings/audit writes/history are documented in [Settings and audit](SETTINGS_AUDIT.md). Custom roles, retention/cleanup, RLS, production transport/SMTP and complete Phase 1 release validation remain separate work. No CRM endpoint, deployment or remote push is part of this milestone.
