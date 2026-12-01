@@ -195,16 +195,14 @@ describe('permission-scoped audit history and home activity', () => {
     });
     await (await f.agent()).get(`/api/v1/${f.path('audit')}`).expect(403);
     await expect(
-      f.app
-        .get(AuditRepository)
-        .workspace(
-          {
-            organizationId: f.organizations[0]!,
-            membershipId: f.memberships[0]!,
-            userId: f.users[0]!,
-          },
-          { q: '', limit: 20 },
-        ),
+      f.app.get(AuditRepository).workspace(
+        {
+          organizationId: f.organizations[0]!,
+          membershipId: f.memberships[0]!,
+          userId: f.users[0]!,
+        },
+        { q: '', limit: 20 },
+      ),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
   it('rejects invalid filters with useful field feedback and no caller-supplied account scope', async () => {

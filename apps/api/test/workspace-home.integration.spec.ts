@@ -151,13 +151,11 @@ describe('real workspace home and personal onboarding checklist', () => {
       where: { id: f.memberships[1]! },
     });
     await expect(
-      f.app
-        .get(HomeService)
-        .read({
-          organizationId: f.organizations[0]!,
-          membershipId: f.memberships[1]!,
-          userId: f.users[1]!,
-        }),
+      f.app.get(HomeService).read({
+        organizationId: f.organizations[0]!,
+        membershipId: f.memberships[1]!,
+        userId: f.users[1]!,
+      }),
     ).rejects.toMatchObject({ status: 404 });
   });
 });
