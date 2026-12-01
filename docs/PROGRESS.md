@@ -5,9 +5,9 @@ Updated 2026-12-01 (Asia/Kolkata).
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
-- **CRM remains pending.** No Phase 2, deployment or paid resource was started. GitHub publication was separately authorized on 2026-12-01.
+- Phase **2 — Core CRM** began with **2.1 Contacts and Companies**. Leads and ownership are the next milestone.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Local release validation branch is `feat/phase1-release-validation`.
+- The current local branch is `feat/crm-contacts-companies`, based on `feat/phase1-release-validation`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,16 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 2.1
+
+The CRM has workspace-scoped contact and company directories with search, pagination, detail screens and real create/edit/delete actions. Contacts can link to a company in the same workspace. Company detail opens the filtered contact directory. The release adds eight grants, including read-only access for Viewers and delete access for Owners and Admins. Revision checks protect edits and deletes, and audit entries record generic resource labels. [CRM directory guide](CRM_DIRECTORY.md)
+
+The local upgrade applied migration `202612010001_crm_contacts_companies`. A second run had no pending migrations. The grant backfill matched all five default role types in the local workspace. A fresh disposable database applied all 13 migrations.
+
+All 90 database integration cases passed, including six covering CRM data isolation, concurrent revisions, partial updates, linked-company deletion, grant checks and audit privacy. Development startup and the same-origin API proxy passed. The smoke test verified all 10 CRM OpenAPI operations and expected anonymous and missing-CSRF denials.
+
+Lint, type checking, Prisma validation and production builds passed. The complete development browser suite passed **116 cases**. After the final CRM read-cache change, **43 unit/HTTP cases**, **22 focused production-preview cases** and **8 focused development browser cases** passed. Browser checks covered desktop and mobile, role-aware controls, stale edits, keyboard focus and 320-pixel light and dark layouts.
 
 ## Verification for milestones 1.6 and 1.7
 
@@ -43,18 +53,18 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 
 ## Remaining scope and limits
 
-- No custom-role editor, identity email-change, avatar-upload or unused notification channels. Member/Viewer retain the same current read grants until CRM has real consumers.
+- Custom roles, verified email changes, avatar uploads and additional notification channels remain open.
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- CRM, billing, AI, OAuth/MFA/passkeys, deployment and paid resources remain outside this milestone. Git publication follows the separate user authorization.
+- Lead ownership, pipelines, activities and imports remain in Phase 2. Billing, AI and enterprise identity remain later work.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register/verify through Mailpit or sign in to an existing local account, select a workspace, and open Profile/Preferences/General, actual notifications and permitted audit history. No demo credentials exist.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Contacts or Companies.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next feature milestone is **Phase 2 — Core CRM**, pending explicit authorization.
+4. Continue with **2.2 Leads and record ownership**.
 
 ## Git publication — 2026-12-01
 

@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL 17 with Prisma 7 and the PostgreSQL driver adapter. The initial schema models Phase 1 foundations; business endpoints are separate milestones.
+PostgreSQL 17 with Prisma 7 and the PostgreSQL driver adapter. The schema covers the SaaS foundation and workspace CRM records.
 
 ## Relationships
 
@@ -76,3 +76,16 @@ Milestone 1.6 adds five additive migrations (006–010): profile/preference revi
 Notification's recipient foreign key includes organization, membership and user together; its team foreign key includes organization/team. Membership/team deletion cascades alerts. Notification user/time/ID and recipient/team indexes support scoped reads and cascades. Onboarding dismissal keys include organization/membership/step. Account audit history cascades with its account; nullable actor references preserve workspace snapshots. A scope XOR check rejects both/neither scope. Account and workspace/action timeline indexes complement the organization/time/ID index. Audit ordering uses createdAt descending, ID ascending.
 
 There is no automatic retention/archive job. Bound response sizes do not guarantee cheap substring searches on large history; measure query plans and design search/retention before high-volume production use. See [Settings and audit](SETTINGS_AUDIT.md).
+
+## CRM records
+
+`Company` and `Contact` each have an organization foreign key, UUID, revision, creation time, and update time. The optional company link references `Company(organizationId, id)` through `Contact(organizationId, companyId)`. Linked contacts block an individual company deletion, while the existing organization cascade removes both record types. List indexes cover organization, creation time and ID. A second contact index supports company-filtered pages.
+
+```mermaid
+erDiagram
+    Organization ||--o{ Company : contains
+    Organization ||--o{ Contact : contains
+    Company o|--o{ Contact : links
+```
+
+See the [CRM directory guide](CRM_DIRECTORY.md) for deletion, permissions, and revision semantics.

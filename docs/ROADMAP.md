@@ -1,6 +1,6 @@
 # Roadmap
 
-The complete product scope and acceptance scenarios are in [MASTER_SPEC.md](MASTER_SPEC.md). Only Phase 1 is authorized for implementation. A checked box requires integrated behavior and verification, not just a screen or schema.
+The complete product scope and acceptance scenarios are in [MASTER_SPEC.md](MASTER_SPEC.md). Core CRM began after Phase 1 passed local release validation. Checked milestones have integrated behavior and verification.
 
 ## Phase 1 — SaaS foundation
 
@@ -16,7 +16,11 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 
 ## Phase 2 — Core CRM
 
-Leads, contacts, companies, deals, pipelines/stages, kanban, activities/tasks, notes/tags/files, ownership and relationships, custom fields/views, search/filtering, bulk operations, CSV import/export, activity timelines, duplicate detection/merging.
+- [x] **2.1 Contacts and Companies.** Workspace directories, search and pagination, record editing, same-workspace links, permission-aware actions and audit history. [CRM directory](CRM_DIRECTORY.md)
+- [ ] **2.2 Leads and record ownership.** Lead lifecycle, assignment and conversion into CRM records.
+- [ ] **2.3 Deals and pipelines.** Pipelines, stages, Kanban and deal relationships.
+- [ ] **2.4 Activities.** Tasks, notes, tags, files and record timelines.
+- [ ] **2.5 Directory extensions.** Custom fields, saved views, expanded search/filtering, bulk operations, CSV import/export and duplicate detection/merging.
 
 ## Phase 3 — Sales intelligence, automation, commercialization
 

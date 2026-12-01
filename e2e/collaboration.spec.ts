@@ -81,6 +81,18 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
     await expect(
       recipient.getByRole('link', { name: 'Roles', exact: true }),
     ).toHaveCount(0);
+    for (const [path, title, add] of [
+      ['/contacts', 'Contacts', 'Add contact'],
+      ['/companies', 'Companies', 'Add company'],
+    ] as const) {
+      await recipient.goto(path);
+      await expect(
+        recipient.getByRole('heading', { name: title, exact: true }),
+      ).toBeVisible();
+      await expect(
+        recipient.getByRole('button', { name: add, exact: true }),
+      ).toHaveCount(0);
+    }
     await page.reload();
     await expect(
       page.getByRole('row').filter({ hasText: email }).first(),

@@ -1,6 +1,6 @@
 # Roles, permissions and teams
 
-Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Milestone 1.6 consumes organization.update and audit.read for General and workspace history; CRM remains pending. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
+Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Milestone 1.6 uses `organization.update` and `audit.read` for General and workspace history. Milestone 2.1 adds contact and company grants. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
 
 ## Default roles
 
@@ -21,8 +21,16 @@ Each organization owns five fixed roles and their database-backed `RolePermissio
 | `teams.delete`        | Yes   | Yes   | Yes     | —      | —      |
 | `roles.read`          | Yes   | Yes   | Yes     | —      | —      |
 | `roles.manage`        | Yes   | —     | —       | —      | —      |
+| `contacts.read`       | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `contacts.create`     | Yes   | Yes   | Yes     | Yes    | —      |
+| `contacts.update`     | Yes   | Yes   | Yes     | Yes    | —      |
+| `contacts.delete`     | Yes   | Yes   | —       | —      | —      |
+| `companies.read`      | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `companies.create`    | Yes   | Yes   | Yes     | Yes    | —      |
+| `companies.update`    | Yes   | Yes   | Yes     | Yes    | —      |
+| `companies.delete`    | Yes   | Yes   | —       | —      | —      |
 
-Member and Viewer currently have identical grants because CRM record editing is not implemented. Future `leads.*`, `contacts.*` and `deals.*` permissions must be introduced alongside their actual consumers. The thirteen permissions each have an implemented consumer. No unused CRM grants, custom-role editor or role-definition mutation API exists. `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
+Members can create and update contacts and companies. Viewers can read them. Related data requires read access to its own record type. CRM endpoint permissions are documented in the [directory guide](CRM_DIRECTORY.md). `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
 
 An Owner can assign/manage all default roles. Assigning or managing an Owner/Admin requires `roles.manage`. An Admin can invite, change or remove only Manager, Member and Viewer memberships; peers, Owners and self-promotion are forbidden. A destination role's actual grants must also be a subset of the actor's grants. These rules are centralized in `authorization/permission-policy.ts`; endpoints first require their operation's permission.
 
@@ -88,4 +96,4 @@ Query keys include account and organization. Acknowledged mutations cancel/remov
 
 Apply the three additive 1.5 migrations with `pnpm db:migrate`; never reset a database. They backfill roles/grants, scope invitation delivery and add team-directory indexes. See [Development](DEVELOPMENT.md) for local services, validated `_test` databases and scoped cleanup. Run integration and browser suites sequentially because their API mail workers share the local test database.
 
-[Progress](PROGRESS.md) records actual checks and [Authorization review](AUTHORIZATION_REVIEW.md) records boundaries and findings. Settings/audit writes/history are documented in [Settings and audit](SETTINGS_AUDIT.md). Custom roles, retention/cleanup, RLS, production transport/SMTP and complete Phase 1 release validation remain separate work. No CRM endpoint, deployment or remote push is part of this milestone.
+[Progress](PROGRESS.md) records actual checks and [Authorization review](AUTHORIZATION_REVIEW.md) records boundaries and findings. Settings/audit writes/history are documented in [Settings and audit](SETTINGS_AUDIT.md). Custom roles, retention and cleanup, RLS and production transport remain open. [Release validation](RELEASE_VALIDATION.md) records the completed Phase 1 local checks.

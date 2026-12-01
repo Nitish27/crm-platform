@@ -23,6 +23,8 @@ export const navigationItems = [
 
 export function getPageTitle(pathname: string) {
   if (pathname.startsWith('/teams/')) return 'Team details';
+  if (pathname.startsWith('/companies/')) return 'Company details';
+  if (pathname.startsWith('/contacts/')) return 'Contact details';
   const accountTitles: Record<string, string> = {
     '/sign-in': 'Sign in',
     '/sign-up': 'Create account',
@@ -40,6 +42,8 @@ export function getPageTitle(pathname: string) {
     '/workspaces/new': 'New workspace',
     '/onboarding': 'Create workspace',
     '/members': 'Members',
+    '/contacts': 'Contacts',
+    '/companies': 'Companies',
     '/teams': 'Teams',
     '/roles': 'Roles',
     '/accept-invitation': 'Accept invitation',

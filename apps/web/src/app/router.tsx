@@ -5,6 +5,7 @@ import {
   lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
+import { z } from 'zod';
 import { FoundationPage } from '../features/foundation/foundation-page';
 import { RootLayout } from './layouts/root-layout';
 import { queryClient } from './query-client';
@@ -37,6 +38,48 @@ async function requireAccount() {
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     overviewRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/contacts',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { companyId?: string } => {
+        const companyId = z.uuid().safeParse(search.companyId);
+        return companyId.success ? { companyId: companyId.data } : {};
+      },
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-directory'),
+        'ContactsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/contacts/$contactId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-details'),
+        'ContactDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/companies',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-directory'),
+        'CompaniesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/companies/$companyId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-details'),
+        'CompanyDetailsPage',
+      ),
+    }),
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/settings/audit',

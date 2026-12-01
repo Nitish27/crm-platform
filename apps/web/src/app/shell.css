@@ -69,38 +69,16 @@
 .shell-nav-link svg {
   flex-shrink: 0;
 }
-.shell-foundation-note {
-  margin: auto 8px 18px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 28px;
-}
-.shell-foundation-note > span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  color: var(--muted);
-}
-.shell-foundation-note strong {
-  font-weight: 550;
-  font-size: 0.75rem;
-}
-.shell-foundation-note p {
-  font-size: 0.75rem;
-  margin: 4px 0 0;
-  color: var(--muted);
-  line-height: 1.5;
+.shell-sidebar .shell-navigation {
+  overflow-y: auto;
+  padding: 3px;
+  margin-inline: -3px;
 }
 .shell-sidebar-bottom {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--border);
 }
@@ -116,7 +94,6 @@
 .shell-sidebar[data-collapsed='true'] .shell-brand-name,
 .shell-sidebar[data-collapsed='true'] .shell-section-label,
 .shell-sidebar[data-collapsed='true'] .shell-nav-label,
-.shell-sidebar[data-collapsed='true'] .shell-foundation-note div,
 .shell-sidebar[data-collapsed='true'] .shell-collapse-label {
   display: none;
 }
@@ -130,9 +107,6 @@
 .shell-sidebar[data-collapsed='true'] .shell-nav-link {
   justify-content: center;
   padding-inline: 0;
-}
-.shell-sidebar[data-collapsed='true'] .shell-foundation-note {
-  margin-inline: auto;
 }
 .shell-sidebar[data-collapsed='true'] .shell-sidebar-bottom {
   justify-content: center;
@@ -386,9 +360,6 @@
   }
   .ui-sheet .shell-brand {
     margin-right: 40px;
-  }
-  .ui-sheet .shell-foundation-note {
-    margin-top: auto;
   }
   .ui-sheet .shell-nav-link {
     min-height: 46px;
