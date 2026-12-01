@@ -37,6 +37,12 @@ const labels: Record<PermissionKey, string> = {
   'leads.delete': 'Delete CRM leads',
   'leads.convert': 'Convert qualified CRM leads',
   'crm.assign': 'Assign CRM record ownership',
+  'deals.read': 'View deals',
+  'deals.create': 'Create deals',
+  'deals.update': 'Edit and move deals',
+  'deals.delete': 'Delete deals',
+  'pipelines.read': 'View sales pipelines',
+  'pipelines.manage': 'Configure pipelines and stages',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

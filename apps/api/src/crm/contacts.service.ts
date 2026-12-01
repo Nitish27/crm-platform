@@ -102,6 +102,10 @@ export class ContactsService {
         },
         data: { convertedContactId: null, revision: { increment: 1 } },
       });
+      await tx.deal.updateMany({
+        where: { organizationId: scope.tenant.organizationId, contactId: id },
+        data: { contactId: null, revision: { increment: 1 } },
+      });
       await tx.contact.delete({ where: key });
       await auditRecord(tx, scope, 'contact.deleted', id);
       return { ok: true as const };

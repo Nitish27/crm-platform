@@ -67,9 +67,20 @@ export class RecordAssignmentController {
     return this.assign(request, 'company', id, body);
   }
 
+  @Patch('deals/:id/owner')
+  @RequirePermission('crm.assign')
+  @CollaborationMutation('Assign a deal owner', crmAssignmentSchema)
+  deal(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.assign(request, 'deal', id, body);
+  }
+
   private assign(
     request: TenantRequest,
-    kind: 'lead' | 'contact' | 'company',
+    kind: 'lead' | 'contact' | 'company' | 'deal',
     id: string,
     body: unknown,
   ) {

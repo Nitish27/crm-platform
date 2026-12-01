@@ -24,6 +24,12 @@ enum LeadStatus {
   CONVERTED
 }
 
+enum DealStageKind {
+  OPEN
+  WON
+  LOST
+}
+
 enum Theme {
   SYSTEM
   LIGHT
@@ -89,6 +95,8 @@ model Organization {
   companies      Company[]
   contacts       Contact[]
   leads          Lead[]
+  salesPipelines SalesPipeline[]
+  deals          Deal[]
 }
 
 model Company {
@@ -105,6 +113,8 @@ model Company {
   contacts          Contact[]
   ownerMembership   OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
   convertedLeads    Lead[]                  @relation("ConvertedCompany")
+
+  deals Deal[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -128,6 +138,8 @@ model Contact {
   company           Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
   ownerMembership   OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
   convertedLeads    Lead[]                  @relation("ConvertedContact")
+
+  deals Deal[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -166,6 +178,65 @@ model Lead {
   @@index([organizationId, convertedCompanyId])
 }
 
+model SalesPipeline {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String       @db.VarChar(100)
+  revision       Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages         SalesStage[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, name])
+  @@index([organizationId, createdAt, id])
+}
+
+model SalesStage {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  pipelineId     String        @db.Uuid
+  name           String        @db.VarChar(80)
+  kind           DealStageKind
+  probability    Int
+  position       Int
+  pipeline       SalesPipeline @relation(fields: [organizationId, pipelineId], references: [organizationId, id], onDelete: Cascade)
+  deals          Deal[]
+
+  @@unique([organizationId, pipelineId, id])
+  @@index([organizationId, pipelineId, position])
+}
+
+model Deal {
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @db.Uuid
+  pipelineId        String                  @db.Uuid
+  stageId           String                  @db.Uuid
+  ownerMembershipId String?                 @db.Uuid
+  contactId         String?                 @db.Uuid
+  companyId         String?                 @db.Uuid
+  name              String                  @db.VarChar(140)
+  amount            Decimal?                @db.Decimal(14, 2)
+  currency          String                  @default("USD") @db.VarChar(3)
+  expectedCloseDate DateTime?               @db.Date
+  revision          Int                     @default(0)
+  createdAt         DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stage             SalesStage              @relation(fields: [organizationId, pipelineId, stageId], references: [organizationId, pipelineId, id], onDelete: NoAction)
+  ownerMembership   OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
+  contact           Contact?                @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: NoAction)
+  company           Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, pipelineId, stageId, createdAt, id])
+  @@index([organizationId, ownerMembershipId, createdAt, id])
+  @@index([organizationId, contactId])
+  @@index([organizationId, companyId])
+}
+
 model OrganizationMembership {
   id                   String                @id @default(uuid()) @db.Uuid
   organizationId       String                @db.Uuid
@@ -183,6 +254,8 @@ model OrganizationMembership {
   ownedLeads           Lead[]
   ownedContacts        Contact[]
   ownedCompanies       Company[]
+
+  ownedDeals Deal[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])

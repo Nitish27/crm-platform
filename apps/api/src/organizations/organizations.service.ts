@@ -20,6 +20,7 @@ import {
 } from './organizations.repository.js';
 import { OrganizationError } from './organization-error.js';
 import { createDefaultRoles } from '../authorization/default-roles.js';
+import { createStarterPipeline } from '../crm/pipeline-defaults.js';
 import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
@@ -111,6 +112,7 @@ export class OrganizationsService {
         const organization = await tx.organization.create({
           data: { name: input.name, slug: input.slug },
         });
+        await createStarterPipeline(tx, organization.id);
         const roles = await createDefaultRoles(tx, organization.id);
         const role = roles.find((entry) => entry.key === 'OWNER')!;
         const member = await tx.organizationMembership.create({

@@ -112,6 +112,7 @@ export class MembersService {
         ownerMembershipId: id,
       };
       const cleared = { ownerMembershipId: null, revision: { increment: 1 } };
+      await tx.deal.updateMany({ where: assignments, data: cleared });
       await tx.lead.updateMany({ where: assignments, data: cleared });
       await tx.contact.updateMany({ where: assignments, data: cleared });
       await tx.company.updateMany({ where: assignments, data: cleared });
