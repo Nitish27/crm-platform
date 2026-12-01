@@ -40,6 +40,39 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/deals',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { pipelineId?: string } => {
+        const pipelineId = z.uuid().safeParse(search.pipelineId);
+        return pipelineId.success ? { pipelineId: pipelineId.data } : {};
+      },
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/deals-page'),
+        'DealsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/deals/$dealId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/deal-details-page'),
+        'DealDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/pipelines',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/pipelines-page'),
+        'PipelinesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/leads',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

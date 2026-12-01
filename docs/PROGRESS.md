@@ -5,9 +5,9 @@ Updated 2026-12-01 (Asia/Kolkata).
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
-- Phase **2 — Core CRM** includes **2.1 Contacts and Companies** and **2.2 Leads and record ownership**.
+- Phase **2 — Core CRM** includes **2.1 Contacts and Companies**, **2.2 Leads and record ownership**, and **2.3 Deals and pipelines**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- The current local branch is `feat/crm-leads-ownership`, based on `feat/crm-contacts-companies`.
+- The current local branch is `feat/crm-deals-pipelines`, based on `feat/crm-leads-ownership`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 2.3
+
+Deals have workspace owners, optional contact and company relationships, decimal values with a currency, and expected close dates. The Kanban board shows live stage counts, search and ownership filters, per-column pages, desktop dragging and keyboard and touch movement. Pipeline management supports custom names, order, outcomes and probabilities. Moving a deal and editing a pipeline use revision checks and closed audit events. [Deals and pipelines](DEALS_PIPELINES.md)
+
+The additive local migration preserved lead, contact, and company record counts. A repeat applied zero migrations. All five role mappings and starter Sales stages were verified. All 15 migrations applied to a new disposable database. Startup, readiness, the same-origin proxy, and 11 OpenAPI operations passed local smoke checks.
+
+Lint, type checking, Prisma validation and production builds passed. All 43 unit/HTTP tests and 99 database integration tests passed. The full development browser suite passed 124 cases, including contact and company selection in the deal form. The 16 focused production-preview cases covered desktop and mobile workflows, including movement, role-aware controls and contained horizontal scrolling.
 
 ## Milestone 2.2
 
@@ -65,14 +73,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Deals, pipelines, activities and imports remain in Phase 2. Billing, AI and enterprise identity remain later work.
+- Activities, search extensions, imports, and duplicate management remain in Phase 2. Billing, AI and enterprise identity remain later work.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Leads, Contacts, or Companies.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Deals or Pipelines.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. Continue with **2.3 Deals and pipelines**.
+4. Continue with **2.4 Activities**.
 
 ## Git publication — 2026-12-01
 

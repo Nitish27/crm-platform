@@ -128,3 +128,126 @@
   color: var(--muted);
   font-size: 0.82rem;
 }
+
+.deal-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(288px, 90%);
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  overscroll-behavior-inline: contain;
+}
+
+.deal-column {
+  min-width: 0;
+  min-height: 180px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.deal-column[data-drop-ready='true'] {
+  border-style: dashed;
+}
+
+.deal-column-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.deal-column-header h2,
+.pipeline-card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.deal-column-header p,
+.deal-column-header span,
+.deal-empty-column,
+.deal-card span,
+.pipeline-card li span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.deal-column-header p {
+  margin: 4px 0;
+}
+
+.deal-cards,
+.pipeline-draft {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.deal-card,
+.pipeline-stage-editor {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.deal-card[draggable='true'] {
+  cursor: grab;
+}
+
+.deal-card a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.deal-card button,
+.pipeline-stage-actions > button {
+  justify-self: start;
+}
+
+.deal-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, auto);
+  align-items: start;
+  gap: 10px;
+}
+
+.deal-relationships summary {
+  cursor: pointer;
+}
+
+.deal-relationships fieldset {
+  margin: 12px 0;
+}
+
+.pipeline-list,
+.pipeline-stage-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.pipeline-card,
+.pipeline-card li {
+  overflow-wrap: anywhere;
+}
+
+.pipeline-card > header,
+.pipeline-stage-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pipeline-card > header {
+  justify-content: space-between;
+}
+
+.pipeline-card li {
+  margin-top: 8px;
+}

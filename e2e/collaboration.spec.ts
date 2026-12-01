@@ -82,6 +82,8 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
       recipient.getByRole('link', { name: 'Roles', exact: true }),
     ).toHaveCount(0);
     for (const [path, title, add] of [
+      ['/deals', 'Deals', 'Add deal'],
+      ['/pipelines', 'Pipelines', 'Add pipeline'],
       ['/leads', 'Leads', 'Add lead'],
       ['/contacts', 'Contacts', 'Add contact'],
       ['/companies', 'Companies', 'Add company'],

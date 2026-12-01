@@ -24,14 +24,15 @@ export const recordPaths = {
   company: 'companies',
   contact: 'contacts',
   lead: 'leads',
+  deal: 'deals',
 } as const;
 export type CrmKind = keyof typeof recordPaths;
 type RecordPath = (typeof recordPaths)[CrmKind];
 
-const root = (scope: Scope, kind: RecordPath) =>
+export const crmRoot = (scope: Scope, kind: RecordPath | 'pipelines') =>
   `organizations/${encodeURIComponent(scope.organizationId)}/${kind}`;
 const record = (scope: Scope, kind: RecordPath, id: string) =>
-  `${root(scope, kind)}/${encodeURIComponent(id)}`;
+  `${crmRoot(scope, kind)}/${encodeURIComponent(id)}`;
 const page = (
   q: string,
   cursor?: string,
@@ -56,7 +57,7 @@ export const getCompanies = (
   signal?: AbortSignal,
 ) =>
   readApi(
-    `${root(scope, 'companies')}${page(q, cursor, { owner })}`,
+    `${crmRoot(scope, 'companies')}${page(q, cursor, { owner })}`,
     companyListSchema,
     signal,
   );
@@ -69,7 +70,7 @@ export const getContacts = (
   signal?: AbortSignal,
 ) =>
   readApi(
-    `${root(scope, 'contacts')}${page(q, cursor, { companyId, owner })}`,
+    `${crmRoot(scope, 'contacts')}${page(q, cursor, { companyId, owner })}`,
     contactListSchema,
     signal,
   );
@@ -78,9 +79,13 @@ export const getCompany = (scope: Scope, id: string, signal?: AbortSignal) =>
 export const getContact = (scope: Scope, id: string, signal?: AbortSignal) =>
   readApi(record(scope, 'contacts', id), contactResultSchema, signal);
 export const createCompany = (scope: Scope, input: CompanyInput) =>
-  authenticatedMutation(root(scope, 'companies'), input, companyResultSchema);
+  authenticatedMutation(
+    crmRoot(scope, 'companies'),
+    input,
+    companyResultSchema,
+  );
 export const createContact = (scope: Scope, input: ContactInput) =>
-  authenticatedMutation(root(scope, 'contacts'), input, contactResultSchema);
+  authenticatedMutation(crmRoot(scope, 'contacts'), input, contactResultSchema);
 export const updateCompany = (scope: Scope, id: string, input: CompanyUpdate) =>
   authenticatedMutation(
     record(scope, 'companies', id),
@@ -117,7 +122,7 @@ export function getLeads(
   signal?: AbortSignal,
 ) {
   return readApi(
-    `${root(scope, 'leads')}${page(q, cursor, { status, owner })}`,
+    `${crmRoot(scope, 'leads')}${page(q, cursor, { status, owner })}`,
     leadListSchema,
     signal,
   );
@@ -125,7 +130,7 @@ export function getLeads(
 export const getLead = (scope: Scope, id: string, signal?: AbortSignal) =>
   readApi(record(scope, 'leads', id), leadResultSchema, signal);
 export const createLead = (scope: Scope, input: LeadInput) =>
-  authenticatedMutation(root(scope, 'leads'), input, leadResultSchema);
+  authenticatedMutation(crmRoot(scope, 'leads'), input, leadResultSchema);
 export const updateLead = (scope: Scope, id: string, input: LeadUpdate) =>
   authenticatedMutation(
     record(scope, 'leads', id),

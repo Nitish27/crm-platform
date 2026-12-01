@@ -97,3 +97,9 @@ Migration `202612010002_leads_and_record_ownership` adds the Lead table and null
 A lead has bounded person, company, and source fields, an explicit status, and a revision. The database requires a conversion timestamp for converted leads and prevents non-converted leads from having conversion data. Same-workspace foreign keys constrain conversion links. Contact and company deletion clear the associated conversion references within the write transaction. Workspace member removal clears owner references, increments revisions, and then removes the member. The owner, stage, and conversion indexes support lists and cleanup.
 
 [Leads and ownership](LEADS.md) describes the status and permission rules.
+
+## Deals and pipeline stages
+
+Migration `202612010003_deals_and_pipelines` adds SalesPipeline, SalesStage and Deal. Each stage has an ordered position, open/won/lost kind, and a validated probability. A deal references `SalesStage(organizationId, pipelineId, id)`. Compound membership, contact and company foreign keys keep relationship IDs inside the workspace.
+
+Deal paging uses workspace, pipeline, stage, creation time and ID. Separate owner and relationship indexes support scoped filters and clearing links. Deleting a linked record or removing the owner membership clears the affected references in the same transaction and increments deal revisions. The migration also backfills the starter Sales pipeline and six grants. New workspace creation installs the same configuration atomically. [Deals and pipelines](DEALS_PIPELINES.md)
