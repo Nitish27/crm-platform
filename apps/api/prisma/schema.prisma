@@ -37,6 +37,21 @@ enum RecordActivityKind {
   FILE
 }
 
+enum DirectoryKind {
+  lead
+  contact
+  company
+  deal
+}
+
+enum DirectoryFieldType {
+  text
+  number
+  date
+  boolean
+  select
+}
+
 enum Theme {
   SYSTEM
   LIGHT
@@ -105,6 +120,8 @@ model Organization {
   salesPipelines   SalesPipeline[]
   deals            Deal[]
   recordActivities RecordActivity[]
+  directoryFields  DirectoryField[]
+  directoryViews   DirectorySavedView[]
 }
 
 model Company {
@@ -114,6 +131,7 @@ model Company {
   industry          String                  @default("") @db.VarChar(100)
   website           String                  @default("") @db.VarChar(300)
   ownerMembershipId String?                 @db.Uuid
+  directoryValues   Json                    @default("{}")
   revision          Int                     @default(0)
   createdAt         DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
@@ -141,6 +159,7 @@ model Contact {
   phone             String                  @default("") @db.VarChar(50)
   title             String                  @default("") @db.VarChar(120)
   ownerMembershipId String?                 @db.Uuid
+  directoryValues   Json                    @default("{}")
   revision          Int                     @default(0)
   createdAt         DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
@@ -174,6 +193,7 @@ model Lead {
   source             String                  @default("") @db.VarChar(100)
   status             LeadStatus              @default(NEW)
   convertedAt        DateTime?               @db.Timestamptz(3)
+  directoryValues    Json                    @default("{}")
   revision           Int                     @default(0)
   createdAt          DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime                @updatedAt @db.Timestamptz(3)
@@ -234,6 +254,7 @@ model Deal {
   amount            Decimal?                @db.Decimal(14, 2)
   currency          String                  @default("USD") @db.VarChar(3)
   expectedCloseDate DateTime?               @db.Date
+  directoryValues   Json                    @default("{}")
   revision          Int                     @default(0)
   createdAt         DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
@@ -296,6 +317,40 @@ model ActivityAttachment {
   @@id([organizationId, activityId])
 }
 
+model DirectoryField {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  kind           DirectoryKind
+  name           String             @db.VarChar(80)
+  type           DirectoryFieldType
+  options        String[]
+  revision       Int                @default(0)
+  archivedAt     DateTime?          @db.Timestamptz(3)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, kind, archivedAt, createdAt])
+}
+
+model DirectorySavedView {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @db.Uuid
+  membershipId   String                 @db.Uuid
+  kind           DirectoryKind
+  name           String                 @db.VarChar(80)
+  filters        Json
+  revision       Int                    @default(0)
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @db.Timestamptz(3)
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  membership     OrganizationMembership @relation(fields: [organizationId, membershipId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, membershipId, id])
+  @@index([organizationId, membershipId, kind, createdAt])
+}
+
 model OrganizationMembership {
   id                   String                @id @default(uuid()) @db.Uuid
   organizationId       String                @db.Uuid
@@ -317,6 +372,8 @@ model OrganizationMembership {
   ownedDeals Deal[]
 
   assignedActivities RecordActivity[]
+
+  directoryViews DirectorySavedView[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])

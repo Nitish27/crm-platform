@@ -1,6 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   MAX_ATTACHMENT_BYTES,
+  MAX_FILES_PER_RECORD,
   type ActivityFileInput,
   type ActivityInput,
   type ActivityRecord,
@@ -32,7 +33,6 @@ import {
 } from './activity-scope.js';
 import { attachmentContent } from './attachment-content.js';
 
-const MAX_FILES_PER_RECORD = 10;
 const MAX_WORKSPACE_ATTACHMENT_BYTES = 64 * MAX_ATTACHMENT_BYTES;
 const date = (value: string | null) =>
   value ? new Date(value + 'T00:00:00.000Z') : null;

@@ -3,6 +3,36 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'directory.field_created': {
+    label: 'Directory field added',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
+  'directory.field_updated': {
+    label: 'Directory field updated',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
+  'directory.values_updated': {
+    label: 'Custom record fields updated',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
+  'directory.tagged': {
+    label: 'Record tagged in bulk',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
+  'directory.imported': {
+    label: 'CRM records imported',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
+  'directory.merged': {
+    label: 'Duplicate records merged',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
   'activity.created': {
     label: 'Activity added',
     scope: 'workspace',

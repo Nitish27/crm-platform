@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { crmRecordSummarySchema, crmRevisionInputSchema } from './crm';
 import { organizationDirectoryQuerySchema } from './organizations';
 
+export const MAX_FILES_PER_RECORD = 10;
 export const MAX_ATTACHMENT_BYTES = 1024 * 1024;
 export const MAX_ATTACHMENT_BASE64 = Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4;
 export const ATTACHMENT_ACCEPT = '.pdf,.png,.jpg,.jpeg,.txt';

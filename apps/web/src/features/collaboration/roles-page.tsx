@@ -46,6 +46,11 @@ const labels: Record<PermissionKey, string> = {
   'activities.read': 'View activities and attachments',
   'activities.write': 'Add and edit activities',
   'activities.delete': 'Delete activities',
+  'directory.read': 'Search directories and save personal views',
+  'directory.configure': 'Manage custom fields',
+  'directory.import': 'Import CSV records',
+  'directory.export': 'Export CSV records',
+  'directory.merge': 'Merge duplicate records',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

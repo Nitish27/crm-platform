@@ -63,6 +63,7 @@ const recordLabels = {
   deal: 'Deal record',
   pipeline: 'Sales pipeline',
   activity: 'CRM activity',
+  directory: 'CRM directory',
   contact: 'Contact record',
   company: 'Company record',
 };
