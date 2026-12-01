@@ -3,6 +3,41 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'contact.assigned': {
+    label: 'Contact owner changed',
+    scope: 'workspace',
+    resourceType: 'contact',
+  },
+  'company.assigned': {
+    label: 'Company owner changed',
+    scope: 'workspace',
+    resourceType: 'company',
+  },
+  'lead.created': {
+    label: 'Lead created',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
+  'lead.updated': {
+    label: 'Lead updated',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
+  'lead.deleted': {
+    label: 'Lead deleted',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
+  'lead.assigned': {
+    label: 'Lead owner changed',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
+  'lead.converted': {
+    label: 'Lead converted',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
   'company.created': {
     label: 'Company created',
     scope: 'workspace',

@@ -1,0 +1,142 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
+import {
+  leadInputSchema,
+  leadConvertSchema,
+  LEAD_STATUSES,
+  leadListSchema,
+  leadResultSchema,
+  leadUpdateSchema,
+  leadQuerySchema,
+  crmRevisionInputSchema,
+} from '@crm/contracts';
+import { SessionGuard } from '../auth/session.guard.js';
+import { validateInput } from '../auth/auth-validation.js';
+import {
+  TenantGuard,
+  tenantContext,
+  type TenantRequest,
+} from '../organizations/tenant.guard.js';
+import {
+  PermissionGuard,
+  RequirePermission,
+} from '../authorization/permission.guard.js';
+import { collaborationScope } from '../collaboration/members.controller.js';
+import {
+  CollaborationMutation,
+  CollaborationRead,
+} from '../collaboration/collaboration-openapi.js';
+import { LeadsRepository } from './leads.repository.js';
+import { LeadsService } from './leads.service.js';
+
+@ApiTags('CRM leads')
+@ApiCookieAuth()
+@UseGuards(SessionGuard, TenantGuard, PermissionGuard)
+@Controller('organizations/:organizationId/leads')
+export class LeadsController {
+  constructor(
+    @Inject(LeadsRepository) private readonly repository: LeadsRepository,
+    @Inject(LeadsService) private readonly service: LeadsService,
+  ) {}
+  @Get()
+  @ApiQuery({ name: 'owner', required: false, enum: ['mine', 'unassigned'] })
+  @RequirePermission('leads.read')
+  @CollaborationRead('Search and page workspace leads', leadListSchema, true)
+  @ApiQuery({ name: 'status', required: false, enum: [...LEAD_STATUSES] })
+  list(@Req() request: TenantRequest, @Query() query: unknown) {
+    return this.repository.list(
+      tenantContext(request),
+      validateInput(leadQuerySchema, query),
+    );
+  }
+  @Get(':id')
+  @RequirePermission('leads.read')
+  @CollaborationRead('Read a workspace lead', leadResultSchema)
+  detail(@Req() request: TenantRequest, @Param('id') id: string) {
+    return this.repository.detail(
+      tenantContext(request),
+      validateInput(z.uuid(), id),
+    );
+  }
+  @Post()
+  @RequirePermission('leads.create')
+  @CollaborationMutation(
+    'Create a workspace lead',
+    leadInputSchema,
+    201,
+    leadResultSchema,
+  )
+  create(@Req() request: TenantRequest, @Body() body: unknown) {
+    return this.service.create(
+      collaborationScope(request),
+      validateInput(leadInputSchema, body),
+    );
+  }
+  @Patch(':id')
+  @RequirePermission('leads.update')
+  @CollaborationMutation(
+    'Update a workspace lead',
+    leadUpdateSchema,
+    200,
+    leadResultSchema,
+  )
+  update(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.update(
+      collaborationScope(request),
+      validateInput(z.uuid(), id),
+      validateInput(leadUpdateSchema, body),
+    );
+  }
+  @Post(':id/convert')
+  @HttpCode(200)
+  @RequirePermission('leads.convert')
+  @CollaborationMutation(
+    'Convert a qualified workspace lead',
+    leadConvertSchema,
+    200,
+    leadResultSchema,
+  )
+  convert(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.convert(
+      collaborationScope(request),
+      validateInput(z.uuid(), id),
+      validateInput(leadConvertSchema, body),
+    );
+  }
+  @Delete(':id')
+  @RequirePermission('leads.delete')
+  @CollaborationMutation('Delete a workspace lead', crmRevisionInputSchema)
+  remove(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.service.remove(
+      collaborationScope(request),
+      validateInput(z.uuid(), id),
+      validateInput(crmRevisionInputSchema, body).revision,
+    );
+  }
+}
