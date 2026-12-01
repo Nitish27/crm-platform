@@ -17,7 +17,7 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 ## Phase 2 — Core CRM
 
 - [x] **2.1 Contacts and Companies.** Workspace directories, search and pagination, record editing, same-workspace links, permission-aware actions and audit history. [CRM directory](CRM_DIRECTORY.md)
-- [ ] **2.2 Leads and record ownership.** Lead lifecycle, assignment and conversion into CRM records.
+- [x] **2.2 Leads and record ownership.** Searchable lead lifecycle, workspace assignment and qualified conversion into contacts and companies. [Leads and ownership](LEADS.md)
 - [ ] **2.3 Deals and pipelines.** Pipelines, stages, Kanban and deal relationships.
 - [ ] **2.4 Activities.** Tasks, notes, tags, files and record timelines.
 - [ ] **2.5 Directory extensions.** Custom fields, saved views, expanded search/filtering, bulk operations, CSV import/export and duplicate detection/merging.

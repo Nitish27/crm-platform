@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-The SaaS foundation passed local release validation, including authentication, workspace onboarding, roles, teams, settings and audit. Core CRM now includes workspace contact and company directories. [Release validation](docs/RELEASE_VALIDATION.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
+The SaaS foundation passed local release validation, including authentication, workspace onboarding, roles, teams, settings and audit. Core CRM includes leads, contacts, companies, workspace record ownership, and lead conversion. [Release validation](docs/RELEASE_VALIDATION.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 
@@ -26,7 +26,7 @@ Sign-in opens [workspace home](http://localhost:5174/workspace). First-time acco
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners and Admins manage eligible people. Managers can manage teams. Members and Viewers can browse people and teams. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
 
-Open [Contacts](http://localhost:5174/contacts) and [Companies](http://localhost:5174/companies) to add and search workspace records. [CRM directory guide](docs/CRM_DIRECTORY.md)
+Open **Leads**, **Contacts**, or **Companies** in a workspace. Qualify a lead, choose its owner, and convert it into a contact with an optional company. [Leads and ownership guide](docs/LEADS.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 ## Screenshots
 

@@ -68,7 +68,7 @@ export function CompanyPicker({
         />
       ) : !result.data.companies.length ? (
         <StatusMessage title="No companies found">
-          You can save this contact without a company.
+          Try another search or continue without a company.
         </StatusMessage>
       ) : (
         <>

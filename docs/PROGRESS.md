@@ -5,9 +5,9 @@ Updated 2026-12-01 (Asia/Kolkata).
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
-- Phase **2 — Core CRM** began with **2.1 Contacts and Companies**. Leads and ownership are the next milestone.
+- Phase **2 — Core CRM** includes **2.1 Contacts and Companies** and **2.2 Leads and record ownership**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- The current local branch is `feat/crm-contacts-companies`, based on `feat/phase1-release-validation`.
+- The current local branch is `feat/crm-leads-ownership`, based on `feat/crm-contacts-companies`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 2.2
+
+Leads have a searchable directory, status and owner filters, and revision-checked editing. Qualified leads convert once into a contact, with optional creation of or linkage to a company. The resulting contact and any new company inherit the lead's owner. Leads, contacts, and companies now support workspace-member assignment. Member removal clears affected assignments and increments revisions. [Leads and ownership guide](LEADS.md)
+
+The development database applied the additive migration while preserving contact and company row counts. A repeat applied zero migrations. All five role backfills matched the default grants. A fresh disposable database applied all 14 migrations. Local startup and the API proxy passed checks for nine new OpenAPI operations, including the authentication and CSRF denials.
+
+Lint, type checking, Prisma validation and the production build passed. All 43 unit/HTTP and 94 database integration cases passed. The full development browser suite passed 120 cases. All 12 focused production-preview cases also passed in desktop and mobile Chromium, covering owner assignment, filters, conversion, Viewer controls, keyboard focus, and the 320-pixel light and dark form.
 
 ## Milestone 2.1
 
@@ -57,14 +65,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Lead ownership, pipelines, activities and imports remain in Phase 2. Billing, AI and enterprise identity remain later work.
+- Deals, pipelines, activities and imports remain in Phase 2. Billing, AI and enterprise identity remain later work.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Contacts or Companies.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Leads, Contacts, or Companies.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. Continue with **2.2 Leads and record ownership**.
+4. Continue with **2.3 Deals and pipelines**.
 
 ## Git publication — 2026-12-01
 

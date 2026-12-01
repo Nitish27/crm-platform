@@ -1,6 +1,6 @@
 # Roles, permissions and teams
 
-Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Milestone 1.6 uses `organization.update` and `audit.read` for General and workspace history. Milestone 2.1 adds contact and company grants. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
+Milestone 1.5 adds permission-based workspace collaboration to the existing account and tenancy boundaries. Milestone 1.6 uses `organization.update` and `audit.read` for General and workspace history. Core CRM adds contact, company, lead, conversion, and record assignment grants. [ADR 0005](adr/0005-authorization-collaboration.md) records the policy decisions.
 
 ## Default roles
 
@@ -29,8 +29,14 @@ Each organization owns five fixed roles and their database-backed `RolePermissio
 | `companies.create`    | Yes   | Yes   | Yes     | Yes    | —      |
 | `companies.update`    | Yes   | Yes   | Yes     | Yes    | —      |
 | `companies.delete`    | Yes   | Yes   | —       | —      | —      |
+| `leads.read`          | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `leads.create`        | Yes   | Yes   | Yes     | Yes    | —      |
+| `leads.update`        | Yes   | Yes   | Yes     | Yes    | —      |
+| `leads.delete`        | Yes   | Yes   | —       | —      | —      |
+| `leads.convert`       | Yes   | Yes   | Yes     | Yes    | —      |
+| `crm.assign`          | Yes   | Yes   | Yes     | —      | —      |
 
-Members can create and update contacts and companies. Viewers can read them. Related data requires read access to its own record type. CRM endpoint permissions are documented in the [directory guide](CRM_DIRECTORY.md). `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
+Members can create and update CRM records and convert qualified leads. Viewers can read CRM records. Owners, Admins, and Managers can reassign records when they also have update access to the resource. [Leads and ownership](LEADS.md) Related data requires read access to its own record type. CRM endpoint permissions are documented in the [directory guide](CRM_DIRECTORY.md). `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
 
 An Owner can assign/manage all default roles. Assigning or managing an Owner/Admin requires `roles.manage`. An Admin can invite, change or remove only Manager, Member and Viewer memberships; peers, Owners and self-promotion are forbidden. A destination role's actual grants must also be a subset of the actor's grants. These rules are centralized in `authorization/permission-policy.ts`; endpoints first require their operation's permission.
 

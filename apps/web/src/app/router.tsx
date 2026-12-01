@@ -40,6 +40,24 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/leads',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/leads-page'),
+        'LeadsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/leads/$leadId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/lead-details-page'),
+        'LeadDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/contacts',
       validateSearch: (
         search: Record<string, unknown>,

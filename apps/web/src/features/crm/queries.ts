@@ -1,8 +1,16 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query';
+import type { CrmOwnerFilter, LeadStatus } from '@crm/contracts';
 import type { Scope } from '../collaboration/api';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { AuthApiError } from '../auth/api';
-import { getCompanies, getCompany, getContact, getContacts } from './api';
+import {
+  getCompanies,
+  getCompany,
+  getContact,
+  getContacts,
+  getLead,
+  getLeads,
+} from './api';
 
 const tenant = (scope: Scope) =>
   ['tenant', scope.userId, scope.organizationId] as const;
@@ -12,15 +20,23 @@ const readKey = (scope: CollaborationContext) =>
     ...key(scope),
     scope.access.permissions.includes('contacts.read'),
     scope.access.permissions.includes('companies.read'),
+    scope.access.permissions.includes('members.read'),
   ] as const;
 export const companiesOptions = (
   scope: CollaborationContext,
   q: string,
   cursor?: string,
+  owner?: CrmOwnerFilter,
 ) =>
   queryOptions({
-    queryKey: [...readKey(scope), 'companies', q, cursor ?? null],
-    queryFn: ({ signal }) => getCompanies(scope, q, cursor, signal),
+    queryKey: [
+      ...readKey(scope),
+      'companies',
+      q,
+      cursor ?? null,
+      owner ?? null,
+    ],
+    queryFn: ({ signal }) => getCompanies(scope, q, cursor, owner, signal),
     retry: false,
   });
 export const contactsOptions = (
@@ -28,6 +44,7 @@ export const contactsOptions = (
   q: string,
   cursor?: string,
   companyId?: string,
+  owner?: CrmOwnerFilter,
 ) =>
   queryOptions({
     queryKey: [
@@ -36,8 +53,10 @@ export const contactsOptions = (
       q,
       cursor ?? null,
       companyId ?? null,
+      owner ?? null,
     ],
-    queryFn: ({ signal }) => getContacts(scope, q, cursor, companyId, signal),
+    queryFn: ({ signal }) =>
+      getContacts(scope, q, cursor, companyId, owner, signal),
     retry: false,
   });
 export const companyOptions = (scope: CollaborationContext, id: string) =>
@@ -50,6 +69,31 @@ export const contactOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
     queryKey: [...readKey(scope), 'contact', id],
     queryFn: ({ signal }) => getContact(scope, id, signal),
+    retry: false,
+  });
+export const leadsOptions = (
+  scope: CollaborationContext,
+  q: string,
+  cursor?: string,
+  status?: LeadStatus,
+  owner?: CrmOwnerFilter,
+) =>
+  queryOptions({
+    queryKey: [
+      ...readKey(scope),
+      'leads',
+      q,
+      cursor ?? null,
+      status ?? null,
+      owner ?? null,
+    ],
+    queryFn: ({ signal }) => getLeads(scope, q, cursor, status, owner, signal),
+    retry: false,
+  });
+export const leadOptions = (scope: CollaborationContext, id: string) =>
+  queryOptions({
+    queryKey: [...readKey(scope), 'lead', id],
+    queryFn: ({ signal }) => getLead(scope, id, signal),
     retry: false,
   });
 export async function refreshCrm(client: QueryClient, scope: Scope) {

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Building2,
   ContactRound,
+  UserRoundSearch,
   BriefcaseBusiness,
   LayoutGrid,
   Network,
@@ -34,6 +35,13 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'leads.read' as const,
+      to: '/leads' as const,
+      title: 'Leads',
+      command: 'Go to leads',
+      icon: UserRoundSearch,
+    },
     {
       permission: 'contacts.read' as const,
       to: '/contacts' as const,

@@ -67,7 +67,7 @@ Collaboration mutations lock the acting account then organization and recheck se
 
 Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.
 
-Browser cleanup identifies organizations through creation records owned by the current run's generated users, removes only their invitations/memberships/organizations, then removes those users. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
+Browser cleanup identifies organizations through creation records owned by the current run’s generated users. It removes those organizations’ invitations and CRM records before deleting their memberships and organizations, then removes the generated accounts. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
 
 ## Settings, notification and audit migrations
 
@@ -89,3 +89,11 @@ erDiagram
 ```
 
 See the [CRM directory guide](CRM_DIRECTORY.md) for deletion, permissions, and revision semantics.
+
+## Leads and ownership
+
+Migration `202612010002_leads_and_record_ownership` adds the Lead table and nullable ownership keys for leads, contacts, and companies. Existing CRM rows keep their data and start unassigned. Owners reference `OrganizationMembership(organizationId, id)`. The migration adds six grants and backfills the five default role mappings.
+
+A lead has bounded person, company, and source fields, an explicit status, and a revision. The database requires a conversion timestamp for converted leads and prevents non-converted leads from having conversion data. Same-workspace foreign keys constrain conversion links. Contact and company deletion clear the associated conversion references within the write transaction. Workspace member removal clears owner references, increments revisions, and then removes the member. The owner, stage, and conversion indexes support lists and cleanup.
+
+[Leads and ownership](LEADS.md) describes the status and permission rules.
