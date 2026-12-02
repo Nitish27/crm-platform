@@ -11,6 +11,10 @@ import {
 } from '@crm/contracts';
 import { writeAudit } from '../audit/audit-writer.js';
 import {
+  requirePlanFeature,
+  reserveResource,
+} from '../billing/entitlements.js';
+import {
   AuthorizationService,
   roleAuthority,
   scopedOrganization,
@@ -149,16 +153,9 @@ export class ReportingService {
       if (where && !current) throw new NotFoundException();
       if (current && 'revision' in input)
         requireRevision(current, input.revision);
-      if (
-        !current &&
-        (await db.savedReport.count({ where: { organizationId } })) >=
-          MAX_REPORTS
-      )
-        throw new SafeProblem(
-          'CRM_RECORD_CONFLICT',
-          409,
-          'This workspace already has 50 saved reports.',
-        );
+      if (!current) await reserveResource(db, organizationId, 'reports');
+      if (input.schedule !== 'NONE')
+        await requirePlanFeature(db, organizationId, 'scheduledReports');
       if (
         input.pinned &&
         !current?.pinned &&

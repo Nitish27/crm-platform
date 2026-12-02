@@ -1,0 +1,88 @@
+.billing-page,
+.billing-panel,
+.billing-cycle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.billing-page {
+  display: grid;
+  gap: 18px;
+}
+
+.billing-panel {
+  padding: clamp(14px, 3vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.billing-panel h2,
+.billing-comparison h3 {
+  margin: 0 0 12px;
+}
+
+.billing-facts,
+.billing-usage,
+.billing-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.billing-usage {
+  list-style: none;
+  padding: 0;
+}
+
+.billing-usage li,
+.billing-comparison article {
+  padding: 14px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.billing-usage strong,
+.billing-usage progress {
+  display: block;
+  margin-top: 6px;
+}
+
+.billing-usage progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.billing-note,
+.billing-facts dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.billing-facts dd {
+  margin-inline-start: 0;
+}
+
+.billing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+
+.billing-cycle {
+  display: grid;
+  gap: 6px;
+}
+
+.billing-comparison ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.billing-invoices {
+  min-width: 36rem;
+}

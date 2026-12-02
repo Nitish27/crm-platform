@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { canReadReport } from '@crm/contracts';
 import { lockAccount } from '../auth/auth-transactions.js';
+import { hasPlanFeature } from '../billing/entitlements.js';
 import {
   roleAuthority,
   verifiedWorkspaceMember,
@@ -83,7 +84,12 @@ export class ReportScheduler implements OnModuleInit, OnModuleDestroy {
           const filter = filterFor(current);
           if (
             !grants.includes('reports.manage') ||
-            !canReadReport(grants, filter.kind)
+            !canReadReport(grants, filter.kind) ||
+            !(await hasPlanFeature(
+              tx,
+              current.organizationId,
+              'scheduledReports',
+            ))
           ) {
             await tx.savedReport.update({ where, data: { nextRunAt: null } });
             return;

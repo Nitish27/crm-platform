@@ -24,6 +24,10 @@ import { requireRevision } from '../crm/crm-records.js';
 import type { Prisma, Workflow } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import { WebhookTargets } from '../integrations/webhook-targets.js';
+import {
+  requirePlanFeature,
+  reserveResource,
+} from '../billing/entitlements.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { executionGrants, workflowAudit } from './workflow-access.js';
 import { workflowRun } from './workflow-events.js';
@@ -77,6 +81,8 @@ async function requireInputs(
   targets: WebhookTargets,
 ) {
   const { trigger, actions } = definition;
+  if (actions.some((action) => action.kind === 'SEND_WEBHOOK'))
+    await requirePlanFeature(db, organizationId, 'workflowWebhooks');
   if (
     actions.some(
       (action) =>
@@ -153,13 +159,7 @@ export class WorkflowService {
         const { organizationId } = scope.tenant;
         this.requireExecutionGrants(actor, input.definition);
         await requireInputs(db, organizationId, input.definition, this.targets);
-        if (
-          (await db.workflow.count({ where: { organizationId } })) >=
-          MAX_WORKFLOWS
-        )
-          throw workflowConflict(
-            `This workspace already has ${MAX_WORKFLOWS} workflows.`,
-          );
+        await reserveResource(db, organizationId, 'workflows');
         const row = await db.workflow.create({
           data: {
             organizationId,

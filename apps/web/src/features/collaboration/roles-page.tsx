@@ -60,6 +60,8 @@ const labels: Record<PermissionKey, string> = {
   'integrations.read': 'Read workspace communication and integration history',
   'integrations.manage': 'Manage templates and meetings and send contact email',
   'webhooks.use': 'Use configured workflow webhooks',
+  'billing.read': 'Read billing, plan limits, and invoices',
+  'billing.manage': 'Manage the workspace subscription',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

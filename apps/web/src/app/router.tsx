@@ -250,6 +250,17 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/settings/billing',
+      validateSearch: (value: Record<string, unknown>) =>
+        value.checkout === 'returned' ? { checkout: 'returned' as const } : {},
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/billing/billing-page'),
+        'BillingPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/settings/workspace',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

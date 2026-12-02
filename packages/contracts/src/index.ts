@@ -36,3 +36,4 @@ export * from './sales';
 export * from './workflows';
 export * from './reporting';
 export * from './integrations';
+export * from './billing';

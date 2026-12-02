@@ -108,6 +108,7 @@ const workflowRunStatusSchema = z.enum([
   'SKIPPED',
 ]);
 const workflowRunErrorSchema = z.enum([
+  'PLAN_REQUIRED',
   'WEBHOOK_UNAVAILABLE',
   'ACCESS_CHANGED',
   'RECORD_UNAVAILABLE',

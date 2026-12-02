@@ -137,7 +137,7 @@ describe('membership-scoped organization HTTP boundary', () => {
       await db.rolePermission.count({
         where: { organizationId: organization.id, role: { key: 'OWNER' } },
       }),
-    ).toBe(50);
+    ).toBe(52);
     const detail = await agent
       .get(`/api/v1/organizations/${organization.id}`)
       .expect(200);

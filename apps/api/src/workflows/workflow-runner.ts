@@ -17,6 +17,7 @@ import { lockOrganization } from '../authorization/collaboration-transactions.js
 import type { Prisma, WorkflowRun } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import { WebhookTargets } from '../integrations/webhook-targets.js';
+import { hasPlanFeature } from '../billing/entitlements.js';
 import { executionGrants, workflowAudit } from './workflow-access.js';
 
 const RETRY_DELAYS_MS = [5_000, 30_000] as const;
@@ -154,6 +155,11 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
             this.targets.get(organizationId, targetKey),
           ]),
       );
+      if (
+        destinations.size &&
+        !(await hasPlanFeature(db, organizationId, 'workflowWebhooks'))
+      )
+        return this.finish(db, job, 'SKIPPED', 'PLAN_REQUIRED');
       if ([...destinations.values()].some((target) => !target))
         return this.finish(db, job, 'FAILED', 'WEBHOOK_UNAVAILABLE');
       if (definition.requireApproval && !job.approvedAt) {

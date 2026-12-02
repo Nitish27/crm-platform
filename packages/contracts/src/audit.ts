@@ -3,6 +3,16 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'billing.checkout_started': {
+    label: 'Subscription checkout started',
+    scope: 'workspace',
+    resourceType: 'billing',
+  },
+  'billing.portal_opened': {
+    label: 'Billing portal opened',
+    scope: 'workspace',
+    resourceType: 'billing',
+  },
   'report.saved': {
     label: 'Report saved',
     scope: 'workspace',
