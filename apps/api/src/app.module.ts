@@ -13,6 +13,7 @@ import { DirectoryModule } from './directory/directory.module.js';
 import { WorkflowModule } from './workflows/workflow.module.js';
 import { ReportingModule } from './reporting/reporting.module.js';
 import { BillingModule } from './billing/billing.module.js';
+import { PlatformModule } from './platform/platform.module.js';
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { BillingModule } from './billing/billing.module.js';
     WorkflowModule,
     ReportingModule,
     BillingModule,
+    PlatformModule,
   ],
 })
 export class AppModule {}

@@ -1,0 +1,103 @@
+.platform-page,
+.platform-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.platform-page,
+.platform-confirm {
+  display: grid;
+  gap: 18px;
+}
+
+.platform-panel,
+.platform-counts > div {
+  padding: clamp(12px, 3vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.platform-panel h2 {
+  margin: 0 0 12px;
+}
+
+.platform-counts,
+.platform-facts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 0;
+}
+
+.platform-counts dd,
+.platform-facts dd {
+  margin-inline-start: 0;
+  font-weight: 600;
+}
+
+.platform-counts dd {
+  font-size: 1.5rem;
+}
+
+.platform-counts dt,
+.platform-facts dt,
+.platform-muted {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.platform-action-buttons,
+.platform-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.platform-field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.platform-filters > form {
+  flex: 2 1 18rem;
+  min-width: 0;
+}
+
+.platform-list {
+  padding: 0;
+  list-style: none;
+}
+
+.platform-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.platform-list li div {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.platform-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.platform-table td,
+.platform-table th {
+  text-align: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+}

@@ -24,6 +24,7 @@ export const navigationItems = [
 export function getPageTitle(pathname: string) {
   if (pathname.startsWith('/workflows/') && pathname !== '/workflows/new')
     return 'Workflow';
+  if (pathname.startsWith('/platform/workspaces/')) return 'Platform workspace';
   if (pathname.startsWith('/teams/')) return 'Team details';
   if (pathname.startsWith('/companies/')) return 'Company details';
   if (pathname.startsWith('/deals/')) return 'Deal details';
@@ -43,6 +44,7 @@ export function getPageTitle(pathname: string) {
     '/settings/activity': 'My activity',
     '/settings/audit': 'Audit history',
     '/workspace': 'Workspace home',
+    '/platform': 'Platform administration',
     '/workspaces': 'All workspaces',
     '/workspaces/new': 'New workspace',
     '/onboarding': 'Create workspace',

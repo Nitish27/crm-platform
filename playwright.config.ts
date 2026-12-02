@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
 process.env.CRM_E2E_RUN_ID ??= randomUUID();
+process.env.CRM_E2E_PLATFORM_DESKTOP_ID ??= randomUUID();
+process.env.CRM_E2E_PLATFORM_MOBILE_ID ??= randomUUID();
 
 export function createBrowserConfig(webCommand: string) {
   const testDatabase = process.env.TEST_DATABASE_URL;
@@ -49,6 +51,10 @@ export function createBrowserConfig(webCommand: string) {
         command: 'pnpm --filter @crm/api start',
         env: {
           NODE_ENV: 'test',
+          PLATFORM_OPERATORS: JSON.stringify([
+            { userId: process.env.CRM_E2E_PLATFORM_DESKTOP_ID, role: 'ADMIN' },
+            { userId: process.env.CRM_E2E_PLATFORM_MOBILE_ID, role: 'ADMIN' },
+          ]),
           DATABASE_URL: testDatabase,
           AUTH_RATE_NAMESPACE: `crm:e2e:${process.env.CRM_E2E_RUN_ID}`,
           SMTP_HOST: '127.0.0.1',

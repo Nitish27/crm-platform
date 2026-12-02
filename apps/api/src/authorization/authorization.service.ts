@@ -4,6 +4,10 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { CollaborationError } from './collaboration-error.js';
+import {
+  openWorkspace,
+  requireOpenWorkspace,
+} from '../organizations/workspace-state.js';
 
 export const roleGrantsInclude = {
   permissions: { include: { permission: true } },
@@ -25,6 +29,7 @@ export function scopedOrganization(
   permission: PermissionKey,
 ): Prisma.OrganizationWhereInput {
   return {
+    ...openWorkspace,
     id: context.organizationId,
     memberships: {
       some: {
@@ -67,9 +72,13 @@ export class AuthorizationService {
         organizationId: context.organizationId,
         userId: context.userId,
       },
-      include: { role: { include: roleGrantsInclude } },
+      include: {
+        role: { include: roleGrantsInclude },
+        organization: { select: { suspendedAt: true } },
+      },
     });
     if (!member) throw new NotFoundException();
+    requireOpenWorkspace(member.organization.suspendedAt);
     if (!roleAuthority(member.role).permissions.includes(permission))
       throw new CollaborationError('FORBIDDEN');
     return member;

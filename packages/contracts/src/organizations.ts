@@ -4,6 +4,7 @@ import { collaborationErrorCodeSchema } from './authorization';
 import { settingsErrorCodeSchema } from './settings-errors';
 import { crmErrorCodeSchema } from './crm-errors';
 import { billingErrorCodeSchema } from './billing';
+import { platformErrorCodeSchema } from './platform-errors';
 
 const reserved = new Set([
   'admin',
@@ -75,6 +76,7 @@ export const organizationSummarySchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
   slug: z.string(),
+  suspendedAt: z.iso.datetime().optional(),
   membership: z.strictObject({
     id: z.uuid(),
     joinedAt: z.iso.datetime(),
@@ -115,6 +117,7 @@ export const apiProblemSchema = authProblemSchema.extend({
     settingsErrorCodeSchema,
     crmErrorCodeSchema,
     billingErrorCodeSchema,
+    platformErrorCodeSchema,
   ]),
 });
 export type ApiErrorCode = z.infer<typeof apiProblemSchema>['code'];

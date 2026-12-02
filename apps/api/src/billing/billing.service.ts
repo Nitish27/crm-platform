@@ -279,6 +279,19 @@ export class BillingService {
     });
   }
 
+  canRefresh(row: Pick<WorkspaceBilling, 'stripeCustomerId'> | null) {
+    return Boolean(row?.stripeCustomerId && this.stripe.mode !== 'DISABLED');
+  }
+
+  async refreshWorkspaceSubscription(
+    db: Prisma.TransactionClient,
+    row: WorkspaceBilling,
+  ) {
+    if (!row.stripeCustomerId || !this.canRefresh(row)) return false;
+    await this.reconcile(db, row, row.stripeCustomerId);
+    return true;
+  }
+
   private async reconcile(
     db: Prisma.TransactionClient,
     row: WorkspaceBilling,

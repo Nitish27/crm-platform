@@ -37,3 +37,5 @@ export * from './workflows';
 export * from './reporting';
 export * from './integrations';
 export * from './billing';
+export * from './platform';
+export * from './platform-errors';

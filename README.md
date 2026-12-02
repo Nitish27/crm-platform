@@ -42,6 +42,8 @@ Open **Reports** to build and pin reports, schedule snapshots, and download CSV.
 
 Open **Settings → Billing** to see the workspace trial, plan limits, and usage. Owners can use Stripe Checkout and the billing portal after Stripe is configured. [Billing guide](docs/BILLING.md)
 
+Open **Platform administration** with a configured operator account to review workspace health, manage suspensions and worker pauses, and help with trials and subscriptions. [Platform administration guide](docs/PLATFORM_ADMINISTRATION.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

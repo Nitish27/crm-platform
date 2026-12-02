@@ -68,12 +68,17 @@ export function WorkspaceSwitcher() {
             <DropdownMenu.Item
               className="ui-menu-item workspace-menu-choice"
               key={organization.id}
+              disabled={Boolean(organization.suspendedAt)}
               onSelect={() => selection.mutate(organization.id)}
             >
               <Building2 size={16} aria-hidden="true" />
               <span>
                 {organization.name}
-                <small>{organization.membership.role.name}</small>
+                <small>
+                  {organization.suspendedAt
+                    ? 'Suspended'
+                    : organization.membership.role.name}
+                </small>
               </span>
               {directory.data.activeOrganization?.id === organization.id && (
                 <Check size={16} aria-label="Selected" />

@@ -21,6 +21,9 @@ export function presentOrganization(row: Membership): OrganizationSummary {
     id: row.organizationId,
     name: row.organization.name,
     slug: row.organization.slug,
+    ...(row.organization.suspendedAt && {
+      suspendedAt: row.organization.suspendedAt.toISOString(),
+    }),
     membership: {
       id: row.id,
       joinedAt: row.createdAt.toISOString(),
