@@ -67,6 +67,15 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/sales',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/sales/sales-page'),
+        'SalesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/deals',
       validateSearch: (
         search: Record<string, unknown>,

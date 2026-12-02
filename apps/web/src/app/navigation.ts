@@ -47,6 +47,7 @@ export function getPageTitle(pathname: string) {
     '/contacts': 'Contacts',
     '/leads': 'Leads',
     '/deals': 'Deals',
+    '/sales': 'Sales',
     '/directory': 'Directory',
     '/activities': 'Activities',
     '/tasks': 'My Tasks',

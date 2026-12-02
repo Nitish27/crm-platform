@@ -101,6 +101,12 @@ function DealDetails({
             {deal.expectedCloseDate ? closeDate(deal.expectedCloseDate) : '—'}
           </dd>
         </div>
+        {deal.stage.kind !== 'OPEN' && (
+          <div>
+            <dt>Actual close date</dt>
+            <dd>{deal.closedAt ? closeDate(deal.closedAt) : 'Unknown'}</dd>
+          </div>
+        )}
         <OwnerField context={context} owner={deal.owner} />
         {canSeeContact && (
           <div>

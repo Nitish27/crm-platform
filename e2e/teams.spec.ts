@@ -132,11 +132,12 @@ test('team validation preserves the draft and duplicate names focus the conflict
   await page.goto('/teams');
   await page.getByLabel('Search teams', { exact: true }).fill('Partners');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const results = page.getByRole('main');
   await expect(
-    page.getByRole('link', { name: 'Partners', exact: true }),
+    results.getByRole('link', { name: 'Partners', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Sales', exact: true }),
+    results.getByRole('link', { name: 'Sales', exact: true }),
   ).toHaveCount(0);
 });
 

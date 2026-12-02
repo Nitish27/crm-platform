@@ -22,6 +22,8 @@ import { DealsService } from './deals.service.js';
 import { DealsRepository } from './deals.repository.js';
 import { PipelinesController } from './pipelines.controller.js';
 import { PipelinesService } from './pipelines.service.js';
+import { SalesController } from './sales.controller.js';
+import { SalesService } from './sales.service.js';
 
 import { ActivitiesController } from '../activities/activities.controller.js';
 import { ActivitiesRepository } from '../activities/activities.repository.js';
@@ -41,6 +43,7 @@ import { ActivitiesService } from '../activities/activities.service.js';
     RecordAssignmentController,
     DealsController,
     PipelinesController,
+    SalesController,
     ActivitiesController,
   ],
   providers: [
@@ -55,6 +58,7 @@ import { ActivitiesService } from '../activities/activities.service.js';
     DealsRepository,
     DealsService,
     PipelinesService,
+    SalesService,
     ActivitiesRepository,
     ActivitiesService,
   ],

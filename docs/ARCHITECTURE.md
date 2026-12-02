@@ -89,3 +89,5 @@ The browser CRM feature reuses workspace access, request cancellation, shared fo
 Activities use current CRM record grants in the timeline, workspace feed, My Tasks, and file download. File bodies live in a separate PostgreSQL table so lists select metadata only. The upload endpoint has its own bounded JSON parser. [Activities](ACTIVITIES.md)
 
 The directory module offers a shared scoped browse surface for leads, contacts, companies, and deals. Typed field definitions live per workspace and record type. Record values are keyed by field ID. Personal views belong to the membership. Bulk mutations, CSV imports, and merges reuse guarded workspace transactions. [Directory extensions](DIRECTORY_EXTENSIONS.md)
+
+Sales reports group deal counts and decimal amounts by stage in a consistent workspace snapshot. Each query repeats report, deal, and pipeline permissions. Indexed date predicates handle actual and expected closes independently. Monthly targets have a workspace, month, and currency key and use the shared mutation lock and transactional audit writer. [Sales intelligence](SALES_INTELLIGENCE.md)

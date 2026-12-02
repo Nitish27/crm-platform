@@ -51,6 +51,8 @@ const labels: Record<PermissionKey, string> = {
   'directory.import': 'Import CSV records',
   'directory.export': 'Export CSV records',
   'directory.merge': 'Merge duplicate records',
+  'sales.read': 'View sales reports',
+  'sales.targets.manage': 'Manage monthly sales targets',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

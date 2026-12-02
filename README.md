@@ -34,6 +34,8 @@ Add tasks, notes, tags, and files from a CRM record. Browse **Activities** or op
 
 Open **Directory** for cross-record search, saved views, custom fields, bulk changes, CSV workflows, and duplicate review. [Directory extensions guide](docs/DIRECTORY_EXTENSIONS.md)
 
+Open **Sales** to review monthly won value, win rate, weighted forecasts, and stage totals by currency. Owners, Admins, and Managers can set monthly workspace sales targets. [Sales dashboard guide](docs/SALES_INTELLIGENCE.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

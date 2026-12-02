@@ -120,7 +120,7 @@ export const STARTER_PIPELINE = {
   ],
 } satisfies z.infer<typeof pipelineInputSchema>;
 
-const amount = z
+export const dealAmountSchema = z
   .string()
   .regex(
     /^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/,
@@ -128,7 +128,7 @@ const amount = z
   );
 const dealFields = z.strictObject({
   name: name(140),
-  amount: amount.nullable(),
+  amount: dealAmountSchema.nullable(),
   currency: z.enum(DEAL_CURRENCIES),
   expectedCloseDate: z.iso.date().nullable(),
   contactId: z.uuid().nullable(),
@@ -154,6 +154,7 @@ export const dealViewSchema = dealFields
     id: z.uuid(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
+    closedAt: z.iso.datetime().nullable(),
     pipeline: crmRecordSummarySchema,
     stage: stageViewSchema,
     contact: crmRecordSummarySchema.nullable(),

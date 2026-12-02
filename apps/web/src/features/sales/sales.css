@@ -1,0 +1,135 @@
+.sales-page,
+.sales-overview,
+.sales-stage-report {
+  min-width: 0;
+}
+
+.sales-page h2,
+.sales-page h3,
+.sales-page .sales-section-heading p,
+.sales-target p {
+  margin: 0;
+}
+
+.sales-filters,
+.sales-section-heading,
+.sales-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+}
+
+.sales-filters {
+  margin-bottom: 24px;
+}
+
+.sales-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sales-field input {
+  inline-size: min(10rem, 100%);
+}
+
+.sales-field select {
+  max-width: min(16rem, 100%);
+}
+
+.sales-section-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sales-section-heading span,
+.sales-section-heading p,
+.sales-metrics dt,
+.sales-metrics dd:last-child,
+.sales-target p,
+.sales-notes,
+.sales-no-deals {
+  color: var(--muted);
+}
+
+.sales-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.sales-metrics > div,
+.sales-target,
+.sales-stage-report {
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.sales-metrics dd {
+  margin: 6px 0 0;
+}
+
+.sales-metrics dd:first-of-type {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-target {
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.sales-attainment {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 0.875rem;
+}
+
+.sales-attainment progress {
+  flex: 1 1 8rem;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.sales-notes {
+  padding-inline-start: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.sales-stage-report {
+  margin-top: 24px;
+}
+
+.sales-stage-report .collaboration-table tbody th {
+  color: var(--foreground);
+  white-space: normal;
+  font-size: inherit;
+}
+
+.sales-stage-report tbody th a {
+  display: block;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.875rem;
+}
+
+.sales-table-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sales-no-deals {
+  margin-bottom: 0;
+}
