@@ -1,8 +1,10 @@
 import { MAX_WORKFLOW_ACTIONS } from '@crm/contracts';
+import { useQuery } from '@tanstack/react-query';
 import { Button, Label } from '@crm/ui';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { WorkflowMemberPicker } from './workflow-picker';
+import { webhookTargetsOptions } from '../integrations/integrations-api';
 import {
   taskAction,
   type ActionDraft,
@@ -23,6 +25,8 @@ export function WorkflowActions({
   const canAssign =
     !deals && context.access.permissions.includes('members.read');
   const assigned = actions.some(({ action }) => action.kind === 'ASSIGN_LEAD');
+  const webhooks = useQuery(webhookTargetsOptions(context));
+  const targets = webhooks.data?.targets ?? [];
   function move(index: number, offset: number) {
     const ordered = [...actions];
     [ordered[index], ordered[index + offset]] = [
@@ -52,13 +56,21 @@ export function WorkflowActions({
                   id={field + '-kind'}
                   className="ui-input"
                   value={action.kind}
-                  onChange={(event) =>
-                    update(
-                      event.currentTarget.value === 'ASSIGN_LEAD'
-                        ? { kind: 'ASSIGN_LEAD', membershipId: '' }
-                        : taskAction(),
-                    )
-                  }
+                  onChange={(event) => {
+                    switch (event.currentTarget.value) {
+                      case 'ASSIGN_LEAD':
+                        update({ kind: 'ASSIGN_LEAD', membershipId: '' });
+                        break;
+                      case 'SEND_WEBHOOK':
+                        update({
+                          kind: 'SEND_WEBHOOK',
+                          targetKey: targets[0]?.key ?? '',
+                        });
+                        break;
+                      default:
+                        update(taskAction());
+                    }
+                  }}
                 >
                   <option value="CREATE_TASK">Create follow-up task</option>
                   <option
@@ -68,6 +80,12 @@ export function WorkflowActions({
                     }
                   >
                     Assign lead
+                  </option>
+                  <option
+                    value="SEND_WEBHOOK"
+                    disabled={!targets.length && action.kind !== 'SEND_WEBHOOK'}
+                  >
+                    Send webhook
                   </option>
                 </select>
               </div>
@@ -80,6 +98,37 @@ export function WorkflowActions({
                     update({ ...action, membershipId })
                   }
                 />
+              ) : action.kind === 'SEND_WEBHOOK' ? (
+                <div className="workflow-field">
+                  <Label htmlFor={field + '-webhook'}>
+                    Webhook destination
+                  </Label>
+                  <select
+                    id={field + '-webhook'}
+                    className="ui-input"
+                    required
+                    value={action.targetKey}
+                    onChange={(event) =>
+                      update({
+                        ...action,
+                        targetKey: event.currentTarget.value,
+                      })
+                    }
+                  >
+                    <option value="">Choose a destination</option>
+                    {action.targetKey &&
+                      !targets.some(({ key }) => key === action.targetKey) && (
+                        <option value={action.targetKey}>
+                          Destination unavailable
+                        </option>
+                      )}
+                    {targets.map(({ key, label }) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               ) : (
                 <div className="workflow-grid">
                   <AuthField

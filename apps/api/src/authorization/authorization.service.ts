@@ -35,6 +35,21 @@ export function scopedOrganization(
     },
   };
 }
+export async function verifiedWorkspaceMember(
+  db: Prisma.TransactionClient,
+  context: TenantContext,
+) {
+  return db.organizationMembership.findFirst({
+    where: {
+      id: context.membershipId,
+      organizationId: context.organizationId,
+      userId: context.userId,
+      user: { emailVerifiedAt: { not: null } },
+    },
+    include: { role: { include: roleGrantsInclude } },
+  });
+}
+
 @Injectable()
 export class AuthorizationService {
   constructor(

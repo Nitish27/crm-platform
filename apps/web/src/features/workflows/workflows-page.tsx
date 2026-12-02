@@ -298,10 +298,12 @@ function WorkflowSummary({
           <li key={index}>
             {action.kind === 'CREATE_TASK'
               ? `Create task “${action.title}” · due in ${action.dueInDays} days`
-              : 'Assign lead · ' +
-                (members.data?.members.find(
-                  ({ id }) => id === action.membershipId,
-                )?.user.name ?? 'Selected workspace member')}
+              : action.kind === 'SEND_WEBHOOK'
+                ? 'Send webhook · ' + action.targetKey
+                : 'Assign lead · ' +
+                  (members.data?.members.find(
+                    ({ id }) => id === action.membershipId,
+                  )?.user.name ?? 'Selected workspace member')}
           </li>
         ))}
       </ol>

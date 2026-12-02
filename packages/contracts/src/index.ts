@@ -34,3 +34,5 @@ export * from './activities';
 export * from './directory';
 export * from './sales';
 export * from './workflows';
+export * from './reporting';
+export * from './integrations';

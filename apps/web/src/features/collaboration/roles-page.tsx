@@ -55,6 +55,11 @@ const labels: Record<PermissionKey, string> = {
   'sales.targets.manage': 'Manage monthly sales targets',
   'workflows.read': 'View workflows and run history',
   'workflows.manage': 'Configure and run workflows',
+  'reports.read': 'Read workspace reports',
+  'reports.manage': 'Save and schedule reports',
+  'integrations.read': 'Read workspace communication and integration history',
+  'integrations.manage': 'Manage templates and meetings and send contact email',
+  'webhooks.use': 'Use configured workflow webhooks',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

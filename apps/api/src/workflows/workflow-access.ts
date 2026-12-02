@@ -1,6 +1,5 @@
 import { type PermissionKey, type WorkflowDefinition } from '@crm/contracts';
 import { writeAudit } from '../audit/audit-writer.js';
-import { roleGrantsInclude } from '../authorization/authorization.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
@@ -15,22 +14,9 @@ export function executionGrants(
     grants.push('activities.read', 'activities.write', 'crm.assign');
   if (definition.actions.some(({ kind }) => kind === 'ASSIGN_LEAD'))
     grants.push('leads.update', 'crm.assign', 'members.read');
+  if (definition.actions.some(({ kind }) => kind === 'SEND_WEBHOOK'))
+    grants.push('webhooks.use');
   return [...new Set(grants)];
-}
-
-export async function workflowOwner(
-  db: Prisma.TransactionClient,
-  context: TenantContext,
-) {
-  return db.organizationMembership.findFirst({
-    where: {
-      id: context.membershipId,
-      organizationId: context.organizationId,
-      userId: context.userId,
-      user: { emailVerifiedAt: { not: null } },
-    },
-    include: { role: { include: roleGrantsInclude } },
-  });
 }
 
 export function workflowAudit(

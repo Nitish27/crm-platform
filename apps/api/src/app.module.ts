@@ -11,6 +11,7 @@ import { SettingsModule } from './settings/settings.module.js';
 import { CrmModule } from './crm/crm.module.js';
 import { DirectoryModule } from './directory/directory.module.js';
 import { WorkflowModule } from './workflows/workflow.module.js';
+import { ReportingModule } from './reporting/reporting.module.js';
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { WorkflowModule } from './workflows/workflow.module.js';
     CrmModule,
     DirectoryModule,
     WorkflowModule,
+    ReportingModule,
   ],
 })
 export class AppModule {}

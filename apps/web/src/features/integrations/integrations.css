@@ -1,0 +1,31 @@
+.integration-fields {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.integration-fields input[type='datetime-local'] {
+  max-width: 100%;
+}
+
+.integration-list {
+  margin-top: 12px;
+}
+
+.integration-page :is(.report-panel, .report-actions) a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.email-preview {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.email-preview p {
+  margin: 6px 0;
+}

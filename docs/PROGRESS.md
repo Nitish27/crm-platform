@@ -7,7 +7,7 @@ Updated 2026-12-02 (Asia/Kolkata).
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Phase **3 — Sales intelligence, automation, commercialization** includes **3.1 Sales intelligence** and **3.2 Workflow automation**. The current branch is `feat/workflow-automation`, based on `feat/sales-intelligence`.
+- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.3** through Integrations and reporting. The local branch is `feat/integrations-reporting`, based on the published workflow branch.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 3.3
+
+Reports builds saved views from lead sources, conversion, team deal outcomes, or activity. Users can pin reports to a dashboard, schedule daily or weekly snapshots, and export live data or the latest snapshot as CSV. Integrations sends contact email through the configured SMTP connection, exports meetings as iCalendar files, and shows signed workflow webhook deliveries. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 122 integration tests passed. Integration cases covered dataset authorization, scheduled snapshots, spreadsheet-safe CSV, scoped mail queuing, calendar export, and HMAC signatures across a retried webhook delivery. Four focused browser cases passed in development on desktop and mobile, including SMTP delivery via Mailpit.
+
+The additive local migration preserved CRM, mail, and workflow record counts. A repeat applied zero changes, and a fresh database applied all 20 migrations and verified the compound webhook run foreign key. Development startup and all 17 new OpenAPI operations passed smoke checks. All 140 desktop and mobile browser cases passed in development. Eight production-preview cases passed across Integrations and Reporting, Workflows, and Authentication.
 
 ## Milestone 3.2
 
@@ -105,14 +113,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Custom and scheduled reports, external workflow actions, integrations, billing, platform administration, and later product phases remain open.
+- Direct mailbox and calendar synchronization, billing, platform administration, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Open Workflows in a workspace, save and enable a rule, then check its run history.
+2. Register and verify through Mailpit or sign in to an existing local account. Open Reports to build and pin a dataset or open Integrations to manage templates and meetings.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next milestone is **3.3 Integrations and reporting**.
+4. The next milestone is **3.4 Commercialization**.
 
 ## Git publication — 2026-12-01
 

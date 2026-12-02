@@ -26,7 +26,7 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 
 - [x] **3.1 Sales intelligence.** Monthly revenue, win rate, stage-weighted forecasts, pipeline reports, and workspace sales targets by currency. [Sales dashboard](SALES_INTELLIGENCE.md)
 - [x] **3.2 Workflow automation.** Visual builder, lead and deal triggers, one-time scheduling, conditions, delays, approvals, assignment and task actions, run history, and retries. [Workflow automation](WORKFLOW_AUTOMATION.md)
-- [ ] **3.3 Integrations and reporting.** Email and calendar integrations, templates, workflow webhook actions, custom dashboards, conversion and team reporting, lead source and activity reports, scheduling, and exports.
+- [x] **3.3 Integrations and reporting.** Templated SMTP delivery, meeting calendars with iCalendar export, signed workflow webhooks, pinned dashboards, conversion and team reporting, lead source and activity reports, scheduled snapshots, and CSV exports. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
 - [ ] **3.4 Commercialization.** Subscription billing, payment integration, plans, trials, entitlements, and usage limits.
 - [ ] **3.5 Platform administration.** Platform-level controls for workspaces, subscriptions, and operational oversight.
 

@@ -8,22 +8,32 @@ import {
 import { useDirectoryState } from '../collaboration/directory-state';
 import { contactsOptions } from './queries';
 
-type ContactChoice = { id: string; name: string };
+export type ContactChoice = { id: string; name: string };
 export function DealContactPicker({
   context,
   selected,
   change,
+  searchId = 'deal-contact-search',
+  recipient = false,
 }: {
   context: CollaborationContext;
   selected: ContactChoice | null;
   change: (value: ContactChoice | null) => void;
+  searchId?: string;
+  recipient?: boolean;
 }) {
   const state = useDirectoryState();
   const result = useQuery(contactsOptions(context, state.search, state.cursor));
   return (
     <fieldset className="crm-company-picker">
       <legend>
-        Contact <span>(optional)</span>
+        {recipient ? (
+          'Recipient'
+        ) : (
+          <>
+            Contact <span>(optional)</span>
+          </>
+        )}
       </legend>
       {selected && (
         <div className="crm-selected-company">
@@ -34,10 +44,10 @@ export function DealContactPicker({
         </div>
       )}
       <div className="collaboration-search">
-        <Label htmlFor="deal-contact-search">Find a contact</Label>
+        <Label htmlFor={searchId}>Find a contact</Label>
         <div>
           <Input
-            id="deal-contact-search"
+            id={searchId}
             maxLength={100}
             value={state.input}
             onChange={(event) => state.setInput(event.target.value)}
