@@ -3,6 +3,36 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'workflow.created': {
+    label: 'Workflow created',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
+  'workflow.updated': {
+    label: 'Workflow updated',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
+  'workflow.enabled': {
+    label: 'Workflow enabled',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
+  'workflow.paused': {
+    label: 'Workflow paused',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
+  'workflow.approved': {
+    label: 'Workflow run approved',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
+  'workflow.retried': {
+    label: 'Workflow run retried',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
   'sales.target_saved': {
     label: 'Sales target saved',
     scope: 'workspace',

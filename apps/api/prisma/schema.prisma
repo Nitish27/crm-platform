@@ -30,6 +30,15 @@ enum DealStageKind {
   LOST
 }
 
+enum WorkflowRunStatus {
+  QUEUED
+  AWAITING_APPROVAL
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
 enum RecordActivityKind {
   NOTE
   TASK
@@ -120,6 +129,7 @@ model Organization {
   salesPipelines   SalesPipeline[]
   deals            Deal[]
   salesTargets     SalesTarget[]
+  workflows        Workflow[]
   recordActivities RecordActivity[]
   directoryFields  DirectoryField[]
   directoryViews   DirectorySavedView[]
@@ -288,6 +298,45 @@ model SalesTarget {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, month, currency])
+}
+
+model Workflow {
+  id                    String        @id @default(uuid()) @db.Uuid
+  organizationId        String        @db.Uuid
+  name                  String        @db.VarChar(120)
+  trigger               String        @db.VarChar(30)
+  definition            Json
+  revision              Int           @default(0)
+  enabled               Boolean       @default(false)
+  activatedByUser       String?       @db.Uuid
+  activatedByMembership String?       @db.Uuid
+  organization          Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  runs                  WorkflowRun[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, trigger, enabled])
+}
+
+model WorkflowRun {
+  id               String            @id @default(uuid()) @db.Uuid
+  organizationId   String            @db.Uuid
+  workflowId       String            @db.Uuid
+  workflowRevision Int
+  sourceKey        String            @db.VarChar(100)
+  recordKind       String            @db.VarChar(4)
+  recordId         String            @db.Uuid
+  status           WorkflowRunStatus @default(QUEUED)
+  attempts         Int               @default(0)
+  error            String?           @db.VarChar(24)
+  availableAt      DateTime          @db.Timestamptz(3)
+  approvedAt       DateTime?         @db.Timestamptz(3)
+  finishedAt       DateTime?         @db.Timestamptz(3)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  workflow         Workflow          @relation(fields: [organizationId, workflowId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, workflowId, sourceKey])
+  @@index([status, availableAt, id])
+  @@index([organizationId, workflowId, createdAt, id])
 }
 
 model RecordActivity {

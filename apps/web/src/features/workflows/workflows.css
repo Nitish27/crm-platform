@@ -1,0 +1,165 @@
+.workflow-page,
+.workflow-editor,
+.workflow-editor-fields,
+.workflow-panel,
+.workflow-field,
+.workflow-picker,
+.workflow-card > div {
+  min-width: 0;
+}
+
+.workflow-page,
+.workflow-editor {
+  overflow-wrap: anywhere;
+}
+
+.workflow-list,
+.workflow-action-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.workflow-card,
+.workflow-summary,
+.workflow-panel,
+.workflow-action {
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.workflow-card,
+.workflow-between,
+.workflow-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.workflow-card,
+.workflow-between {
+  justify-content: space-between;
+}
+
+.workflow-card h2,
+.workflow-summary h2,
+.workflow-between h2,
+.workflow-card p,
+.workflow-panel > p {
+  margin: 0;
+}
+
+.workflow-card h2 {
+  font-size: 1rem;
+}
+
+.workflow-card p,
+.workflow-note,
+.workflow-panel > p,
+.workflow-picker > p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.workflow-card a,
+.workflow-back {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.workflow-back {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.workflow-summary h2 {
+  margin-bottom: 12px;
+}
+
+.workflow-summary ol {
+  padding-inline-start: 1.25rem;
+  margin-bottom: 0;
+}
+
+.workflow-runs {
+  margin-top: 24px;
+}
+
+.workflow-between {
+  margin-bottom: 12px;
+}
+
+.workflow-editor {
+  max-width: 780px;
+  display: grid;
+  gap: 14px;
+}
+
+.workflow-editor-fields {
+  display: grid;
+  gap: 14px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.workflow-panel,
+.workflow-action,
+.workflow-field,
+.workflow-picker {
+  display: grid;
+  margin: 0;
+  gap: 8px;
+}
+
+.workflow-panel legend {
+  padding-inline: 6px;
+  font-weight: 650;
+}
+
+.workflow-panel > .ui-button {
+  justify-self: start;
+}
+
+.workflow-editor .ui-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.workflow-editor input[type='datetime-local'] {
+  max-width: min(100%, 20rem);
+}
+
+.workflow-grid,
+.workflow-picker {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+.workflow-picker p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.workflow-action {
+  background: var(--background);
+}
+
+.workflow-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workflow-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

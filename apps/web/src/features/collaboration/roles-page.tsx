@@ -53,6 +53,8 @@ const labels: Record<PermissionKey, string> = {
   'directory.merge': 'Merge duplicate records',
   'sales.read': 'View sales reports',
   'sales.targets.manage': 'Manage monthly sales targets',
+  'workflows.read': 'View workflows and run history',
+  'workflows.manage': 'Configure and run workflows',
   'roles.read': 'View roles and permissions',
   'roles.manage': 'Manage workspace role assignments',
 };

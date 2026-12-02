@@ -26,6 +26,7 @@ import {
 } from '../authorization/collaboration-transactions.js';
 import { SafeProblem } from '../common/safe-problem.js';
 import { auditRecord } from '../crm/crm-records.js';
+import { enqueueWorkflows } from '../workflows/workflow-events.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { formatCsv, parseCsv } from './csv-format.js';
@@ -225,6 +226,13 @@ export class DirectoryCsvService {
         for (const row of validated) {
           const created = await createRow(db, scope.tenant, row);
           await auditRecord(db, scope, `${row.kind}.created`, created.id);
+          if (row.kind === 'lead')
+            await enqueueWorkflows(
+              db,
+              scope.tenant.organizationId,
+              { ...created, revision: 0 },
+              { kind: 'LEAD_CREATED', status: row.fields.status },
+            );
         }
         await auditRecord(
           db,

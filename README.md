@@ -36,6 +36,8 @@ Open **Directory** for cross-record search, saved views, custom fields, bulk cha
 
 Open **Sales** to review monthly won value, win rate, weighted forecasts, and stage totals by currency. Owners, Admins, and Managers can set monthly workspace sales targets. [Sales dashboard guide](docs/SALES_INTELLIGENCE.md)
 
+Open **Workflows** to build lead and deal automations, schedule a lead follow-up, and review approvals and run history. [Workflow automation guide](docs/WORKFLOW_AUTOMATION.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

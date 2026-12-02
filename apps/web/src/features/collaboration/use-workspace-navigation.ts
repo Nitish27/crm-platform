@@ -6,6 +6,7 @@ import {
   Search,
   Activity,
   ChartNoAxesCombined,
+  Workflow,
   UserRoundSearch,
   Kanban,
   ListOrdered,
@@ -61,6 +62,13 @@ export function useWorkspaceNavigation() {
       title: 'Activities',
       command: 'Go to activities',
       icon: Activity,
+    },
+    {
+      permission: 'workflows.read' as const,
+      to: '/workflows' as const,
+      title: 'Workflows',
+      command: 'Go to workflows',
+      icon: Workflow,
     },
     {
       permission: 'sales.read' as const,

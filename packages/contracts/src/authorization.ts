@@ -53,6 +53,8 @@ export const PERMISSION_KEYS = [
   'directory.merge',
   'sales.read',
   'sales.targets.manage',
+  'workflows.read',
+  'workflows.manage',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
@@ -96,6 +98,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'directory.import',
     'directory.export',
     'sales.targets.manage',
+    'workflows.read',
+    'workflows.manage',
     ...crmEditorPermissions,
   ],
   MEMBER: [

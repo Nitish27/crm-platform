@@ -22,6 +22,8 @@ export const navigationItems = [
 ];
 
 export function getPageTitle(pathname: string) {
+  if (pathname.startsWith('/workflows/') && pathname !== '/workflows/new')
+    return 'Workflow';
   if (pathname.startsWith('/teams/')) return 'Team details';
   if (pathname.startsWith('/companies/')) return 'Company details';
   if (pathname.startsWith('/deals/')) return 'Deal details';
@@ -48,6 +50,8 @@ export function getPageTitle(pathname: string) {
     '/leads': 'Leads',
     '/deals': 'Deals',
     '/sales': 'Sales',
+    '/workflows': 'Workflows',
+    '/workflows/new': 'New workflow',
     '/directory': 'Directory',
     '/activities': 'Activities',
     '/tasks': 'My Tasks',

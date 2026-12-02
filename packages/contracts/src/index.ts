@@ -33,3 +33,4 @@ export * from './deals';
 export * from './activities';
 export * from './directory';
 export * from './sales';
+export * from './workflows';
