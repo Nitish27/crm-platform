@@ -109,3 +109,9 @@ Deal paging uses workspace, pipeline, stage, creation time and ID. Separate owne
 Migration `202612010004_record_activities` adds RecordActivity and ActivityAttachment. A database check requires exactly one lead, contact, company, or deal reference. Compound keys scope each parent and an optional task assignee to the workspace. Parent deletion cascades through activity metadata and any attachment bytes. Member removal clears task assignments and advances their revisions.
 
 Indexes support newest-first activity paging, per-record timelines, and task assignment queries. Files use a workspace-scoped one-to-one bytea table with a per-file size check. The service enforces record and workspace quotas under the organization lock. The migration also backfills three activity permissions. [Activities](ACTIVITIES.md)
+
+## Directory fields and personal views
+
+Migration `202612010005_directory_extensions` adds DirectoryField and DirectorySavedView and JSON objects for field values on each CRM record. Existing rows receive empty values. A field belongs to a workspace and a record type, with its type and select choices fixed on creation. The mutation service validates every value against an active definition in the same workspace and record type. Archiving retains stored values. A compound membership key scopes personal views and cascades them when the membership is removed.
+
+Merging runs under the account and organization locks, checks both record revisions, and preserves CRM references, activity rows, and file contents. Five permission mappings are added and backfilled. [Directory extensions](DIRECTORY_EXTENSIONS.md)

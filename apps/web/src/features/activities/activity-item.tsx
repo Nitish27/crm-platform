@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Button, DialogClose } from '@crm/ui';
+import { saveFile } from '../../app/download';
 import { ACTIVITY_LABELS, type ActivityView } from '@crm/contracts';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -39,17 +40,6 @@ function RecordLink({ record }: { record: ActivityView['record'] }) {
         </Link>
       );
   }
-}
-
-function saveFile(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function ActivityItem({

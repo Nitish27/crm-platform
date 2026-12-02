@@ -10,6 +10,7 @@ import { useRegionalFormat } from '../settings/use-regional-format';
 import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
 import { deleteRecord, recordPaths, type CrmKind } from './api';
+import { RecordCustomFields } from '../directory/record-custom-fields';
 import { RecordTimeline } from '../activities/activities-page';
 import { OwnerDialog, type Owner } from './record-owner';
 
@@ -144,9 +145,18 @@ export function RecordDetails({
       <section className="crm-record-panel" aria-label="Record details">
         {children}
       </section>
+      {context.access.permissions.includes('directory.read') && (
+        <RecordCustomFields
+          key={'custom-fields-' + record.id}
+          context={context}
+          kind={kind}
+          id={record.id}
+          locked={locked}
+        />
+      )}
       {context.access.permissions.includes('activities.read') && (
         <RecordTimeline
-          key={record.id}
+          key={'timeline-' + record.id}
           context={context}
           record={{ kind, id: record.id }}
         />
@@ -163,7 +173,7 @@ export function RecordDetails({
       )}
       {removing && (
         <DeleteDialog
-          key={record.id}
+          key={'delete-' + record.id}
           context={context}
           kind={kind}
           id={record.id}

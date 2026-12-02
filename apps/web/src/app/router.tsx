@@ -40,6 +40,15 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/directory',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/directory/directory-page'),
+        'DirectoryPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/activities',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

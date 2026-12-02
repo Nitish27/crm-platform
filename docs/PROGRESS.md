@@ -1,13 +1,13 @@
 # Progress
 
-Updated 2026-12-01 (Asia/Kolkata).
+Updated 2026-12-02 (Asia/Kolkata).
 
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
-- Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, and **2.4 Activities**.
+- Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- The current local branch is `feat/crm-activities`, based on `feat/crm-deals-pipelines`.
+- The current local branch is `feat/crm-directory-extensions`, based on the published `feat/crm-activities` branch.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 2.5
+
+The unified Directory supports cross-record search, paged sortable tables, owner and tag filters, typed custom fields, and personal saved views. Records show custom values on their detail screens. Bulk tagging and assignment use revision-checked workspace transactions. CSV import previews row errors and revalidates before committing. Filtered exports protect spreadsheet cells and omit unreadable relationship IDs. Exact duplicate matches can be merged while preserving activities, files, and CRM relationships. [Directory extensions](DIRECTORY_EXTENSIONS.md)
+
+The additive local migration preserved record counts and backfilled all five default role mappings. A repeat applied zero changes. A fresh database applied all 17 migrations and verified the scoped saved-view membership link. Local startup passed checks for all 16 Directory OpenAPI operations, including anonymous and missing-CSRF denials.
+
+All 43 unit/HTTP tests, 109 integration tests, and 132 full development browser cases passed. The full browser run identified a repeated React key in the record panels. The custom-field panel, activity timeline, and delete dialog now have distinct keys. After that correction, 20 focused development browser cases and four production-preview cases passed.
 
 ## Milestone 2.4
 
@@ -81,17 +89,17 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Directory extensions, imports, and duplicate management remain in Phase 2. Billing, AI and enterprise identity remain later work.
+- Sales reports, automation, integrations, billing, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open a CRM record, Activities, or My Tasks.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Directory, then choose a record type to edit fields, save a view, or import CSV.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. Continue with **2.5 Directory extensions**.
+4. The next roadmap phase is **Phase 3 — Sales intelligence, automation, commercialization**.
 
 ## Git publication — 2026-12-01
 
-The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The current `feat/settings-audit` branch preserves the implementation history. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
+The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The `feat/settings-audit` branch was the first published implementation. GitHub also has `feat/crm-activities` at `32bd455`. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
 
 Publication checks passed: lint, typecheck, **41 unit/HTTP tests** (23 API, 18 web), build, formatting, whitespace and relative documentation links. Credential-pattern scans found no matches in the publishable files or 607 historical file versions. The full milestone acceptance ran afterward and is recorded in the release validation report.

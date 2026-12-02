@@ -3,6 +3,7 @@ import {
   Building2,
   ContactRound,
   ListTodo,
+  Search,
   Activity,
   UserRoundSearch,
   Kanban,
@@ -39,6 +40,13 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'directory.read' as const,
+      to: '/directory' as const,
+      title: 'Directory',
+      command: 'Search CRM directory',
+      icon: Search,
+    },
     {
       permission: 'activities.read' as const,
       to: '/tasks' as const,

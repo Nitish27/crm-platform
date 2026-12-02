@@ -20,7 +20,7 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **2.2 Leads and record ownership.** Searchable lead lifecycle, workspace assignment and qualified conversion into contacts and companies. [Leads and ownership](LEADS.md)
 - [x] **2.3 Deals and pipelines.** Custom stages, deal relationships and ownership, and an interactive Kanban board. [Deals and pipelines](DEALS_PIPELINES.md)
 - [x] **2.4 Activities.** Record timelines, workspace activities, My Tasks, notes, tags, and file uploads and downloads. [Activities](ACTIVITIES.md)
-- [ ] **2.5 Directory extensions.** Custom fields, saved views, expanded search/filtering, bulk operations, CSV import/export and duplicate detection/merging.
+- [x] **2.5 Directory extensions.** Typed fields, personal saved views, cross-record search, table filters and columns, bulk tagging and assignment, CSV import and export, and duplicate review and merging. [Directory extensions](DIRECTORY_EXTENSIONS.md)
 
 ## Phase 3 — Sales intelligence, automation, commercialization
 
