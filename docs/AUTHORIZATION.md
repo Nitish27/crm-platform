@@ -143,3 +143,7 @@ The API configures platform `SUPPORT` and `ADMIN` roles by verified account UUID
 ## AI email assistant
 
 Draft generation and reviewed sends require `integrations.manage` and `contacts.read`. Deployment configuration enables generation per workspace. The API rechecks both grants and the contact revision after generation and before returning the draft. Review and approval call the existing tenant-scoped mail queue with the exact subject and body the sender chose. [AI email assistant](AI_EMAIL_ASSISTANT.md)
+
+## AI conversation summaries
+
+Generation and approval require both activity grants and the grants used to read the selected CRM record. The API rechecks authorization and the record revision after provider generation and before first approval. Approval is scoped to the original member, workspace, and record. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)

@@ -109,3 +109,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI email assistant
 
 `AiEmailService` validates the actor and contact and records a bounded generation attempt in a workspace transaction. The OpenAI adapter implements the email draft provider contract using structured output. The provider call runs outside database locks. Before returning a validated draft, the service rechecks the session, grants, and contact revision. The reviewed send path shares the template mail queue and records a keyed hash for idempotency while encrypting the delivery payload. [AI email assistant](AI_EMAIL_ASSISTANT.md)
+
+## AI conversation summaries
+
+`AiModule` shares the structured text transport between the email assistant and conversation summaries. `ConversationSummariesService` reserves an audited attempt before the provider request, then validates the result and rechecks the record under the workspace lock. The prepared audit ID binds approval to the actor, parent record, and original revision. The approved note uses the same ID, so retries reuse the saved note. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)

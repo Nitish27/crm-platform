@@ -65,7 +65,7 @@ export async function requireActivityParent(
     organizationId: context.organizationId,
     organization: parentOrganization(context, record.kind),
   };
-  const select = { id: true } as const;
+  const select = { id: true, revision: true } as const;
   const row = await (record.kind === 'lead'
     ? db.lead.findFirst({ where, select })
     : record.kind === 'contact'
@@ -74,4 +74,5 @@ export async function requireActivityParent(
         ? db.company.findFirst({ where, select })
         : db.deal.findFirst({ where, select }));
   if (!row) throw new NotFoundException();
+  return row;
 }

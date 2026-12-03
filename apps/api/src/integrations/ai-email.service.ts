@@ -7,7 +7,7 @@ import {
   CollaborationTransactions,
   type CollaborationScope,
 } from '../authorization/collaboration-transactions.js';
-import { monthStart } from '../billing/entitlements.js';
+import { requireGenerationBudget } from '../ai/generation-limit.js';
 import { SafeProblem } from '../common/safe-problem.js';
 import { requireRevision } from '../crm/crm-records.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -17,9 +17,6 @@ import {
   generationFailed,
   type EmailDraftProvider,
 } from './email-draft-provider.js';
-
-const HOURLY_LIMIT = 20;
-const MONTHLY_LIMIT = 200;
 
 @Injectable()
 export class AiEmailService {
@@ -39,26 +36,12 @@ export class AiEmailService {
     const { organizationId, userId } = scope.tenant;
     await this.transactions.run(scope, 'integrations.manage', async (db) => {
       await this.recipient(db, scope, input);
-      const now = new Date();
-      const where = {
+      await requireGenerationBudget(
+        db,
         organizationId,
-        action: 'integration.ai_email_requested',
-      };
-      const recent = await db.auditLog.count({
-        where: {
-          ...where,
-          createdAt: { gte: new Date(now.getTime() - 3_600_000) },
-        },
-      });
-      const monthly = await db.auditLog.count({
-        where: { ...where, createdAt: { gte: monthStart(now) } },
-      });
-      if (recent >= HOURLY_LIMIT || monthly >= MONTHLY_LIMIT)
-        throw new SafeProblem(
-          'RATE_LIMITED',
-          429,
-          'The workspace has reached its AI drafting limit.',
-        );
+        'integration.ai_email_requested',
+        'The workspace has reached its AI drafting limit.',
+      );
       await writeAudit(db, {
         organizationId,
         actorUserId: userId,

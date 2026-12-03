@@ -34,6 +34,25 @@ const platformOperators = z
     return z.NEVER;
   });
 
+const optionalModelId = z
+  .string()
+  .max(120)
+  .regex(/^[A-Za-z0-9_.-]+$/)
+  .optional();
+const enabledAiWorkspaces = z
+  .string()
+  .max(2000)
+  .prefault('')
+  .transform((value) =>
+    value.trim() ? value.split(',').map((id) => id.trim().toLowerCase()) : [],
+  )
+  .pipe(
+    z
+      .array(z.uuid())
+      .max(50)
+      .refine((ids) => new Set(ids).size === ids.length),
+  );
+
 const environmentSchema = z
   .object({
     NODE_ENV: z
@@ -78,27 +97,10 @@ const environmentSchema = z
       .max(512)
       .regex(/^sk-[A-Za-z0-9_-]+$/)
       .optional(),
-    AI_EMAIL_MODEL: z
-      .string()
-      .max(120)
-      .regex(/^[A-Za-z0-9_.-]+$/)
-      .optional(),
-    AI_EMAIL_WORKSPACES: z
-      .string()
-      .max(2000)
-      .prefault('')
-      .transform((value) =>
-        value.trim()
-          ? value.split(',').map((id) => id.trim().toLowerCase())
-          : [],
-      )
-      .pipe(
-        z
-          .array(z.uuid())
-          .max(50)
-          .refine((ids) => new Set(ids).size === ids.length),
-      ),
-
+    AI_EMAIL_MODEL: optionalModelId,
+    AI_EMAIL_WORKSPACES: enabledAiWorkspaces,
+    AI_SUMMARY_MODEL: optionalModelId,
+    AI_SUMMARY_WORKSPACES: enabledAiWorkspaces,
     STRIPE_SECRET_KEY: z
       .string()
       .regex(/^(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]+$/)
@@ -120,16 +122,33 @@ const environmentSchema = z
       .default('info'),
   })
   .superRefine((config, context) => {
+    const features = [
+      ['AI_EMAIL_MODEL', config.AI_EMAIL_WORKSPACES],
+      ['AI_SUMMARY_MODEL', config.AI_SUMMARY_WORKSPACES],
+    ] as const;
     if (
-      Boolean(config.OPENAI_API_KEY) !== Boolean(config.AI_EMAIL_MODEL) ||
-      (config.AI_EMAIL_WORKSPACES.length > 0 && !config.OPENAI_API_KEY)
+      config.OPENAI_API_KEY &&
+      !config.AI_EMAIL_MODEL &&
+      !config.AI_SUMMARY_MODEL
     )
       context.addIssue({
         code: 'custom',
-        path: ['AI_EMAIL_MODEL'],
-        message:
-          'Configure a server key and model together before enabling workspaces',
+        path: ['OPENAI_API_KEY'],
+        message: 'Configure at least one AI model',
       });
+    for (const [modelField, workspaces] of features) {
+      const model = config[modelField];
+      if (
+        (!config.OPENAI_API_KEY && model) ||
+        (workspaces.length > 0 && !model)
+      )
+        context.addIssue({
+          code: 'custom',
+          path: [modelField],
+          message:
+            'Configure a server key and model together before enabling workspaces',
+        });
+    }
 
     const stripe = [
       config.STRIPE_SECRET_KEY,

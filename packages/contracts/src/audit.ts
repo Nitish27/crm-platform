@@ -154,6 +154,21 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'directory',
   },
+  'activity.conversation_summary_requested': {
+    label: 'Conversation summary requested',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.conversation_summary_prepared': {
+    label: 'Conversation summary prepared',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
+  'activity.conversation_summary_saved': {
+    label: 'Conversation summary saved',
+    scope: 'workspace',
+    resourceType: 'activity',
+  },
   'activity.created': {
     label: 'Activity added',
     scope: 'workspace',
@@ -443,6 +458,7 @@ export const auditFieldSchema = z.enum([
 ]);
 export const auditMetadataSchema = z.strictObject({
   platformReason: platformReasonSchema.optional(),
+  summaryRecordRevision: z.number().int().min(0).max(2147483646).optional(),
   fields: z.array(auditFieldSchema).max(10).optional(),
   fromRole: roleKeySchema.optional(),
   toRole: roleKeySchema.optional(),
