@@ -105,3 +105,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI lead scoring
 
 `LeadScoringService` computes a Bernoulli naive Bayes estimate from bounded workspace cohorts. It uses field presence as model inputs. The compound workspace and lead key scopes the latest snapshot and removes it with the lead. Score writes reuse CRM's session, permission, locking, revision, and audit boundaries. [AI lead scoring](AI_LEAD_SCORING.md)
+
+## AI email assistant
+
+`AiEmailService` validates the actor and contact and records a bounded generation attempt in a workspace transaction. The OpenAI adapter implements the email draft provider contract using structured output. The provider call runs outside database locks. Before returning a validated draft, the service rechecks the session, grants, and contact revision. The reviewed send path shares the template mail queue and records a keyed hash for idempotency while encrypting the delivery payload. [AI email assistant](AI_EMAIL_ASSISTANT.md)

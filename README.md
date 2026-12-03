@@ -46,6 +46,8 @@ Open **Platform administration** with a configured operator account to review wo
 
 Open a lead to generate or refresh its **AI lead score** when the workspace has enough converted and disqualified leads. The CRM learns from local outcomes and shows the signals behind each score. [AI lead scoring guide](docs/AI_LEAD_SCORING.md)
 
+Open **Integrations → Email → Draft with AI** to generate an editable draft for a contact. Review and approve the text to queue delivery. [AI email assistant guide](docs/AI_EMAIL_ASSISTANT.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

@@ -71,7 +71,8 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
       userId: string;
       crmMembershipId: string;
       crmContactId: string;
-      crmTemplateId: string;
+      crmTemplateId: string | null;
+      crmDraftHash: string | null;
       crmRequestKey: string;
     },
     payload: MailPayload,

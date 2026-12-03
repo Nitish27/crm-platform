@@ -21,6 +21,9 @@ import {
   meetingInputSchema,
   meetingResultSchema,
   meetingUpdateSchema,
+  aiEmailDraftInputSchema,
+  aiEmailDraftResultSchema,
+  queueDraftEmailSchema,
   queueEmailSchema,
   queuedEmailResultSchema,
   webhookTargetsSchema,
@@ -43,6 +46,7 @@ import {
   type TenantRequest,
 } from '../organizations/tenant.guard.js';
 import { calendarFile } from './calendar-file.js';
+import { AiEmailService } from './ai-email.service.js';
 import { IntegrationsService } from './integrations.service.js';
 import { WebhookTargets } from './webhook-targets.js';
 
@@ -57,6 +61,7 @@ export class IntegrationsController {
     @Inject(IntegrationsService)
     private readonly integrations: IntegrationsService,
     @Inject(WebhookTargets) private readonly webhooks: WebhookTargets,
+    @Inject(AiEmailService) private readonly aiEmail: AiEmailService,
   ) {}
 
   @Get()
@@ -128,6 +133,34 @@ export class IntegrationsController {
     return this.integrations.queue(
       collaborationScope(request),
       validateInput(queueEmailSchema, body),
+    );
+  }
+  @Post('email/draft')
+  @RequirePermission('integrations.manage')
+  @CollaborationMutation(
+    'Generate an editable email draft for a workspace contact',
+    aiEmailDraftInputSchema,
+    201,
+    aiEmailDraftResultSchema,
+  )
+  draft(@Req() request: TenantRequest, @Body() body: unknown) {
+    return this.aiEmail.draft(
+      collaborationScope(request),
+      validateInput(aiEmailDraftInputSchema, body),
+    );
+  }
+  @Post('email/reviewed')
+  @RequirePermission('integrations.manage')
+  @CollaborationMutation(
+    'Queue reviewed text for a workspace contact',
+    queueDraftEmailSchema,
+    201,
+    queuedEmailResultSchema,
+  )
+  reviewed(@Req() request: TenantRequest, @Body() body: unknown) {
+    return this.integrations.queue(
+      collaborationScope(request),
+      validateInput(queueDraftEmailSchema, body),
     );
   }
   @Post('meetings')

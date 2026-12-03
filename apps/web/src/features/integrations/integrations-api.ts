@@ -1,11 +1,14 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  aiEmailDraftResultSchema,
   emailTemplateResultSchema,
   integrationsOverviewSchema,
   meetingResultSchema,
   queuedEmailResultSchema,
   webhookTargetsSchema,
+  type AiEmailDraftInput,
   type EmailTemplate,
+  type QueueDraftEmail,
   type EmailTemplateInput,
   type MeetingInput,
   type MeetingView,
@@ -59,6 +62,24 @@ export const saveTemplate = (
 export const queueEmail = (context: CollaborationContext, input: QueueEmail) =>
   authenticatedMutation(
     root(context) + '/email',
+    input,
+    queuedEmailResultSchema,
+  );
+export const generateEmailDraft = (
+  context: CollaborationContext,
+  input: AiEmailDraftInput,
+) =>
+  authenticatedMutation(
+    root(context) + '/email/draft',
+    input,
+    aiEmailDraftResultSchema,
+  );
+export const queueReviewedEmail = (
+  context: CollaborationContext,
+  input: QueueDraftEmail,
+) =>
+  authenticatedMutation(
+    root(context) + '/email/reviewed',
     input,
     queuedEmailResultSchema,
   );

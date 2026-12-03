@@ -18,6 +18,7 @@ import {
 import { CrmDialog } from '../crm/crm-dialog';
 import { refreshAfterConflict, refreshCrm } from '../crm/queries';
 import { useRegionalFormat } from '../settings/use-regional-format';
+import { AiEmailComposer } from './ai-email-composer';
 import { EmailComposer, TemplateEditor } from './email-editor';
 import {
   cancelMeeting,
@@ -122,7 +123,10 @@ function EmailSection({
     template: EmailTemplate | null;
   } | null>(null);
   const [compose, setCompose] = useState(false);
+  const [composeWithAi, setComposeWithAi] = useState(false);
   const canManage = context.access.permissions.includes('integrations.manage');
+  const canDraft =
+    canManage && context.access.permissions.includes('contacts.read');
   const format = useRegionalFormat();
   return (
     <>
@@ -150,9 +154,24 @@ function EmailSection({
                   Compose email
                 </Button>
               )}
+              {canDraft && data.aiEmailAvailable && (
+                <Button
+                  id="compose-ai-email"
+                  variant="secondary"
+                  onClick={() => setComposeWithAi(true)}
+                >
+                  Draft with AI
+                </Button>
+              )}
             </div>
           )}
         </div>
+        {canDraft && data.aiEmailAvailable === false && (
+          <p className="report-note">
+            AI drafting is available when a model is configured for this
+            workspace.
+          </p>
+        )}
         {!data.templates.length ? (
           <p>No email templates yet.</p>
         ) : (
@@ -191,7 +210,8 @@ function EmailSection({
                 <div>
                   <strong>
                     {data.templates.find(({ id }) => id === message.templateId)
-                      ?.name ?? 'Contact email'}
+                      ?.name ??
+                      (message.templateId ? 'Contact email' : 'Reviewed email')}
                   </strong>
                   <p className="report-note">
                     {format.date(message.createdAt)} ·{' '}
@@ -214,6 +234,12 @@ function EmailSection({
           context={context}
           original={editor.template}
           close={() => setEditor(null)}
+        />
+      )}
+      {composeWithAi && (
+        <AiEmailComposer
+          context={context}
+          close={() => setComposeWithAi(false)}
         />
       )}
       {compose && (

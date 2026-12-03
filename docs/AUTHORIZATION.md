@@ -139,3 +139,7 @@ The API configures platform `SUPPORT` and `ADMIN` roles by verified account UUID
 ## AI lead scoring
 
 `leads.read` grants access to the score and outcome counts inside the workspace. Generating a score also requires `leads.update`. Generation rechecks both grants and the active account session under the workspace lock. [AI lead scoring](AI_LEAD_SCORING.md)
+
+## AI email assistant
+
+Draft generation and reviewed sends require `integrations.manage` and `contacts.read`. Deployment configuration enables generation per workspace. The API rechecks both grants and the contact revision after generation and before returning the draft. Review and approval call the existing tenant-scoped mail queue with the exact subject and body the sender chose. [AI email assistant](AI_EMAIL_ASSISTANT.md)

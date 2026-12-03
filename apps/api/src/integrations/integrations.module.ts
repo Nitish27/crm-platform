@@ -5,6 +5,11 @@ import { CollaborationTransactions } from '../authorization/collaboration-transa
 import { InfrastructureModule } from '../infrastructure/infrastructure.module.js';
 import { MailModule } from '../mail/mail.module.js';
 import { OrganizationsModule } from '../organizations/organizations.module.js';
+import { AiEmailService } from './ai-email.service.js';
+import {
+  EMAIL_DRAFT_PROVIDER,
+  OpenAiEmailDraftProvider,
+} from './email-draft-provider.js';
 import { IntegrationsController } from './integrations.controller.js';
 import { IntegrationsService } from './integrations.service.js';
 import { WebhookTargets } from './webhook-targets.js';
@@ -22,6 +27,8 @@ import { WebhookWorker } from './webhook-worker.js';
   providers: [
     CollaborationTransactions,
     IntegrationsService,
+    AiEmailService,
+    { provide: EMAIL_DRAFT_PROVIDER, useClass: OpenAiEmailDraftProvider },
     WebhookTargets,
     WebhookWorker,
   ],
