@@ -13,6 +13,7 @@ import { CompaniesService } from './companies.service.js';
 
 import { LeadsController } from './leads.controller.js';
 import { LeadsRepository } from './leads.repository.js';
+import { LeadScoringService } from './lead-scoring.service.js';
 import { LeadsService } from './leads.service.js';
 import { RecordAssignmentController } from './record-assignment.controller.js';
 import { RecordAssignmentService } from './record-assignment.service.js';
@@ -54,6 +55,7 @@ import { ActivitiesService } from '../activities/activities.service.js';
     ContactsService,
     LeadsRepository,
     LeadsService,
+    LeadScoringService,
     RecordAssignmentService,
     DealsRepository,
     DealsService,

@@ -86,6 +86,7 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
               'Company',
               'Status',
               'Source',
+              'AI score',
               ...(showOwner ? ['Owner'] : []),
             ]}
           >
@@ -99,6 +100,20 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
                 <td>{lead.companyName || '—'}</td>
                 <td>{LEAD_STATUS_LABELS[lead.status]}</td>
                 <td>{lead.source || '—'}</td>
+                <td>
+                  {lead.score ? (
+                    <>
+                      {lead.score.value} / 100
+                      {lead.score.leadRevision !== lead.revision && (
+                        <small className="lead-score-stale">
+                          Needs refresh
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </td>
                 {showOwner && <td>{lead.owner?.name ?? 'Unassigned'}</td>}
               </tr>
             ))}

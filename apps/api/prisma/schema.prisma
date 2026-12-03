@@ -234,13 +234,24 @@ model Lead {
   convertedCompany   Company?                @relation("ConvertedCompany", fields: [organizationId, convertedCompanyId], references: [organizationId, id], onDelete: NoAction)
 
   recordActivities RecordActivity[]
+  score            LeadScore?
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
   @@index([organizationId, status, createdAt, id])
+  @@index([organizationId, status, updatedAt(sort: Desc), id])
   @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, convertedContactId])
   @@index([organizationId, convertedCompanyId])
+}
+
+model LeadScore {
+  organizationId String @db.Uuid
+  leadId         String @db.Uuid
+  snapshot       Json
+  lead           Lead   @relation(fields: [organizationId, leadId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([organizationId, leadId])
 }
 
 model SalesPipeline {

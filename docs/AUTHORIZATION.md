@@ -135,3 +135,7 @@ Owners and Admins receive `billing.read`. Owners also receive `billing.manage` f
 ## Platform operator roles
 
 The API configures platform `SUPPORT` and `ADMIN` roles by verified account UUID. Both can read bounded cross-workspace summaries. Only `ADMIN` can change workspace operations and perform the billing support actions. Every command rechecks the session and operator role inside the workspace transaction before enforcing its revision and writing audit history. Suspension gates workspace access independently of role grants and applies to invitation acceptance and background workers. [Platform administration](PLATFORM_ADMINISTRATION.md)
+
+## AI lead scoring
+
+`leads.read` grants access to the score and outcome counts inside the workspace. Generating a score also requires `leads.update`. Generation rechecks both grants and the active account session under the workspace lock. [AI lead scoring](AI_LEAD_SCORING.md)

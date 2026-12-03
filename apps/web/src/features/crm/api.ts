@@ -6,6 +6,8 @@ import {
   successSchema,
   leadListSchema,
   leadResultSchema,
+  leadScoreReadinessSchema,
+  leadScoreResultSchema,
   type LeadInput,
   type LeadUpdate,
   type LeadConvert,
@@ -129,6 +131,22 @@ export function getLeads(
 }
 export const getLead = (scope: Scope, id: string, signal?: AbortSignal) =>
   readApi(record(scope, 'leads', id), leadResultSchema, signal);
+export const getLeadScoreReadiness = (
+  scope: Scope,
+  id: string,
+  signal?: AbortSignal,
+) =>
+  readApi(
+    record(scope, 'leads', id) + '/score',
+    leadScoreReadinessSchema,
+    signal,
+  );
+export const generateLeadScore = (scope: Scope, id: string, revision: number) =>
+  authenticatedMutation(
+    record(scope, 'leads', id) + '/score',
+    { revision },
+    leadScoreResultSchema,
+  );
 export const createLead = (scope: Scope, input: LeadInput) =>
   authenticatedMutation(crmRoot(scope, 'leads'), input, leadResultSchema);
 export const updateLead = (scope: Scope, id: string, input: LeadUpdate) =>

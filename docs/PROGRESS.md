@@ -1,13 +1,14 @@
 # Progress
 
-Updated 2026-12-02 (Asia/Kolkata).
+Updated 2026-12-03 (Asia/Kolkata).
 
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration. The local branch is `feat/platform-administration`, based on `feat/commercialization`.
+- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
+- Phase **4 — AI-native CRM** includes **4.1 AI Lead Scoring** on `feat/ai-lead-scoring`, based on `feat/platform-administration`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.1
+
+An open lead can be scored using the workspace's converted and disqualified leads. A local model learns the direction of four profile signals and shows the contributing factors beside a saved score. The lead directory shows saved scores and flags them when the lead revision changes. A bounded training history, permission checks, and transactional writes keep the model and its audit record within the workspace. [AI lead scoring](AI_LEAD_SCORING.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 133 integration tests passed. Integration tests exercised workspace isolation, read-only roles, CSRF, insufficient history, concurrent score requests, saved explanations, revision conflicts, and deletion of a lead with a score.
+
+The additive migration preserved existing records and added no synthetic scores. A repeat applied zero changes, and a fresh database applied all 23 migrations and verified the compound foreign key and training history index. Development startup, the same-origin proxy, and both scoring OpenAPI operations passed smoke checks. Six focused desktop and mobile cases passed, including score generation at narrow widths and automated accessibility checks. All 146 desktop and mobile browser cases passed in development. Eight focused production-preview cases passed across AI lead scoring, the lead lifecycle, and sales reporting.
 
 ## Milestone 3.5
 
@@ -136,7 +145,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap phase is **Phase 4 — AI-native CRM**, pending explicit authorization.
+4. The next roadmap milestone is **4.2 AI Email Assistant**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 
