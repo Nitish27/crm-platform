@@ -121,3 +121,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI sales recommendations
 
 `SalesRecommendationsService` applies workspace authorization and selects a bounded set of open deals with CRM follow-up signals. The structured text adapter ranks request-local references and signal codes. The service verifies the selected pairs and rereads current permissions, deal revisions, and signal eligibility before presenting results. Generation records a workspace audit event. Follow-up drafts use the standard Activities flow for editing and saving. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)
+
+## Natural language CRM search
+
+`NaturalSearchService` sends a submitted phrase, readable record types, and the UTC date to the structured text adapter. The response schema allows a fixed set of directory filters. The service validates the filter combinations and rechecks the session and permissions before the Directory repository executes the bounded scoped queries. The shared Directory result presentation links to the underlying records. The audit event records the actor, workspace, timestamp, and generic search action. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)

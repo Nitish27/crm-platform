@@ -1,9 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  DIRECTORY_KINDS,
   MAX_CSV_EXPORT_ROWS,
+  NATURAL_SEARCH_GROUP_LIMIT,
   type DirectoryKind,
   type DirectoryQuery,
+  type NaturalSearchFilters,
 } from '@crm/contracts';
 import {
   AuthorizationService,
@@ -13,19 +14,23 @@ import {
 import { pageCursor } from '../collaboration/collaboration.repository.js';
 import { invalidCursor } from '../crm/crm-records.js';
 import { ownerPredicate } from '../crm/record-owners.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import {
   countDirectoryRows,
-  DIRECTORY_RESOURCES,
   findDirectoryRows,
+  presentDirectoryMatch,
   presentDirectoryRows,
   readableDirectory,
   requireDirectoryRow,
   type DirectoryWhere,
 } from './directory-records.js';
 import { findActiveField, filterFieldValue } from './directory-fields.js';
-import { requireDirectoryKind } from './directory-policy.js';
+import {
+  readableDirectoryKinds,
+  requireDirectoryKind,
+} from './directory-policy.js';
 
 const fields = {
   contact: ['firstName', 'lastName', 'email', 'title'],
@@ -161,11 +166,7 @@ export class DirectoryRepository {
     const { permissions } = roleAuthority(member.role);
     const db = this.database.client;
     const groups = await Promise.all(
-      DIRECTORY_KINDS.filter(
-        (kind) =>
-          permissions.includes(`${DIRECTORY_RESOURCES[kind]}.read`) &&
-          (kind !== 'deal' || permissions.includes('pipelines.read')),
-      ).map(async (kind) => {
+      readableDirectoryKinds(permissions).map(async (kind) => {
         const rows = await findDirectoryRows(db, kind, {
           where: {
             ...readableDirectory(context, kind),
@@ -178,6 +179,53 @@ export class DirectoryRepository {
       }),
     );
     return { records: groups.flat() };
+  }
+
+  async searchByFilters(
+    db: Prisma.TransactionClient,
+    context: TenantContext,
+    kinds: DirectoryKind[],
+    filters: NaturalSearchFilters,
+  ) {
+    const keywords = (filters.keywords ?? '').replace(/[\\%_]/g, '\\$&');
+    const groups = await Promise.all(
+      kinds.map(async (kind) => {
+        const where: DirectoryWhere = {
+          ...readableDirectory(context, kind),
+          ...searchPredicate(kind, keywords),
+          ...ownerPredicate(context, filters.owner ?? undefined),
+        };
+        if (kind === 'lead' && filters.leadStatus)
+          where.status = filters.leadStatus;
+        if (kind === 'deal') {
+          if (filters.dealStatus) where.stage = { kind: filters.dealStatus };
+          if (filters.closeFrom || filters.closeThrough)
+            where.expectedCloseDate = {
+              ...(filters.closeFrom && { gte: new Date(filters.closeFrom) }),
+              ...(filters.closeThrough && {
+                lte: new Date(filters.closeThrough),
+              }),
+            };
+        }
+        const rows = await findDirectoryRows(db, kind, {
+          where,
+          orderBy: sortRecords(kind, filters.sort),
+          take: NATURAL_SEARCH_GROUP_LIMIT + 1,
+        });
+        return { kind, rows };
+      }),
+    );
+    return {
+      filters,
+      records: groups.flatMap(({ kind, rows }) =>
+        rows
+          .slice(0, NATURAL_SEARCH_GROUP_LIMIT)
+          .map((row) => presentDirectoryMatch(kind, row)),
+      ),
+      hasMore: groups.some(
+        ({ rows }) => rows.length > NATURAL_SEARCH_GROUP_LIMIT,
+      ),
+    };
   }
 
   async exportRows(context: TenantContext, query: DirectoryQuery) {

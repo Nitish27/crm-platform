@@ -45,9 +45,43 @@
 }
 
 .directory-search-groups h2,
+.directory-natural-filters h2,
 .directory-custom h2 {
   margin: 0;
   font-size: 1.08rem;
+}
+
+.directory-search-modes {
+  margin-bottom: 16px;
+}
+
+.directory-natural-search .collaboration-search {
+  max-width: 720px;
+}
+
+.directory-natural-filters {
+  margin-top: 16px;
+}
+
+.directory-natural-filters dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 10px 0 0;
+}
+
+.directory-natural-filters dl > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.directory-natural-filters dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.directory-natural-filters dd {
+  margin: 2px 0 0;
 }
 
 .directory-search-groups li,

@@ -155,3 +155,7 @@ Recap reads require `integrations.read` and `contacts.read`. Transcription, draf
 ## AI sales recommendations
 
 Checking availability and generating recommendations require `sales.read`, `deals.read`, and `pipelines.read`. Overdue task evidence also requires `activities.read`. The workspace must be explicitly enabled for generation. Saving a follow-up task uses the existing deal and Activities grants, including `activities.write`. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)
+
+## Natural language CRM search
+
+Availability and searches require `directory.read` in the addressed workspace. Search also requires workspace opt-in and the respective read grant for each record type. Deal searches require `pipelines.read`. The same membership and grants are rechecked after the provider returns and repeated in the database filters. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)

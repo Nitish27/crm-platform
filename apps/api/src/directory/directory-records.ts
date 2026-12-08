@@ -3,6 +3,7 @@ import {
   directoryFieldValuesSchema,
   type DirectoryKind,
   type DirectoryRecord,
+  type NaturalSearchRecord,
 } from '@crm/contracts';
 import { scopedOrganization } from '../authorization/authorization.service.js';
 import { ownersFor } from '../crm/record-owners.js';
@@ -36,7 +37,9 @@ export type DirectoryWhere = {
   ownerMembershipId?: string | null;
   companyId?: string | null;
   pipelineId?: string;
-  status?: { not: 'CONVERTED' };
+  status?: NonNullable<Prisma.LeadWhereInput['status']>;
+  stage?: NonNullable<Prisma.DealWhereInput['stage']>;
+  expectedCloseDate?: NonNullable<Prisma.DealWhereInput['expectedCloseDate']>;
   name?: SearchField;
   email?: SearchField;
   AND?: DirectoryWhere[];
@@ -128,6 +131,29 @@ export function readDirectoryValues(row: Row) {
   const parsed = directoryFieldValuesSchema.safeParse(row.directoryValues);
   return parsed.success ? parsed.data : {};
 }
+export function presentDirectoryMatch(
+  kind: DirectoryKind,
+  row: Row,
+): NaturalSearchRecord {
+  return {
+    id: row.id,
+    kind,
+    name:
+      'firstName' in row
+        ? [row.firstName, row.lastName].filter(Boolean).join(' ')
+        : row.name,
+    summary:
+      'email' in row
+        ? [row.email, 'status' in row ? row.status : '']
+            .filter(Boolean)
+            .join(' · ')
+        : 'industry' in row
+          ? row.industry
+          : row.amount
+            ? `${row.currency} ${row.amount.toFixed(2)}`
+            : '',
+  };
+}
 export async function presentDirectoryRows(
   db: Prisma.TransactionClient,
   context: TenantContext,
@@ -146,24 +172,9 @@ export async function presentDirectoryRows(
   });
   const active = new Set(fields.map(({ id }) => id));
   return rows.map((row) => ({
-    id: row.id,
+    ...presentDirectoryMatch(kind, row),
     revision: row.revision,
-    kind,
     locked: 'status' in row && row.status === 'CONVERTED',
-    name:
-      'firstName' in row
-        ? [row.firstName, row.lastName].filter(Boolean).join(' ')
-        : row.name,
-    summary:
-      'email' in row
-        ? [row.email, 'status' in row ? row.status : '']
-            .filter(Boolean)
-            .join(' · ')
-        : 'industry' in row
-          ? row.industry
-          : row.amount
-            ? `${row.currency} ${row.amount.toFixed(2)}`
-            : '',
     owner: owner(row),
     createdAt: row.createdAt.toISOString(),
     values: Object.fromEntries(
