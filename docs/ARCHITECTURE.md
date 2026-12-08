@@ -129,3 +129,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI-generated reports
 
 `AiReportsService` sends the report request and readable dataset codes to the structured text adapter. It accepts a dataset and one of the supported periods, then rechecks session, workspace, and source grants before running `computeReport`. The response includes the editable draft and its live result. The audit event records the generation attempt. The existing report builder handles saving, dashboard pins, schedules, and exports. [AI-generated reports](AI_GENERATED_REPORTS.md)
+
+## Deal risk analysis
+
+`DealRiskService` shares the signal definitions used by Sales Recommendations and assigns a risk level using fixed weights. The snapshot applies the deal, pipeline, and activity grants to the current evidence. Optional AI prioritization submits the signal codes outside database locks and accepts a complete ordering of those codes. It locks the workspace again to recheck the deal revision, session, and evidence before returning that ordering. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
