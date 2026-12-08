@@ -64,6 +64,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'report',
   },
+  'report.generation_requested': {
+    label: 'AI report generation requested',
+    scope: 'workspace',
+    resourceType: 'report',
+  },
   'integration.template_saved': {
     label: 'Email template saved',
     scope: 'workspace',

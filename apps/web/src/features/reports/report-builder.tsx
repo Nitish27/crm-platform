@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   REPORT_DAY_OPTIONS,
   REPORT_LABELS,
   REPORT_SCHEDULES,
   reportInputSchema,
+  type AiReportDraft,
   type ReportFilter,
   type ReportInput,
   type SavedReport,
@@ -21,12 +22,14 @@ const schedules = { NONE: 'Off', DAILY: 'Daily', WEEKLY: 'Weekly' };
 export function ReportBuilder({
   context,
   saved,
+  draft,
   kinds,
   close,
   onSave,
 }: {
   context: CollaborationContext;
   saved: SavedReport | null;
+  draft?: AiReportDraft | undefined;
   kinds: ReportFilter['kind'][];
   close: () => void;
   onSave: (report: SavedReport) => void;
@@ -41,19 +44,28 @@ export function ReportBuilder({
           schedule: saved.schedule,
         }
       : {
-          name: '',
-          kind: kinds[0]!,
-          days: 30,
+          name: draft?.name ?? '',
+          kind: draft?.result.kind ?? kinds[0]!,
+          days: draft?.result.days ?? 30,
           pinned: false,
           schedule: 'NONE',
         },
   );
   const [filter, setFilter] = useState<ReportFilter | null>(null);
   const [validation, setValidation] = useState('');
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (draft) headingRef.current?.focus();
+  }, [draft]);
   const preview = useQuery({
     ...reportPreviewOptions(context, filter ?? input),
     enabled: filter !== null,
   });
+  const matchesInput = (value: ReportFilter) =>
+    value.kind === input.kind && value.days === input.days;
+  const showPreview = filter && (!draft || matchesInput(filter));
+  const initialPreview =
+    !showPreview && draft && matchesInput(draft.result) ? draft.result : null;
   const canManage = context.access.permissions.includes('reports.manage');
   const client = useQueryClient();
   const save = useMutation({
@@ -68,8 +80,12 @@ export function ReportBuilder({
   });
   return (
     <section className="report-panel" aria-labelledby="report-builder-title">
-      <h2 id="report-builder-title">
-        {saved ? 'Edit report' : 'Build report'}
+      <h2 id="report-builder-title" ref={headingRef} tabIndex={-1}>
+        {saved
+          ? 'Edit report'
+          : draft
+            ? 'Review generated report'
+            : 'Build report'}
       </h2>
       <form
         className="report-form"
@@ -212,13 +228,16 @@ export function ReportBuilder({
         )}
         <AuthFeedback error={save.error} />
       </form>
-      {filter && preview.isPending && <p role="status">Running report…</p>}
-      {filter && preview.isError && (
+      {showPreview && preview.isPending && <p role="status">Running report…</p>}
+      {showPreview && preview.isError && (
         <StatusMessage tone="error" title="Unable to preview report">
           {preview.error.message}
         </StatusMessage>
       )}
-      {filter && preview.isSuccess && <ReportTable result={preview.data} />}
+      {showPreview && preview.isSuccess && (
+        <ReportTable result={preview.data} />
+      )}
+      {initialPreview && <ReportTable result={initialPreview} />}
     </section>
   );
 }

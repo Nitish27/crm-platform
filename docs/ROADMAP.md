@@ -38,9 +38,10 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **4.4 AI Meeting Intelligence.** Audio transcription, editable transcripts and recaps, and approved Calendar records. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
 - [x] **4.5 AI Sales Recommendations.** Ranked follow-ups for open deals, CRM evidence, and editable follow-up tasks on the selected deal. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)
 - [x] **4.6 Natural Language CRM Search.** Plain-language record search in Directory, visible interpreted filters, and permission-scoped links to matching records. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)
-- [ ] **4.7 AI-Generated Reports.**
+- [x] **4.7 AI-Generated Reports.** Plain-language report drafts with live workspace data and the existing save, dashboard, schedule, and CSV workflow. [AI-generated reports](AI_GENERATED_REPORTS.md)
+- [ ] **4.8 Deal Risk Analysis.**
 
-Subsequent scope includes deal risk, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, and observability.
+Subsequent scope includes intelligent workflow automation, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, and observability.
 
 ## Phase 5 — Enterprise and ecosystem
 
