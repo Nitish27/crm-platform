@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.8** on `feat/deal-risk-analysis`, based on `feat/ai-generated-reports`. Milestone 4.4 is published at `96942a9`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.9** on `feat/intelligent-workflow-automation`, based on `feat/deal-risk-analysis`. Milestone 4.4 is published at `96942a9`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.9
+
+Workflows can translate a plain-language request into an editable rule for lead and deal events. Drafts support conditions, delays, follow-up tasks, and lead self-assignment, and start with run approval selected. The API validates current workflow and CRM grants, and the existing builder handles explicit saving and activation. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 168 integration tests passed. Integration cases covered opt-in, scoped activation options, model validation, self-assignment, usage limits, and a grant changing during generation. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations. The first integration run encountered a session-expiry test timeout during machine sleep. The isolated test and the full suite passed after wake.
+
+All 162 desktop and mobile browser regression cases passed. Four focused development and four production-preview browser cases also passed, covering keyboard and narrow-width review, editing, saving a paused rule, explicit activation, and approval before the runner created the task. The workflow draft route, API proxy, both OpenAPI operations, and environment configuration passed smoke checks.
 
 ## Milestone 4.8
 
@@ -199,7 +207,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.9 Intelligent Workflow Automation**, pending explicit authorization.
+4. The next roadmap milestone is **4.10 Agentic AI Architecture**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

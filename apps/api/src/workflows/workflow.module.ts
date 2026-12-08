@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from '../ai/ai.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AuthorizationModule } from '../authorization/authorization.module.js';
 import { CollaborationTransactions } from '../authorization/collaboration-transactions.js';
@@ -9,9 +10,11 @@ import { WorkflowController } from './workflow.controller.js';
 import { WorkflowHistory } from './workflow-history.js';
 import { WorkflowRunner } from './workflow-runner.js';
 import { WorkflowService } from './workflow.service.js';
+import { AiWorkflowsService } from './ai-workflows.service.js';
 
 @Module({
   imports: [
+    AiModule,
     AuthModule,
     InfrastructureModule,
     OrganizationsModule,
@@ -24,6 +27,7 @@ import { WorkflowService } from './workflow.service.js';
     WorkflowHistory,
     WorkflowRunner,
     WorkflowService,
+    AiWorkflowsService,
   ],
 })
 export class WorkflowModule {}

@@ -1,5 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  aiWorkflowAccessSchema,
+  aiWorkflowDraftSchema,
   successSchema,
   workflowListSchema,
   workflowResultSchema,
@@ -22,6 +24,25 @@ export const workflowOptions = (scope: CollaborationContext) =>
     queryFn: ({ signal }) => readApi(path(scope), workflowListSchema, signal),
     retry: false,
   });
+export const aiWorkflowAccessOptions = (scope: CollaborationContext) =>
+  queryOptions({
+    queryKey: [
+      ...crmReadKey(scope),
+      'ai-workflow-access',
+      scope.access.membershipId,
+      [...scope.access.permissions].sort().join(','),
+    ],
+    queryFn: ({ signal }) =>
+      readApi(path(scope) + '/generate/access', aiWorkflowAccessSchema, signal),
+    retry: false,
+  });
+export const generateWorkflow = (scope: Scope, query: string) =>
+  authenticatedMutation(
+    path(scope) + '/generate',
+    { query },
+    aiWorkflowDraftSchema,
+  );
+
 export const workflowDetailOptions = (
   scope: CollaborationContext,
   id: string,

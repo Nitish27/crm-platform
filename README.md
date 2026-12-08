@@ -60,6 +60,8 @@ Open **Reports → Generate with AI** to turn a question into an editable report
 
 Open an active deal to review its **Deal risk** level, contributing factors, and suggested follow-ups. [Deal risk analysis guide](docs/DEAL_RISK_ANALYSIS.md)
 
+Open **Workflows → Draft with AI** to turn a plain-language request into an editable CRM rule. [Intelligent workflow automation guide](docs/INTELLIGENT_WORKFLOW_AUTOMATION.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

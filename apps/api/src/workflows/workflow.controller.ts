@@ -13,6 +13,9 @@ import {
 import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
+  aiWorkflowAccessSchema,
+  aiWorkflowDraftSchema,
+  aiWorkflowRequestSchema,
   workflowCommandSchema,
   workflowInputSchema,
   workflowListSchema,
@@ -40,6 +43,7 @@ import {
 } from '../organizations/tenant.guard.js';
 import { WorkflowService } from './workflow.service.js';
 import { WorkflowHistory } from './workflow-history.js';
+import { AiWorkflowsService } from './ai-workflows.service.js';
 
 @ApiTags('Workflow automation')
 @ApiCookieAuth()
@@ -49,6 +53,8 @@ export class WorkflowController {
   constructor(
     @Inject(WorkflowService) private readonly workflows: WorkflowService,
     @Inject(WorkflowHistory) private readonly history: WorkflowHistory,
+    @Inject(AiWorkflowsService)
+    private readonly aiWorkflows: AiWorkflowsService,
   ) {}
 
   @Get()
@@ -56,6 +62,30 @@ export class WorkflowController {
   @CollaborationRead('List workspace workflows', workflowListSchema)
   list(@Req() request: TenantRequest) {
     return this.workflows.list(tenantContext(request));
+  }
+
+  @Get('generate/access')
+  @PassiveSession()
+  @RequirePermission('workflows.manage')
+  @CollaborationRead(
+    'Check AI workflow drafting availability',
+    aiWorkflowAccessSchema,
+  )
+  generationAccess(@Req() request: TenantRequest) {
+    return this.aiWorkflows.access(tenantContext(request));
+  }
+
+  @Post('generate')
+  @RequirePermission('workflows.manage')
+  @CollaborationMutation(
+    'Generate an editable workflow draft',
+    aiWorkflowRequestSchema,
+    201,
+    aiWorkflowDraftSchema,
+  )
+  generate(@Req() request: TenantRequest, @Body() body: unknown) {
+    const { query } = validateInput(aiWorkflowRequestSchema, body);
+    return this.aiWorkflows.generate(collaborationScope(request), query);
   }
 
   @Get(':id')

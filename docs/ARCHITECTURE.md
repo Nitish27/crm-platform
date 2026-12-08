@@ -133,3 +133,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## Deal risk analysis
 
 `DealRiskService` shares the signal definitions used by Sales Recommendations and assigns a risk level using fixed weights. The snapshot applies the deal, pipeline, and activity grants to the current evidence. Optional AI prioritization submits the signal codes outside database locks and accepts a complete ordering of those codes. It locks the workspace again to recheck the deal revision, session, and evidence before returning that ordering. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
+
+## Intelligent workflow automation
+
+`AiWorkflowsService` derives supported options from the same trigger and action grants used for activation and execution. The structured text adapter produces a bounded plan from the request and permitted types. The API maps self-assignment to the current tenant membership, validates the workflow schema, selects run approval, and rechecks the session and execution grants before returning the draft. The standard workflow editor and runner handle saving, activation, and per-run approval. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
