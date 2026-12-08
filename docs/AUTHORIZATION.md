@@ -171,3 +171,7 @@ Risk reads and AI prioritization require `deals.read` and `pipelines.read`. Over
 ## Intelligent workflow automation
 
 AI workflow drafting requires `workflows.read`, `workflows.manage`, and the current permissions for the chosen trigger and actions. The API derives allowed choices before the provider call and rechecks the required grants before returning the draft. The standard workspace checks apply on save, activation, and execution. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
+
+## CRM assistant
+
+Assistant access and requests require workspace opt-in and `directory.read`. Directory lookups apply the grant for the chosen record type, including `pipelines.read` for deals. Report tools apply `reports.read` and the dataset's source grants. The API checks all tool permissions again after planning and applies them to the database queries. [CRM assistant](CRM_ASSISTANT.md)

@@ -137,3 +137,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## Intelligent workflow automation
 
 `AiWorkflowsService` derives supported options from the same trigger and action grants used for activation and execution. The structured text adapter produces a bounded plan from the request and permitted types. The API maps self-assignment to the current tenant membership, validates the workflow schema, selects run approval, and rechecks the session and execution grants before returning the draft. The standard workflow editor and runner handle saving, activation, and per-run approval. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
+
+## Agentic AI architecture
+
+`CrmAssistantModule` has a structured planner and two read-only tool handlers. The planner receives a question and the available kinds. The API validates the plan and rechecks all source grants together. It executes each call in order through the Directory repository or the report calculator, then returns bounded evidence cards with record links and report periods. The workspace audit event meters each planning attempt. [CRM assistant](CRM_ASSISTANT.md)

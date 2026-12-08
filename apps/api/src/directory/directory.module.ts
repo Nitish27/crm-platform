@@ -22,6 +22,7 @@ import { NaturalSearchService } from './natural-search.service.js';
     OrganizationsModule,
   ],
   controllers: [DirectoryController, NaturalSearchController],
+  exports: [DirectoryRepository],
   providers: [
     CollaborationTransactions,
     DirectoryRepository,

@@ -62,6 +62,8 @@ Open an active deal to review its **Deal risk** level, contributing factors, and
 
 Open **Workflows → Draft with AI** to turn a plain-language request into an editable CRM rule. [Intelligent workflow automation guide](docs/INTELLIGENT_WORKFLOW_AUTOMATION.md)
 
+Open **Directory → Ask AI assistant** to combine workspace record lookups and reports in one question. [CRM assistant guide](docs/CRM_ASSISTANT.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

@@ -58,6 +58,7 @@ export function getPageTitle(pathname: string) {
     '/integrations': 'Integrations',
     '/workflows/new': 'New workflow',
     '/directory': 'Directory',
+    '/assistant': 'CRM assistant',
     '/activities': 'Activities',
     '/tasks': 'My Tasks',
     '/pipelines': 'Pipelines',

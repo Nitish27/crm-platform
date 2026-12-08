@@ -7,9 +7,11 @@ import { reportOptions } from './reports-api';
 export function ReportTable({
   result,
   limit,
+  truncationLimit = 100,
 }: {
   result: ReportResult;
   limit?: number;
+  truncationLimit?: number;
 }) {
   const rows = result.rows.slice(0, limit);
   const maximums = result.metrics.map((_, column) =>
@@ -65,7 +67,9 @@ export function ReportTable({
         </div>
       )}
       {result.truncated && (
-        <p className="report-note">The report shows up to 100 rows.</p>
+        <p className="report-note">
+          The report shows up to {truncationLimit} rows.
+        </p>
       )}
       {rows.length < result.rows.length && (
         <p className="report-note">
