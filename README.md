@@ -50,6 +50,8 @@ Open **Integrations → Email → Draft with AI** to generate an editable draft 
 
 Open a record’s **Activity timeline** to summarize a pasted conversation and save a reviewed note. [AI conversation summaries guide](docs/AI_CONVERSATION_SUMMARIES.md)
 
+Open a completed Calendar meeting to transcribe a clip or paste a transcript, then review and save its recap. [AI meeting intelligence guide](docs/AI_MEETING_INTELLIGENCE.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

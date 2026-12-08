@@ -444,6 +444,7 @@ model CalendarMeeting {
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
   cancelledAt    DateTime?    @db.Timestamptz(3)
+  recap          Json?
   revision       Int          @default(0)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   contact        Contact?     @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: Cascade)

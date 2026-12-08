@@ -35,7 +35,8 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **4.1 AI Lead Scoring.** Workspace-trained scoring, readiness and explanations, saved scores, and revision-aware refresh. [AI lead scoring](AI_LEAD_SCORING.md)
 - [x] **4.2 AI Email Assistant.** Workspace-enabled drafting, editable review, approved sending, and delivery history. [AI email assistant](AI_EMAIL_ASSISTANT.md)
 - [x] **4.3 AI Conversation Summaries.** Workspace-enabled text summarization, editable review, and approved timeline notes. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)
-- [ ] **4.4 AI Meeting Intelligence.**
+- [x] **4.4 AI Meeting Intelligence.** Audio transcription, editable transcripts and recaps, and approved Calendar records. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
+- [ ] **4.5 AI Sales Recommendations.**
 
 Subsequent scope includes next actions, natural-language search/reports, deal risk, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, observability.
 

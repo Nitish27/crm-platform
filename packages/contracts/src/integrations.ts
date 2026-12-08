@@ -133,6 +133,8 @@ const meetingViewSchema = meetingFields.extend({
   ...crmRevisionInputSchema.shape,
   id: z.uuid(),
   cancelledAt: z.iso.datetime().nullable(),
+  hasRecap: z.boolean().optional(),
+  canDraftRecap: z.boolean().optional(),
 });
 export const meetingResultSchema = z.strictObject({
   meeting: meetingViewSchema,

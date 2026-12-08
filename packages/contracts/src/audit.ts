@@ -79,6 +79,26 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'integration',
   },
+  'integration.meeting_transcription_requested': {
+    label: 'Meeting transcription requested',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.meeting_recap_requested': {
+    label: 'Meeting recap requested',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.meeting_recap_prepared': {
+    label: 'Meeting recap prepared',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.meeting_recap_saved': {
+    label: 'Meeting recap saved',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
   'integration.meeting_saved': {
     label: 'Meeting saved',
     scope: 'workspace',

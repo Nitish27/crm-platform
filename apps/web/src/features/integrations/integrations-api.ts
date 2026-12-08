@@ -4,6 +4,13 @@ import {
   emailTemplateResultSchema,
   integrationsOverviewSchema,
   meetingResultSchema,
+  meetingRecapDraftSchema,
+  meetingRecapSchema,
+  meetingRecapStateSchema,
+  meetingTranscriptResultSchema,
+  type MeetingAudioInput,
+  type MeetingRecapApproval,
+  type MeetingRecapInput,
   queuedEmailResultSchema,
   webhookTargetsSchema,
   type AiEmailDraftInput,
@@ -112,3 +119,46 @@ export const cancelMeeting = (
   );
 export const downloadMeeting = (context: CollaborationContext, id: string) =>
   readBlobApi(meetingPath(context, id) + '/ics', 'text/calendar');
+
+const recapPath = (context: CollaborationContext, id: string) =>
+  meetingPath(context, id) + '/recap';
+export const meetingRecapOptions = (
+  context: CollaborationContext,
+  id: string,
+) =>
+  queryOptions({
+    queryKey: [...key(context), 'meeting-recap', id],
+    queryFn: ({ signal }) =>
+      readApi(recapPath(context, id), meetingRecapStateSchema, signal),
+    retry: false,
+  });
+export const transcribeMeeting = (
+  context: CollaborationContext,
+  id: string,
+  input: MeetingAudioInput,
+) =>
+  authenticatedMutation(
+    recapPath(context, id) + '/transcribe',
+    input,
+    meetingTranscriptResultSchema,
+  );
+export const draftMeetingRecap = (
+  context: CollaborationContext,
+  id: string,
+  input: MeetingRecapInput,
+) =>
+  authenticatedMutation(
+    recapPath(context, id) + '/draft',
+    input,
+    meetingRecapDraftSchema,
+  );
+export const approveMeetingRecap = (
+  context: CollaborationContext,
+  id: string,
+  input: MeetingRecapApproval,
+) =>
+  authenticatedMutation(
+    recapPath(context, id) + '/approve',
+    input,
+    meetingRecapSchema,
+  );

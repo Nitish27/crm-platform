@@ -11,6 +11,8 @@ import {
   EMAIL_DRAFT_PROVIDER,
   OpenAiEmailDraftProvider,
 } from './email-draft-provider.js';
+import { MeetingIntelligenceController } from './meeting-intelligence.controller.js';
+import { MeetingIntelligenceService } from './meeting-intelligence.service.js';
 import { IntegrationsController } from './integrations.controller.js';
 import { IntegrationsService } from './integrations.service.js';
 import { WebhookTargets } from './webhook-targets.js';
@@ -25,10 +27,11 @@ import { WebhookWorker } from './webhook-worker.js';
     MailModule,
     OrganizationsModule,
   ],
-  controllers: [IntegrationsController],
+  controllers: [IntegrationsController, MeetingIntelligenceController],
   providers: [
     CollaborationTransactions,
     IntegrationsService,
+    MeetingIntelligenceService,
     AiEmailService,
     { provide: EMAIL_DRAFT_PROVIDER, useClass: OpenAiEmailDraftProvider },
     WebhookTargets,

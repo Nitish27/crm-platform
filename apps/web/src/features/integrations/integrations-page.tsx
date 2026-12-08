@@ -27,6 +27,7 @@ import {
   webhookTargetsOptions,
 } from './integrations-api';
 import { MeetingEditor } from './meeting-editor';
+import { MeetingRecapDialog } from './meeting-recap-dialog';
 import '../reports/reports.css';
 import './integrations.css';
 
@@ -264,6 +265,9 @@ function CalendarSection({
     null,
   );
   const [cancelling, setCancelling] = useState<MeetingView | null>(null);
+  const [recapId, setRecapId] = useState<string | null>(null);
+  const recapMeeting = meetings.find(({ id }) => id === recapId);
+  const canReadRecap = context.access.permissions.includes('contacts.read');
   const format = useRegionalFormat();
   const client = useQueryClient();
   const canManage = context.access.permissions.includes('integrations.manage');
@@ -326,6 +330,16 @@ function CalendarSection({
                 >
                   Download .ics
                 </Button>
+                {canReadRecap &&
+                  (meeting.hasRecap || meeting.canDraftRecap) && (
+                    <Button
+                      id={'recap-meeting-' + meeting.id}
+                      variant="secondary"
+                      onClick={() => setRecapId(meeting.id)}
+                    >
+                      Meeting recap
+                    </Button>
+                  )}
                 {canManage && !meeting.cancelledAt && (
                   <>
                     <Button
@@ -355,6 +369,13 @@ function CalendarSection({
           context={context}
           original={edit.meeting}
           close={() => setEdit(null)}
+        />
+      )}
+      {recapMeeting && canReadRecap && (
+        <MeetingRecapDialog
+          context={context}
+          meeting={recapMeeting}
+          close={() => setRecapId(null)}
         />
       )}
       {cancelling && (

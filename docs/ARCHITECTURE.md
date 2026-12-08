@@ -113,3 +113,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI conversation summaries
 
 `AiModule` shares the structured text transport between the email assistant and conversation summaries. `ConversationSummariesService` reserves an audited attempt before the provider request, then validates the result and rechecks the record under the workspace lock. The prepared audit ID binds approval to the actor, parent record, and original revision. The approved note uses the same ID, so retries reuse the saved note. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)
+
+## AI meeting intelligence
+
+`MeetingIntelligenceService` checks Calendar scope before and after provider requests. The audio adapter sends a bounded clip using multipart form data. The structured text adapter receives the reviewed transcript. The generation audit records hold meeting identifiers and revisions. The approved recap is stored on the meeting with its own saved timestamp, and approving a recap increments the meeting revision. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)

@@ -6,26 +6,13 @@ import {
   MAX_ATTACHMENT_BYTES,
   type ActivityRecord,
 } from '@crm/contracts';
+import { readBase64File } from '../../app/read-base64-file';
 import { AuthField } from '../auth/auth-field';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { CrmDialog } from '../crm/crm-dialog';
 import { refreshCrm } from '../crm/queries';
 import { uploadActivity } from './api';
-
-function readContent(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () =>
-      reject(new Error('The selected file could not be read.'));
-    reader.onload = () => {
-      if (typeof reader.result !== 'string')
-        reject(new Error('The selected file could not be read.'));
-      else resolve(reader.result.slice(reader.result.indexOf(',') + 1));
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 export function ActivityFileDialog({
   context,
@@ -42,7 +29,7 @@ export function ActivityFileDialog({
     mutationFn: async (selected: File) => {
       if (!selected.size || selected.size > MAX_ATTACHMENT_BYTES)
         throw new Error('Choose a file between 1 byte and 1 MiB.');
-      const content = await readContent(selected);
+      const content = await readBase64File(selected);
       return uploadActivity(context, { record, name: selected.name, content });
     },
     onSuccess: () => refreshCrm(client, context),
