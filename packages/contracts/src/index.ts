@@ -36,6 +36,7 @@ export * from './conversation-summary';
 export * from './meeting-intelligence';
 export * from './directory';
 export * from './sales';
+export * from './sales-recommendations';
 export * from './workflows';
 export * from './reporting';
 export * from './integrations';

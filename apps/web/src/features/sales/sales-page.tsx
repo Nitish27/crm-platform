@@ -15,6 +15,7 @@ import {
   type CollaborationContext,
 } from '../collaboration/collaboration-access';
 import { salesReportOptions } from './sales-api';
+import { SalesRecommendations } from './sales-recommendations';
 import { SalesMetrics, StageReport } from './sales-report';
 import { TargetEditor } from './target-editor';
 import './sales.css';
@@ -134,6 +135,11 @@ function SalesDashboard({ context }: { context: CollaborationContext }) {
                 ? () => setEditor({ target: report.data.target, period })
                 : undefined
             }
+          />
+          <SalesRecommendations
+            key={period.month + ':' + period.currency}
+            context={context}
+            period={period}
           />
           <StageReport report={report.data} />
         </>

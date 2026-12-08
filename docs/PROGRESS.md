@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.4** on `feat/ai-meeting-intelligence`, based on `feat/ai-conversation-summaries`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.5** on `feat/ai-sales-recommendations`, based on `feat/ai-meeting-intelligence`. Milestone 4.4 is published at `96942a9`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.5
+
+The Sales dashboard offers ranked follow-ups for open deals, grounded in visible facts such as overdue close dates, missing amounts, and overdue tasks. Members can open the deal or edit and save a follow-up task. The provider receives temporary references and signal codes. Generation is restricted to approved workspaces and uses a separate workspace budget. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 148 integration tests passed. The integration checks verified candidate privacy, workspace and activity grants, model response validation, usage limits, and a deal closing during generation. The provider request was verified with HTTP fixtures. The existing 25 migrations required no changes.
+
+All 154 desktop and mobile browser regression cases passed. Eight focused development and eight production-preview browser cases also passed, covering filter changes, narrow layouts, the deal link, and an edited follow-up saved to the real timeline. The Sales route, API proxy, and both recommendation OpenAPI operations passed smoke checks.
 
 ## Milestone 4.4
 
@@ -167,7 +175,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.5 AI Sales Recommendations**, pending explicit authorization.
+4. The next roadmap milestone is **4.6 Natural Language CRM Search**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

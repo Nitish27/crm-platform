@@ -117,3 +117,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## AI meeting intelligence
 
 `MeetingIntelligenceService` checks Calendar scope before and after provider requests. The audio adapter sends a bounded clip using multipart form data. The structured text adapter receives the reviewed transcript. The generation audit records hold meeting identifiers and revisions. The approved recap is stored on the meeting with its own saved timestamp, and approving a recap increments the meeting revision. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
+
+## AI sales recommendations
+
+`SalesRecommendationsService` applies workspace authorization and selects a bounded set of open deals with CRM follow-up signals. The structured text adapter ranks request-local references and signal codes. The service verifies the selected pairs and rereads current permissions, deal revisions, and signal eligibility before presenting results. Generation records a workspace audit event. Follow-up drafts use the standard Activities flow for editing and saving. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)

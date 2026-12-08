@@ -63,6 +63,7 @@
 
 .sales-metrics > div,
 .sales-target,
+.sales-recommendations,
 .sales-stage-report {
   padding: clamp(14px, 2.5vw, 22px);
   border: 1px solid var(--border);
@@ -132,4 +133,43 @@
 
 .sales-no-deals {
   margin-bottom: 0;
+}
+
+.sales-recommendations {
+  margin-top: 12px;
+}
+
+.sales-recommendations-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.sales-recommendation-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin-bottom: 0;
+  list-style-position: inside;
+}
+
+.sales-recommendation-list li {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sales-recommendation-list h3 {
+  display: inline;
+  font-size: 1rem;
+}
+
+.sales-recommendation-list a {
+  display: block;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
