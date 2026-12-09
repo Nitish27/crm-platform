@@ -1,0 +1,164 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import type {
+  OrganizationCreation,
+  OrganizationDirectory,
+  OrganizationDirectoryQuery,
+} from '@crm/contracts';
+import { Prisma } from '../generated/prisma/client.js';
+import { DatabaseService } from '../infrastructure/database.service.js';
+import {
+  SessionService,
+  type SessionContext,
+} from '../auth/session.service.js';
+import { SESSION_IDLE_MS } from '../auth/auth-cookies.js';
+import { lockAccount } from '../auth/auth-transactions.js';
+import { AuthError } from '../auth/auth-error.js';
+import {
+  OrganizationsRepository,
+  presentOrganization,
+} from './organizations.repository.js';
+import { OrganizationError } from './organization-error.js';
+
+@Injectable()
+export class OrganizationsService {
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(OrganizationsRepository)
+    private readonly repository: OrganizationsRepository,
+    @Inject(SessionService) private readonly sessions: SessionService,
+  ) {}
+
+  async directory(
+    context: SessionContext,
+    query: OrganizationDirectoryQuery,
+  ): Promise<OrganizationDirectory> {
+    const [directory, active] = await Promise.all([
+      this.repository.directory(context.userId, query),
+      context.activeOrganizationId
+        ? this.repository.membership(
+            context.userId,
+            context.activeOrganizationId,
+          )
+        : null,
+    ]);
+    if (context.activeOrganizationId && !active)
+      await this.database.client.session.updateMany({
+        where: {
+          id: context.id,
+          userId: context.userId,
+          activeOrganizationId: context.activeOrganizationId,
+        },
+        data: { activeOrganizationId: null },
+      });
+    return {
+      ...directory,
+      activeOrganization: active ? presentOrganization(active) : null,
+    };
+  }
+
+  private async select(
+    tx: Prisma.TransactionClient,
+    context: SessionContext,
+    organizationId: string,
+  ) {
+    const now = new Date();
+    const result = await tx.session.updateMany({
+      where: {
+        id: context.id,
+        userId: context.userId,
+        revokedAt: null,
+        expiresAt: { gt: now },
+        lastSeenAt: { gt: new Date(now.getTime() - SESSION_IDLE_MS) },
+      },
+      data: { activeOrganizationId: organizationId },
+    });
+    if (result.count !== 1) throw new AuthError('AUTH_REQUIRED');
+  }
+
+  async create(context: SessionContext, input: OrganizationCreation) {
+    const requestHash = createHash('sha256')
+      .update(JSON.stringify([input.name, input.slug, input.timeZone]))
+      .digest('hex');
+    try {
+      return await this.database.client.$transaction(async (tx) => {
+        await lockAccount(tx, context.userId);
+        await this.sessions.assertActive(tx, context);
+        const previous = await tx.organizationCreation.findUnique({
+          where: {
+            userId_requestKey: {
+              userId: context.userId,
+              requestKey: input.requestKey,
+            },
+          },
+        });
+        if (previous) {
+          if (previous.requestHash !== requestHash)
+            throw new OrganizationError('REQUEST_CONFLICT');
+          const member = await tx.organizationMembership.findFirst({
+            where: {
+              userId: context.userId,
+              organizationId: previous.organizationId,
+            },
+            include: { organization: true, role: true },
+          });
+          if (!member) throw new NotFoundException();
+          await this.select(tx, context, member.organizationId);
+          return { organization: presentOrganization(member) };
+        }
+        const organization = await tx.organization.create({
+          data: { name: input.name, slug: input.slug },
+        });
+        const role = await tx.role.create({
+          data: {
+            organizationId: organization.id,
+            key: 'OWNER',
+            name: 'Owner',
+          },
+        });
+        const member = await tx.organizationMembership.create({
+          data: {
+            organizationId: organization.id,
+            userId: context.userId,
+            roleId: role.id,
+          },
+          include: { organization: true, role: true },
+        });
+        await tx.organizationSetting.create({
+          data: { organizationId: organization.id, timeZone: input.timeZone },
+        });
+        await tx.organizationCreation.create({
+          data: {
+            userId: context.userId,
+            organizationId: organization.id,
+            requestKey: input.requestKey,
+            requestHash,
+          },
+        });
+        await this.select(tx, context, organization.id);
+        return { organization: presentOrganization(member) };
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      )
+        throw new OrganizationError('SLUG_UNAVAILABLE');
+      throw error;
+    }
+  }
+
+  async switch(context: SessionContext, organizationId: string) {
+    return this.database.client.$transaction(async (tx) => {
+      await lockAccount(tx, context.userId);
+      await this.sessions.assertActive(tx, context);
+      const member = await tx.organizationMembership.findFirst({
+        where: { userId: context.userId, organizationId },
+        include: { organization: true, role: true },
+      });
+      if (!member) throw new NotFoundException();
+      await this.select(tx, context, organizationId);
+      return { activeOrganization: presentOrganization(member) };
+    });
+  }
+}

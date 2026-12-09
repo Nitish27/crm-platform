@@ -5,6 +5,7 @@ import { ConfigModule } from './config/config.module.js';
 import { APP_CONFIG, type AppConfig } from './config/environment.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { OrganizationsModule } from './organizations/organizations.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { AuthModule } from './auth/auth.module.js';
     }),
     HealthModule,
     AuthModule,
+    OrganizationsModule,
   ],
 })
 export class AppModule {}

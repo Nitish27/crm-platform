@@ -8,6 +8,7 @@ import { ThemeProvider } from './features/appearance/theme-provider';
 import { ToastViewport } from './app/components/toast-viewport';
 import { queryClient } from './app/query-client';
 import { AuthSynchronization } from './features/auth/auth-synchronization';
+import { OrganizationSynchronization } from './features/organizations/organization-synchronization';
 import '@fontsource-variable/geist';
 import './styles.css';
 
@@ -20,6 +21,7 @@ createRoot(root).render(
       <TooltipProvider delayDuration={250}>
         <QueryClientProvider client={queryClient}>
           <AuthSynchronization />
+          <OrganizationSynchronization />
           <RouterProvider router={router} />
           <ToastViewport />
         </QueryClientProvider>

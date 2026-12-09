@@ -1,11 +1,11 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   authSessionSchema,
-  authProblemSchema,
+  apiProblemSchema,
   successSchema,
   sessionListSchema,
   type AuthSession,
-  type AuthErrorCode,
+  type ApiErrorCode,
   type Login,
   type Registration,
 } from '@crm/contracts';
@@ -16,7 +16,7 @@ export class AuthApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
-    readonly code?: AuthErrorCode,
+    readonly code?: ApiErrorCode,
     readonly fields?: Record<string, string>,
   ) {
     super(message);
@@ -28,10 +28,11 @@ async function readResponse<T>(
 ): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const problem = authProblemSchema.safeParse(body);
+    const problem = apiProblemSchema.safeParse(body);
     if (problem.success) {
       if (problem.data.code === 'AUTH_REQUIRED') {
         queryClient.removeQueries({ queryKey: ['account'] });
+        clearWorkspaceCache();
         queryClient.setQueryData<AuthSession>(
           ['auth', 'session'],
           (previous) =>
@@ -46,7 +47,9 @@ async function readResponse<T>(
       );
     }
     throw new AuthApiError(
-      'Account services are temporarily unavailable. Please try again.',
+      response.status === 404
+        ? 'This item is unavailable or your access has changed.'
+        : 'Services are temporarily unavailable. Please try again.',
       response.status,
     );
   }
@@ -58,17 +61,42 @@ async function readResponse<T>(
     );
   return parsed.data;
 }
-async function fetchAccount(path: string, options?: RequestInit) {
+async function fetchApi(path: string, options?: RequestInit) {
   try {
-    return await fetch(`/api/v1/auth/${path}`, {
+    return await fetch(`/api/v1/${path}`, {
       credentials: 'same-origin',
       ...options,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError')
+      throw error;
     throw new AuthApiError(
-      'Unable to reach account services. Check your connection and try again.',
+      path.startsWith('auth/')
+        ? 'Unable to reach account services. Check your connection and try again.'
+        : 'Unable to reach services. Check your connection and try again.',
       0,
     );
+  }
+}
+export async function readApi<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  return readResponse(
+    await fetchApi(path, {
+      ...(signal ? { signal } : {}),
+      headers: { Accept: 'application/json' },
+    }),
+    schema,
+  );
+}
+const fetchAccount = (path: string, options?: RequestInit) =>
+  fetchApi(`auth/${path}`, options);
+export function clearWorkspaceCache(): void {
+  for (const key of ['organizations', 'tenant']) {
+    void queryClient.cancelQueries({ queryKey: [key] });
+    queryClient.removeQueries({ queryKey: [key] });
   }
 }
 export async function getAuthSession(
@@ -98,6 +126,7 @@ export function announceAuthChange(): void {
   channel.close();
 }
 export function clearAuthSession(): void {
+  clearWorkspaceCache();
   queryClient.removeQueries({ queryKey: ['account'] });
   queryClient.setQueryData<AuthSession>(
     authSessionOptions.queryKey,
@@ -107,7 +136,7 @@ export function clearAuthSession(): void {
   announceAuthChange();
   void queryClient.invalidateQueries({ queryKey: authSessionOptions.queryKey });
 }
-async function mutate<T>(
+export async function authenticatedMutation<T>(
   path: string,
   body: object,
   schema: z.ZodType<T>,
@@ -118,7 +147,7 @@ async function mutate<T>(
       ...authSessionOptions,
       staleTime: 0,
     });
-    const response = await fetchAccount(path, {
+    const response = await fetchApi(path, {
       method,
       headers: {
         Accept: 'application/json',
@@ -140,10 +169,17 @@ async function mutate<T>(
   }
   throw new AuthApiError('Refresh the page and try again.', 403, 'CSRF_FAILED');
 }
+const mutate = <T>(
+  path: string,
+  body: object,
+  schema: z.ZodType<T>,
+  method = 'POST',
+) => authenticatedMutation(`auth/${path}`, body, schema, method);
 export const register = (input: Registration) =>
   mutate('register', input, successSchema);
 export async function login(input: Login): Promise<AuthSession> {
   const value = await mutate('login', input, authSessionSchema);
+  clearWorkspaceCache();
   queryClient.removeQueries({ queryKey: ['account'] });
   queryClient.setQueryData(authSessionOptions.queryKey, value);
   announceAuthChange();

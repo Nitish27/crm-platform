@@ -4,8 +4,7 @@ module.exports = {
   testMatch: ['**/*.spec.ts'],
   testPathIgnorePatterns: [
     '/node_modules/',
-    '/test/database.integration.spec.ts',
-    '/test/auth.integration.spec.ts',
+    '/test/.*\\.integration\\.spec\\.ts$',
   ],
   extensionsToTreatAsEsm: ['.ts'],
   transform: {

@@ -21,6 +21,17 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: connection }),
 });
 try {
+  const creations = await db.organizationCreation.findMany({
+    where: {
+      user: { email: { startsWith: 'e2e-', endsWith: `-${run}@example.test` } },
+    },
+    select: { organizationId: true },
+  });
+  const organizationIds = creations.map((creation) => creation.organizationId);
+  await db.organizationMembership.deleteMany({
+    where: { organizationId: { in: organizationIds } },
+  });
+  await db.organization.deleteMany({ where: { id: { in: organizationIds } } });
   await db.user.deleteMany({
     where: { email: { startsWith: 'e2e-', endsWith: `-${run}@example.test` } },
   });

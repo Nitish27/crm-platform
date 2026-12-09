@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, DropdownMenu, Skeleton, toast } from '@crm/ui';
-import { LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { Building2, LogIn, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import { authSessionOptions, logout } from '../../features/auth/api';
 
 export function AccountMenu() {
@@ -43,6 +43,18 @@ export function AccountMenu() {
             <span>{auth.data.user.email}</span>
           </DropdownMenu.Label>
           <DropdownMenu.Separator className="account-menu-separator" />
+          <DropdownMenu.Item asChild className="ui-menu-item">
+            <Link to="/workspace">
+              <Building2 size={16} aria-hidden="true" />
+              Workspace home
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className="ui-menu-item">
+            <Link to="/workspaces">
+              <Building2 size={16} aria-hidden="true" />
+              Your workspaces
+            </Link>
+          </DropdownMenu.Item>
           <DropdownMenu.Item asChild className="ui-menu-item">
             <Link to="/settings/security">
               <ShieldCheck size={16} aria-hidden="true" />

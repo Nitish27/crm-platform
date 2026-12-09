@@ -27,9 +27,52 @@ const overviewRoute = createRoute({
   path: '/',
   component: FoundationPage,
 });
+async function requireAccount() {
+  const session = await queryClient.fetchQuery({
+    ...authSessionOptions,
+    staleTime: 0,
+  });
+  if (!session.user) throw redirect({ to: '/sign-in' });
+}
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     overviewRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workspace',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/organizations/workspace-page'),
+        'WorkspacePage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workspaces',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/organizations/workspaces-page'),
+        'WorkspacesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workspaces/new',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/organizations/onboarding-page'),
+        'OnboardingPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/onboarding',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/organizations/onboarding-page'),
+        'OnboardingPage',
+      ),
+    }),
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/sign-in',

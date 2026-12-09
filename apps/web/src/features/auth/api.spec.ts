@@ -23,6 +23,10 @@ it('clears account state once logout succeeds even if the next connection fails'
     csrfToken: `${'a'.repeat(64)}.${'b'.repeat(64)}`,
   };
   queryClient.setQueryData(authSessionOptions.queryKey, view);
+  queryClient.setQueryData(['organizations', view.user.id], { private: true });
+  queryClient.setQueryData(['tenant', view.user.id, 'workspace-a'], {
+    private: true,
+  });
   vi.stubGlobal(
     'fetch',
     vi
@@ -40,6 +44,12 @@ it('clears account state once logout succeeds even if the next connection fails'
     queryClient.getQueryData<{ user: unknown }>(authSessionOptions.queryKey)
       ?.user,
   ).toBeNull();
+  expect(
+    queryClient.getQueryData(['organizations', view.user.id]),
+  ).toBeUndefined();
+  expect(
+    queryClient.getQueryData(['tenant', view.user.id, 'workspace-a']),
+  ).toBeUndefined();
 });
 it('rejects authentication data that exposes unexpected credential fields', async () => {
   vi.stubGlobal(

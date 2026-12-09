@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export * from './auth';
+export * from './organizations';
 
 export const livenessSchema = z.object({
   status: z.literal('ok'),

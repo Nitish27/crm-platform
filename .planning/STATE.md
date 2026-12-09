@@ -1,11 +1,12 @@
 # Execution state
 
 - Current phase: 1, SaaS foundation; phase as a whole remains in progress.
-- Completed plans: `plans/01-01-PLAN.md` (repository/infrastructure), `plans/01-02-PLAN.md` (design system/shell), and `plans/01-03-PLAN.md` (authentication). All tasks locally verified.
-- Authentication delivers real registration/verification/resend, login/logout, password recovery, secure cookie sessions, CSRF/Redis throttling, protected account-security/session UI, cross-tab state changes, and encrypted durable local email delivery.
-- Verification: 30 API/web unit/HTTP tests, 16 real PostgreSQL integration cases, and 64 desktop/mobile browser cases passing in each of development and production-preview modes. Frozen installation, builds, type checks, lint, schema/migration checks, zero-advisory dependency scan, automated accessibility, screenshots and development smoke pass; final formatting/whitespace checked at handoff.
-- Stable branch: `feat/authentication`. Detailed handoff: `docs/PROGRESS.md`, `docs/AUTHENTICATION.md`, `docs/AUTHENTICATION_REVIEW.md`, and `plans/01-03-SUMMARY.md`.
-- Temporary app servers stopped after checks; local PostgreSQL/Redis/Mailpit remain running. Tests use isolated `_test` databases and remove only their generated records.
-- Next: milestone 1.4, tenancy/onboarding, on the user's instruction. Account authentication does not implement tenant membership or permissions; new cookie-authenticated mutations must reuse Origin/CSRF protection.
-- Pending: organizations, scoped repositories, RBAC/invitations/teams, customer workspace/settings/audit, release validation, CRM and later phases. No deployment or remote push occurred.
-- External decisions: brand/domain, remote repository, production hosting/provider budget. Production TLS/proxy/SMTP and manual accessibility remain unverified.
+- Completed plans: `plans/01-01-PLAN.md` (repository/infrastructure), `plans/01-02-PLAN.md` (design system/shell), `plans/01-03-PLAN.md` (authentication), and `plans/01-04-PLAN.md` (tenancy/onboarding). Locally verified.
+- Milestone 1.4 adds atomic retry-safe organization/Owner/settings creation, membership-derived tenant context, scoped reads, bounded/searchable directory, session-local switching, two-step onboarding, real initial workspace home and cache/cross-tab isolation.
+- Verification: 34 API/web unit/HTTP tests, 28 real PostgreSQL integration cases and 78 desktop/mobile browser cases passing in each of development and production-preview modes. Frozen offline install, lint/types/build, schema/additive migrations, zero-advisory dependency scan, tested automated accessibility/screenshots, formatting/whitespace and real development startup passed.
+- Stable branch: `feat/tenancy-onboarding`. Handoff: `docs/PROGRESS.md`, `docs/TENANCY.md`, `docs/TENANCY_REVIEW.md`, ADR 0004 and `plans/01-04-SUMMARY.md`.
+- Temporary application/browser servers stopped. Local PostgreSQL/Redis/Mailpit remain running. Test runners require isolated `_test` databases; cleanup removes only generated records from its own run.
+- Next: **1.5 — Roles, permissions and teams**, when requested. Only necessary Owner bootstrap exists; full permissions, invitation/member/team administration and last-owner rules remain pending.
+- Preserve `organizationId`, membership-derived context, repository predicates, compound constraints, Origin/CSRF, passive idle rules, scoped keys and cancellation on context/auth changes. Selected organization never grants access.
+- Pending: 1.5–1.7, complete settings/audit/home, CRM and later phases. No deployment, paid resource or remote push occurred. Phase 2 requires explicit user approval.
+- External decisions: brand/domain, remote repository and production hosting/provider budget. Production transport/SMTP, backup/restore and manual screen-reader checks remain unverified.

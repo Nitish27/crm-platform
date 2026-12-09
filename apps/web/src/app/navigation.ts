@@ -29,6 +29,10 @@ export function getPageTitle(pathname: string) {
     '/forgot-password': 'Forgot password',
     '/reset-password': 'Reset password',
     '/settings/security': 'Account security',
+    '/workspace': 'Workspace home',
+    '/workspaces': 'All workspaces',
+    '/workspaces/new': 'New workspace',
+    '/onboarding': 'Create workspace',
   };
   return (
     accountTitles[pathname] ??

@@ -6,6 +6,7 @@ import { getPageTitle } from '../navigation';
 import { MobileNavigation } from './mobile-navigation';
 import { ThemeMenu } from './theme-menu';
 import { AccountMenu } from './account-menu';
+import { WorkspaceSwitcher } from '../../features/organizations/workspace-switcher';
 
 export function ShellTopbar() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -15,7 +16,7 @@ export function ShellTopbar() {
       <div className="shell-location">
         <MobileNavigation />
         <nav aria-label="Breadcrumb">
-          <span>Workspace</span>
+          <WorkspaceSwitcher />
           <ChevronRight size={14} aria-hidden="true" />
           <span aria-current="page">{getPageTitle(pathname)}</span>
         </nav>

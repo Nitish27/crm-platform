@@ -8,7 +8,19 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
   for (const issue of result.error.issues) {
     const field = String(issue.path[0] ?? '');
     if (
-      ['name', 'email', 'password', 'token'].includes(field) &&
+      [
+        'name',
+        'email',
+        'password',
+        'token',
+        'slug',
+        'timeZone',
+        'requestKey',
+        'organizationId',
+        'q',
+        'cursor',
+        'limit',
+      ].includes(field) &&
       !fields[field]
     )
       fields[field] =
