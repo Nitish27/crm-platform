@@ -41,6 +41,9 @@ Each organization owns five fixed roles and their database-backed `RolePermissio
 | `deals.delete`        | Yes   | Yes   | —       | —      | —      |
 | `pipelines.read`      | Yes   | Yes   | Yes     | Yes    | Yes    |
 | `pipelines.manage`    | Yes   | Yes   | Yes     | —      | —      |
+| `activities.read`     | Yes   | Yes   | Yes     | Yes    | Yes    |
+| `activities.write`    | Yes   | Yes   | Yes     | Yes    | —      |
+| `activities.delete`   | Yes   | Yes   | —       | —      | —      |
 
 Members can create and update CRM records and convert qualified leads. Viewers can read CRM records. Owners, Admins, and Managers can reassign records when they also have update access to the resource. [Leads and ownership](LEADS.md) Related data requires read access to its own record type. CRM endpoint permissions are documented in the [directory guide](CRM_DIRECTORY.md). `roles.manage` controls privileged ownership/Admin assignment within the central assignment policy.
 
@@ -111,3 +114,5 @@ Apply the three additive 1.5 migrations with `pnpm db:migrate`; never reset a da
 [Progress](PROGRESS.md) records actual checks and [Authorization review](AUTHORIZATION_REVIEW.md) records boundaries and findings. Settings/audit writes/history are documented in [Settings and audit](SETTINGS_AUDIT.md). Custom roles, retention and cleanup, RLS and production transport remain open. [Release validation](RELEASE_VALIDATION.md) records the completed Phase 1 local checks.
 
 [Deals and pipelines](DEALS_PIPELINES.md) describes the permissions for viewing, moving and assigning deals and configuring stages.
+
+[Activities](ACTIVITIES.md) documents activity and attachment grants and the required parent-record access.

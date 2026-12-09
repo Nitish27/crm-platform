@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Building2,
   ContactRound,
+  ListTodo,
+  Activity,
   UserRoundSearch,
   Kanban,
   ListOrdered,
@@ -37,6 +39,20 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'activities.read' as const,
+      to: '/tasks' as const,
+      title: 'My Tasks',
+      command: 'Go to my tasks',
+      icon: ListTodo,
+    },
+    {
+      permission: 'activities.read' as const,
+      to: '/activities' as const,
+      title: 'Activities',
+      command: 'Go to activities',
+      icon: Activity,
+    },
     {
       permission: 'deals.read' as const,
       to: '/deals' as const,

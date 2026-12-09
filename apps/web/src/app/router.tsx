@@ -40,6 +40,24 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/activities',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/activities/activities-page'),
+        'ActivitiesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/tasks',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/activities/activities-page'),
+        'MyTasksPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/deals',
       validateSearch: (
         search: Record<string, unknown>,

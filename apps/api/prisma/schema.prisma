@@ -30,6 +30,13 @@ enum DealStageKind {
   LOST
 }
 
+enum RecordActivityKind {
+  NOTE
+  TASK
+  TAG
+  FILE
+}
+
 enum Theme {
   SYSTEM
   LIGHT
@@ -79,24 +86,25 @@ model MailDelivery {
 }
 
 model Organization {
-  id             String                   @id @default(uuid()) @db.Uuid
-  name           String                   @db.VarChar(120)
-  slug           String                   @unique @db.VarChar(80)
-  createdAt      DateTime                 @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime                 @updatedAt @db.Timestamptz(3)
-  memberships    OrganizationMembership[]
-  roles          Role[]
-  teams          Team[]
-  invitations    Invitation[]
-  setting        OrganizationSetting?
-  auditLogs      AuditLog[]
-  activeSessions Session[]
-  creationRecord OrganizationCreation?
-  companies      Company[]
-  contacts       Contact[]
-  leads          Lead[]
-  salesPipelines SalesPipeline[]
-  deals          Deal[]
+  id               String                   @id @default(uuid()) @db.Uuid
+  name             String                   @db.VarChar(120)
+  slug             String                   @unique @db.VarChar(80)
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                 @updatedAt @db.Timestamptz(3)
+  memberships      OrganizationMembership[]
+  roles            Role[]
+  teams            Team[]
+  invitations      Invitation[]
+  setting          OrganizationSetting?
+  auditLogs        AuditLog[]
+  activeSessions   Session[]
+  creationRecord   OrganizationCreation?
+  companies        Company[]
+  contacts         Contact[]
+  leads            Lead[]
+  salesPipelines   SalesPipeline[]
+  deals            Deal[]
+  recordActivities RecordActivity[]
 }
 
 model Company {
@@ -115,6 +123,8 @@ model Company {
   convertedLeads    Lead[]                  @relation("ConvertedCompany")
 
   deals Deal[]
+
+  recordActivities RecordActivity[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -140,6 +150,8 @@ model Contact {
   convertedLeads    Lead[]                  @relation("ConvertedContact")
 
   deals Deal[]
+
+  recordActivities RecordActivity[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -169,6 +181,8 @@ model Lead {
   ownerMembership    OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
   convertedContact   Contact?                @relation("ConvertedContact", fields: [organizationId, convertedContactId], references: [organizationId, id], onDelete: NoAction)
   convertedCompany   Company?                @relation("ConvertedCompany", fields: [organizationId, convertedCompanyId], references: [organizationId, id], onDelete: NoAction)
+
+  recordActivities RecordActivity[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -229,12 +243,57 @@ model Deal {
   contact           Contact?                @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: NoAction)
   company           Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
 
+  recordActivities RecordActivity[]
+
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
   @@index([organizationId, pipelineId, stageId, createdAt, id])
   @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, contactId])
   @@index([organizationId, companyId])
+}
+
+model RecordActivity {
+  id                   String                  @id @default(uuid()) @db.Uuid
+  organizationId       String                  @db.Uuid
+  leadId               String?                 @db.Uuid
+  contactId            String?                 @db.Uuid
+  companyId            String?                 @db.Uuid
+  dealId               String?                 @db.Uuid
+  assigneeMembershipId String?                 @db.Uuid
+  kind                 RecordActivityKind
+  title                String                  @db.VarChar(140)
+  body                 String                  @default("") @db.VarChar(8000)
+  dueDate              DateTime?               @db.Date
+  completedAt          DateTime?               @db.Timestamptz(3)
+  revision             Int                     @default(0)
+  createdAt            DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime                @updatedAt @db.Timestamptz(3)
+  organization         Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead                 Lead?                   @relation(fields: [organizationId, leadId], references: [organizationId, id], onDelete: Cascade)
+  contact              Contact?                @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: Cascade)
+  company              Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade)
+  deal                 Deal?                   @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Cascade)
+  assigneeMembership   OrganizationMembership? @relation(fields: [organizationId, assigneeMembershipId], references: [organizationId, id], onDelete: NoAction)
+  file                 ActivityAttachment?
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, assigneeMembershipId, kind, dueDate])
+  @@index([organizationId, leadId, createdAt, id])
+  @@index([organizationId, contactId, createdAt, id])
+  @@index([organizationId, companyId, createdAt, id])
+  @@index([organizationId, dealId, createdAt, id])
+}
+
+model ActivityAttachment {
+  organizationId String         @db.Uuid
+  activityId     String         @db.Uuid
+  size           Int
+  content        Bytes
+  activity       RecordActivity @relation(fields: [organizationId, activityId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([organizationId, activityId])
 }
 
 model OrganizationMembership {
@@ -256,6 +315,8 @@ model OrganizationMembership {
   ownedCompanies       Company[]
 
   ownedDeals Deal[]
+
+  assignedActivities RecordActivity[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])

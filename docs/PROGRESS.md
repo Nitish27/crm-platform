@@ -5,9 +5,9 @@ Updated 2026-12-01 (Asia/Kolkata).
 ## Current state
 
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
-- Phase **2 — Core CRM** includes **2.1 Contacts and Companies**, **2.2 Leads and record ownership**, and **2.3 Deals and pipelines**.
+- Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, and **2.4 Activities**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- The current local branch is `feat/crm-deals-pipelines`, based on `feat/crm-leads-ownership`.
+- The current local branch is `feat/crm-activities`, based on `feat/crm-deals-pipelines`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 2.4
+
+Lead, contact, company, and deal details have searchable, paged activity timelines. Users can add and edit notes and tasks, tag records, and upload or download supported attachments. My Tasks shows the current member's assigned work by status. The workspace feed repeats the parent-record permission for every row and download. Activity changes use revision checks and audit entries with generic labels. [Activities](ACTIVITIES.md)
+
+The additive local migration preserved CRM record counts and backfilled the five default role mappings. A repeat applied zero migrations. A fresh disposable database applied all 16 migrations and verified the one-parent activity constraint. Local startup exposed all six Activities OpenAPI operations with the expected authentication and CSRF responses.
+
+Lint, type checking, Prisma validation, and production builds passed. All 43 unit/HTTP tests, 104 database integration tests, 128 full development browser cases, and 20 focused production-preview cases passed. The browser checks covered Viewer access, editing notes, removing tags, task completion and reopening, exact download bytes, keyboard focus, and both themes at 320 pixels.
 
 ## Milestone 2.3
 
@@ -73,14 +81,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Activities, search extensions, imports, and duplicate management remain in Phase 2. Billing, AI and enterprise identity remain later work.
+- Directory extensions, imports, and duplicate management remain in Phase 2. Billing, AI and enterprise identity remain later work.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Deals or Pipelines.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open a CRM record, Activities, or My Tasks.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. Continue with **2.4 Activities**.
+4. Continue with **2.5 Directory extensions**.
 
 ## Git publication — 2026-12-01
 

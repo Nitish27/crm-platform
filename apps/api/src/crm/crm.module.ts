@@ -23,6 +23,10 @@ import { DealsRepository } from './deals.repository.js';
 import { PipelinesController } from './pipelines.controller.js';
 import { PipelinesService } from './pipelines.service.js';
 
+import { ActivitiesController } from '../activities/activities.controller.js';
+import { ActivitiesRepository } from '../activities/activities.repository.js';
+import { ActivitiesService } from '../activities/activities.service.js';
+
 @Module({
   imports: [
     InfrastructureModule,
@@ -37,6 +41,7 @@ import { PipelinesService } from './pipelines.service.js';
     RecordAssignmentController,
     DealsController,
     PipelinesController,
+    ActivitiesController,
   ],
   providers: [
     CollaborationTransactions,
@@ -50,6 +55,8 @@ import { PipelinesService } from './pipelines.service.js';
     DealsRepository,
     DealsService,
     PipelinesService,
+    ActivitiesRepository,
+    ActivitiesService,
   ],
 })
 export class CrmModule {}
