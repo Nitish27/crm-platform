@@ -41,11 +41,21 @@ These constraints reject cross-organization references even when the referenced 
 
 ## Identity and deletion
 
-Session, verification, and reset tokens are generated/hashed/consumed by the authentication module. Session/email credentials are SHA-256 digests in their token columns; passwords use salted Argon2id. Invitation operations remain in milestone 1.5. Expiry and user indexes support cleanup and active-session queries.
+Session, verification, and reset tokens are generated/hashed/consumed by the authentication module. Session/email credentials are SHA-256 digests in their token columns; passwords use salted Argon2id. Milestone 1.5 invitations use hashed, expiring single-use secrets with verified recipient/current inviter checks. Expiry and user indexes support cleanup and active-session queries.
 
 Milestone 1.3's additive `MailDelivery` migration provides a user-owned transactional outbox. Pending delivery content is encrypted with AES-256-GCM and erased after SMTP acceptance. Sent/next-attempt and user/kind indexes support leasing/retries and account-token replacement. A nonnegative-attempt constraint protects the retry counter. Account row locks plus conditional token updates serialize login/reset/verification and enforce single use. No tenant-schema constraints were changed.
 
 Identity child records cascade when their user is deleted. Memberships and invitations restrict role deletion; team memberships cascade on removal of the associated membership/team. An invitation's inviter membership is restricted: membership removal must revoke/delete dependent invitations transactionally before removal. Audit actors are nullable so user deletion can preserve organization history. Organization deletion requires its eventual explicit product/retention policy; no deletion API is implemented.
+
+## Authorization and collaboration migrations
+
+`202611270003_authorization_roles` inserts the eleven consumed permissions and backfills all five organization roles/grants without replacing existing role or membership IDs. New organization bootstrap uses the same mappings. Role definitions are fixed; no custom-role editing API exists.
+
+`202611270004_invitation_delivery_scope` adds optional organization/invitation/token-generation scope to `MailDelivery`, a compound invitation foreign key with cascading deletion and an all-or-none check. Account mail stays unscoped; invitation mail retains the sender as its user owner. Pending encrypted payloads are erased after successful SMTP or rejected job authorization; token credential columns contain digests. It also adds member/invitation directory indexes.
+
+`202611270005_team_directory_indexes` adds `(organizationId, createdAt, id)` on teams and `(organizationId, teamId, createdAt, id)` on assignments. Lists are bounded and cursors are scope/search checked. Substring search still uses ordinary case-insensitive predicates; trigram/full-text indexing should be based on measured scale rather than assumed here.
+
+Collaboration mutations lock the acting account then organization and recheck session/current permissions. Last-owner counts, member changes, invitation consumption and team mutations serialize on that organization row. Removal clears scoped selections and team assignments, invalidating inviter-dependent links first. Teams confer no grants. [Authorization](AUTHORIZATION.md) describes the complete rules.
 
 ## Migrations and seeds
 
@@ -53,4 +63,4 @@ Identity child records cascade when their user is deleted. Memberships and invit
 
 Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.
 
-Browser cleanup identifies organizations through creation records owned by the current run's generated users, removes only those memberships/organizations, then removes those users. Integration tests track their own IDs. No database reset is required.
+Browser cleanup identifies organizations through creation records owned by the current run's generated users, removes only their invitations/memberships/organizations, then removes those users. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.

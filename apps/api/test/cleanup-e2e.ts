@@ -28,6 +28,9 @@ try {
     select: { organizationId: true },
   });
   const organizationIds = creations.map((creation) => creation.organizationId);
+  await db.invitation.deleteMany({
+    where: { organizationId: { in: organizationIds } },
+  });
   await db.organizationMembership.deleteMany({
     where: { organizationId: { in: organizationIds } },
   });

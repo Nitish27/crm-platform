@@ -42,19 +42,24 @@ model User {
 }
 
 model MailDelivery {
-  id            String    @id @default(uuid()) @db.Uuid
-  userId        String    @db.Uuid
-  kind          String    @db.VarChar(30)
-  payload       String?   @db.Text
-  attempts      Int       @default(0)
-  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
-  sentAt        DateTime? @db.Timestamptz(3)
-  failedAt      DateTime? @db.Timestamptz(3)
-  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                  String      @id @default(uuid()) @db.Uuid
+  userId              String      @db.Uuid
+  kind                String      @db.VarChar(30)
+  payload             String?     @db.Text
+  attempts            Int         @default(0)
+  nextAttemptAt       DateTime    @default(now()) @db.Timestamptz(3)
+  sentAt              DateTime?   @db.Timestamptz(3)
+  failedAt            DateTime?   @db.Timestamptz(3)
+  createdAt           DateTime    @default(now()) @db.Timestamptz(3)
+  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId      String?     @db.Uuid
+  invitationId        String?     @db.Uuid
+  invitationTokenHash String?     @db.VarChar(64)
+  invitation          Invitation? @relation(fields: [organizationId, invitationId], references: [organizationId, id], onDelete: Cascade)
 
   @@index([sentAt, nextAttemptAt])
   @@index([userId, kind])
+  @@index([organizationId, invitationId])
 }
 
 model Organization {
@@ -140,6 +145,7 @@ model Team {
 
   @@unique([organizationId, id])
   @@unique([organizationId, name])
+  @@index([organizationId, createdAt, id])
 }
 
 model TeamMembership {
@@ -153,6 +159,7 @@ model TeamMembership {
 
   @@unique([teamId, organizationMembershipId])
   @@index([organizationId, organizationMembershipId])
+  @@index([organizationId, teamId, createdAt, id])
 }
 
 model Invitation {
@@ -170,8 +177,11 @@ model Invitation {
   organization        Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   role                Role                   @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
   inviter             OrganizationMembership @relation(fields: [organizationId, inviterMembershipId], references: [organizationId, id], onDelete: Restrict)
+  mailDeliveries      MailDelivery[]
 
   @@unique([organizationId, email])
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
   @@index([organizationId, roleId])
   @@index([organizationId, inviterMembershipId])
   @@index([expiresAt])

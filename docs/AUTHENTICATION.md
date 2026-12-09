@@ -66,4 +66,6 @@ Unit/HTTP and real PostgreSQL integration tests cover strict inputs, CSRF substi
 
 Milestone 1.4 adds [membership-scoped workspace tenancy/onboarding](TENANCY.md) as a separate module. Sign-in now opens `/workspace`; accounts without memberships enter setup, while account security remains directly accessible. Independent logins start with their earliest membership; selected workspace is a server-session preference. The organization prefix shares the existing Origin/CSRF/no-store boundary and its directory polling is passive.
 
-Manual screen-reader certification, a deployed HTTPS/proxy environment, production SMTP, and full Phase 1 release validation remain pending. Full RBAC/invitations/teams and settings/audit/home expansion belong to milestones 1.5–1.6.
+Milestone 1.5 adds [permission-based collaboration](AUTHORIZATION.md), verified-email invitation acceptance and organization/generation-scoped invitation mail. The account-level invitation prefix shares the existing Origin/JSON/session-CSRF/no-store boundary. Invitation context remains transient across SPA sign-in/up; reopen the original email after a reload. Passive access refresh does not extend idle time.
+
+Manual screen-reader certification, a deployed HTTPS/proxy environment, production SMTP, and full Phase 1 release validation remain pending. Settings/audit/home expansion belongs to milestone 1.6.

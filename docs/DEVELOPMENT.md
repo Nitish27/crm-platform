@@ -51,7 +51,7 @@ No authentication is required for these narrow health checks. They never return 
 
 ## Checks
 
-After registering, verifying through Mailpit and signing in, `/workspace` enters the selected workspace or first-run onboarding. Use `/workspaces` for real membership search/pagination and `/workspaces/new` for another workspace. Selection belongs to the server session. No demo organizations are seeded. See [Tenancy](TENANCY.md) for endpoints, retry semantics, isolation rules and cross-tab behavior.
+After registering, verifying through Mailpit and signing in, `/workspace` enters the selected workspace or first-run onboarding. Use `/workspaces` for real membership search/pagination and `/workspaces/new` for another workspace. Selection belongs to the server session. No demo organizations are seeded. See [Tenancy](TENANCY.md) for endpoints, retry semantics, isolation rules and cross-tab behavior, and [Authorization](AUTHORIZATION.md) for Members, Teams, Roles and invitation acceptance.
 
 ```bash
 pnpm lint
@@ -67,13 +67,15 @@ pnpm format:check
 
 `test:integration` validates the dedicated test URL, deploys migrations there, tests real account/security behavior and foreign-key rejection, and cleans up only its own records. It requires PostgreSQL, Redis and local Mailpit, including an SMTP failure/retry case. It never resets the application database.
 
-Playwright starts its own app servers on the normal development ports; stop a separate `pnpm dev` first. Both browser configurations validate `TEST_DATABASE_URL` before startup and force the API to use it. Generated browser accounts include a unique run ID; global teardown validates the database/run ID and deletes only that run's accounts and cascading records. Redis keys expire naturally. Mailpit captures test messages locally; no external mail is sent.
+Playwright starts its own app servers on the normal development ports; stop a separate `pnpm dev` first. Both browser configurations validate `TEST_DATABASE_URL` before startup and force the API to use it. Generated browser accounts include a unique run ID; global teardown validates the database/run ID and deletes only that run's accounts and cascading records. Redis keys expire naturally. Mailpit captures test messages locally; no external mail is sent. Run integration and browser suites sequentially because their mail workers use the same test database.
 
-`test:e2e` uses Vite development; `test:e2e:preview` runs the same suite against previously built web assets. Build first because both start the compiled API. CI includes disposable PostgreSQL, Redis, Mailpit, a generated test secret, and both browser modes. GitHub-hosted execution awaits a remote repository.
+Authentication and invitee signup tests use actual registration, verification and Mailpit. Collaboration owner fixtures use the CLI-only `apps/api/test/create-e2e-account.ts` to avoid exhausting production registration quotas during a full run; they still sign in and create workspaces through the real UI. The fixture validates the decoded `_test` database name, UUID run ID and exact generated email before connecting, hashes the stdin password with the production Argon2 helper and creates no reusable account. It adds no application route or rate-limit bypass and participates in normal scoped teardown.
+
+`test:e2e` uses Vite development; `test:e2e:preview` runs the same suite against previously built web assets. Build first because both start the compiled API. Run root verification commands sequentially: several generate the same Prisma client, and shared package builds clean their output directories. Never regenerate/rebuild those dependencies during a browser suite. CI includes disposable PostgreSQL, Redis, Mailpit, a generated test secret, and both browser modes. GitHub-hosted execution awaits a remote repository.
 
 ## UI development
 
-The available routes are `/`, `/settings/appearance`, and `/design-system`. Use Cmd+K or Ctrl+K for navigation/theme commands. Desktop navigation supports a compact mode; mobile uses a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
+Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. The signed-in shell adds workspace home/directory and permitted `/members`, `/teams`, `/teams/:teamId` and `/roles` destinations. Use Cmd+K or Ctrl+K for navigation/theme commands. Desktop navigation supports a compact mode; mobile uses a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
 
 Authentication pages are `/sign-in`, `/sign-up`, `/verify-email`, `/forgot-password`, and `/reset-password`. `/settings/security` requires verified sign-in and is reachable through the account menu. Use local Mailpit to follow real links; no demo credentials are seeded. Account UI reuses the shared tokens/layout and React Hook Form/Zod contracts. [Authentication](AUTHENTICATION.md) covers endpoints, expiry, CSRF, and mail operations.
 
@@ -92,5 +94,7 @@ Existing development volume missing `crm_test`: bootstrap scripts run only on an
 Missing email: check Mailpit on port 58025 and confirm SMTP points to loopback port 51025. Registration/recovery acknowledgements are intentionally generic. Inspect `MailDelivery` status/attempt counts without printing encrypted payloads or credentials; failed jobs retry up to five times. Fix SMTP before selectively requeuing exhausted jobs. Keep the same server secret across restarts so pending content remains decryptable.
 
 Email page lost its link after reload: reopen the original email. The token is deliberately removed from the address bar and is not persisted. Opening a replacement link in the same tab resets the flow; older/expired/used links cannot be reused.
+
+Invitation acceptance: sign in with the invited verified email and review before accepting. New accounts can verify in another tab, then return to the original tab to sign in, or reopen the invitation afterward. Resend replaces the old secret; revoke and inviter removal invalidate it. Queued jobs recheck current inviter permission and role eligibility before SMTP. Do not requeue invalid jobs; issue an authorized replacement. Open pages refresh permissions on focus/every sixty seconds; API authorization is immediate.
 
 If pnpm reports an unsupported Node engine despite a newer shell runtime, check `command -v node` and `node --version` in the same shell used for installation. Run `nvm use` in this project before installing or running checks. Do not change global Node defaults to fix this project.

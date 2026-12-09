@@ -132,7 +132,7 @@ function WorkspaceContent({
           <p className="section-eyebrow">WHAT COMES NEXT</p>
           <h2 id="workspace-next-heading">Building the foundation.</h2>
           <p>
-            Team invitations and permissions are planned next. CRM features are
+            Your workspace supports people, roles and teams. CRM features are
             still pending.
           </p>
           <div className="workspace-links">

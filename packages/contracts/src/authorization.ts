@@ -1,0 +1,78 @@
+import { z } from 'zod';
+
+export const ROLE_KEYS = [
+  'OWNER',
+  'ADMIN',
+  'MANAGER',
+  'MEMBER',
+  'VIEWER',
+] as const;
+export const roleKeySchema = z.enum(ROLE_KEYS);
+export type RoleKey = z.infer<typeof roleKeySchema>;
+export const PERMISSION_KEYS = [
+  'organization.read',
+  'members.read',
+  'members.invite',
+  'members.update',
+  'members.remove',
+  'teams.read',
+  'teams.create',
+  'teams.update',
+  'teams.delete',
+  'roles.read',
+  'roles.manage',
+] as const;
+export const permissionKeySchema = z.enum(PERMISSION_KEYS);
+export type PermissionKey = z.infer<typeof permissionKeySchema>;
+export const DEFAULT_ROLE_PERMISSIONS: Record<
+  RoleKey,
+  readonly PermissionKey[]
+> = {
+  OWNER: PERMISSION_KEYS,
+  ADMIN: PERMISSION_KEYS.filter((key) => key !== 'roles.manage'),
+  MANAGER: [
+    'organization.read',
+    'members.read',
+    'teams.read',
+    'teams.create',
+    'teams.update',
+    'teams.delete',
+    'roles.read',
+  ],
+  MEMBER: ['organization.read', 'members.read', 'teams.read'],
+  VIEWER: ['organization.read', 'members.read', 'teams.read'],
+};
+export const roleSummarySchema = z.strictObject({
+  id: z.uuid(),
+  key: roleKeySchema,
+  name: z.string(),
+});
+export const roleViewSchema = roleSummarySchema.extend({
+  permissions: z.array(permissionKeySchema),
+});
+export const roleCatalogSchema = z.strictObject({
+  roles: z.array(roleViewSchema),
+});
+export const workspaceAccessSchema = z.strictObject({
+  organizationId: z.uuid(),
+  membershipId: z.uuid(),
+  role: roleSummarySchema,
+  permissions: z.array(permissionKeySchema),
+  assignableRoles: z.array(roleSummarySchema),
+});
+export const collaborationErrorCodeSchema = z.enum([
+  'FORBIDDEN',
+  'ROLE_NOT_ASSIGNABLE',
+  'LAST_OWNER',
+  'ALREADY_MEMBER',
+  'INVITATION_PENDING',
+  'INVALID_INVITATION',
+  'INVITATION_EMAIL_MISMATCH',
+  'INVITATION_CLOSED',
+  'TEAM_NAME_UNAVAILABLE',
+]);
+export type WorkspaceAccess = z.infer<typeof workspaceAccessSchema>;
+export type WorkspaceRole = z.infer<typeof roleSummarySchema>;
+export type CollaborationErrorCode = z.infer<
+  typeof collaborationErrorCodeSchema
+>;

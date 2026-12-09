@@ -38,6 +38,10 @@ import { apiSchema } from '../auth/auth-openapi.js';
 import { OrganizationsService } from './organizations.service.js';
 import { OrganizationsRepository } from './organizations.repository.js';
 import {
+  PermissionGuard,
+  RequirePermission,
+} from '../authorization/permission.guard.js';
+import {
   TenantGuard,
   tenantContext,
   type TenantRequest,
@@ -98,7 +102,8 @@ export class OrganizationsController {
     );
   }
   @Get('current')
-  @UseGuards(TenantGuard)
+  @UseGuards(TenantGuard, PermissionGuard)
+  @RequirePermission('organization.read')
   @ApiOperation({
     summary: 'Read the selected workspace after rechecking membership',
   })
@@ -107,7 +112,8 @@ export class OrganizationsController {
     return this.repository.view(tenantContext(request));
   }
   @Get(':organizationId')
-  @UseGuards(TenantGuard)
+  @UseGuards(TenantGuard, PermissionGuard)
+  @RequirePermission('organization.read')
   @ApiOperation({
     summary: 'Read one explicitly scoped workspace after rechecking membership',
   })

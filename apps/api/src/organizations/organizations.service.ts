@@ -19,6 +19,7 @@ import {
   presentOrganization,
 } from './organizations.repository.js';
 import { OrganizationError } from './organization-error.js';
+import { createDefaultRoles } from '../authorization/default-roles.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -109,13 +110,8 @@ export class OrganizationsService {
         const organization = await tx.organization.create({
           data: { name: input.name, slug: input.slug },
         });
-        const role = await tx.role.create({
-          data: {
-            organizationId: organization.id,
-            key: 'OWNER',
-            name: 'Owner',
-          },
-        });
+        const roles = await createDefaultRoles(tx, organization.id);
+        const role = roles.find((entry) => entry.key === 'OWNER')!;
         const member = await tx.organizationMembership.create({
           data: {
             organizationId: organization.id,

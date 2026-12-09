@@ -20,6 +20,8 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'q',
         'cursor',
         'limit',
+        'roleId',
+        'description',
       ].includes(field) &&
       !fields[field]
     )

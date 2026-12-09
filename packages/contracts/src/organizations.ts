@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { authProblemSchema, authErrorCodeSchema } from './auth';
+import { collaborationErrorCodeSchema } from './authorization';
 
 const reserved = new Set([
   'admin',
@@ -104,7 +105,11 @@ export const organizationErrorCodeSchema = z.enum([
   'REQUEST_CONFLICT',
 ]);
 export const apiProblemSchema = authProblemSchema.extend({
-  code: z.union([authErrorCodeSchema, organizationErrorCodeSchema]),
+  code: z.union([
+    authErrorCodeSchema,
+    organizationErrorCodeSchema,
+    collaborationErrorCodeSchema,
+  ]),
 });
 export type ApiErrorCode = z.infer<typeof apiProblemSchema>['code'];
 export type OrganizationCreation = z.infer<typeof organizationCreationSchema>;

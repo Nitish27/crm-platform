@@ -12,7 +12,7 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.use(cookieParser());
   const cookies = new AuthCookies(config);
   app.use(
-    ['/api/v1/auth', '/api/v1/organizations'],
+    ['/api/v1/auth', '/api/v1/organizations', '/api/v1/invitations'],
     (request: Request, response: Response, next: NextFunction) => {
       response.setHeader('Cache-Control', 'no-store');
       response.setHeader('Pragma', 'no-cache');

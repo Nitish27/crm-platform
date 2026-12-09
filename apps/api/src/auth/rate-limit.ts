@@ -17,7 +17,8 @@ export class RateLimiter {
     if (email)
       buckets.push({
         subject: `account:${email}`,
-        max: action === 'login' ? 10 : 5,
+        max:
+          action === 'login' ? 10 : action.startsWith('invitation-') ? 20 : 5,
       });
     try {
       const results = await Promise.all(

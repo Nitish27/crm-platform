@@ -1,0 +1,91 @@
+import { Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import type { PermissionKey, RoleKey } from '@crm/contracts';
+import { Check } from 'lucide-react';
+import { PageHeader } from '../../app/components/page-header';
+import { PageSkeleton } from '../../app/components/page-skeleton';
+import {
+  CollaborationAccess,
+  type CollaborationContext,
+} from './collaboration-access';
+import { rolesOptions } from './queries';
+import { DirectoryError } from './directory-controls';
+
+const labels: Record<PermissionKey, string> = {
+  'organization.read': 'View workspace',
+  'members.read': 'View workspace members',
+  'members.invite': 'Invite eligible members',
+  'members.update': 'Change eligible member roles',
+  'members.remove': 'Remove eligible members',
+  'teams.read': 'View teams',
+  'teams.create': 'Create teams',
+  'teams.update': 'Edit teams and their memberships',
+  'teams.delete': 'Delete teams',
+  'roles.read': 'View roles and permissions',
+  'roles.manage': 'Manage ownership assignments',
+};
+const descriptions: Record<RoleKey, string> = {
+  OWNER: 'Full workspace access and ownership control.',
+  ADMIN: 'Manage people and teams, except owners and other admins.',
+  MANAGER: 'Manage teams and view workspace members and roles.',
+  MEMBER: 'View the workspace, its members and teams.',
+  VIEWER: 'Read-only access to the workspace, its members and teams.',
+};
+export function RolesPage() {
+  return (
+    <CollaborationAccess permission="roles.read">
+      {(context) => <RolesContent context={context} />}
+    </CollaborationAccess>
+  );
+}
+function RolesContent({ context }: { context: CollaborationContext }) {
+  const roles = useQuery(rolesOptions(context));
+  return (
+    <div className="collaboration-page">
+      <PageHeader
+        eyebrow="CLEAR ACCESS, SHARED TRUST"
+        title="Roles"
+        description={`Understand how access is shared in ${context.organizationName}.`}
+      />
+      {roles.isPending ? (
+        <PageSkeleton />
+      ) : roles.isError ? (
+        <DirectoryError
+          error={roles.error}
+          retry={() => void roles.refetch()}
+        />
+      ) : (
+        <div className="collaboration-role-grid">
+          {roles.data.roles.map((role) => (
+            <section
+              className="collaboration-role-card"
+              key={role.id}
+              aria-labelledby={`role-${role.id}`}
+            >
+              <h2 id={`role-${role.id}`}>
+                {role.name}
+                {role.id === context.access.role.id && (
+                  <span className="collaboration-you">Your role</span>
+                )}
+              </h2>
+              <p>{descriptions[role.key]}</p>
+              <ul className="collaboration-permissions">
+                {role.permissions.map((permission) => (
+                  <li key={permission}>
+                    <Check size={14} aria-hidden="true" />
+                    {labels[permission]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+      <p className="collaboration-footnote">
+        Default role definitions are fixed. Permissions shown apply to the
+        features currently available. Change eligible people’s roles from{' '}
+        <Link to="/members">Members</Link>.
+      </p>
+    </div>
+  );
+}

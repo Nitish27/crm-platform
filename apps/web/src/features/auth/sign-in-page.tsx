@@ -9,6 +9,7 @@ import { AuthLayout } from '../../app/layouts/auth-layout';
 import { AuthField } from './auth-field';
 import { AuthFeedback } from './auth-feedback';
 import { login } from './api';
+import { useInvitationFlow } from '../invitations/invitation-flow';
 
 export function SignInPage() {
   const navigate = useNavigate();
@@ -20,7 +21,11 @@ export function SignInPage() {
     mutationFn: login,
     onSuccess: () => {
       form.reset();
-      void navigate({ to: '/workspace' });
+      void navigate({
+        to: useInvitationFlow.getState().token
+          ? '/accept-invitation'
+          : '/workspace',
+      });
     },
   });
   return (
