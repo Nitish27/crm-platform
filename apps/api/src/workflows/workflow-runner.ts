@@ -10,16 +10,14 @@ import { lockAccount } from '../auth/auth-transactions.js';
 import { activityParentPermissions } from '../activities/activity-scope.js';
 import {
   roleAuthority,
+  verifiedWorkspaceMember,
   roleGrantsInclude,
 } from '../authorization/authorization.service.js';
 import { lockOrganization } from '../authorization/collaboration-transactions.js';
 import type { Prisma, WorkflowRun } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
-import {
-  executionGrants,
-  workflowAudit,
-  workflowOwner,
-} from './workflow-access.js';
+import { WebhookTargets } from '../integrations/webhook-targets.js';
+import { executionGrants, workflowAudit } from './workflow-access.js';
 
 const RETRY_DELAYS_MS = [5_000, 30_000] as const;
 type RunError = NonNullable<WorkflowRunView['error']>;
@@ -37,6 +35,7 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
   private processing: Promise<void> | undefined;
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(WebhookTargets) private readonly targets: WebhookTargets,
   ) {}
 
   onModuleInit() {
@@ -101,7 +100,7 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
         return this.finish(db, job, 'FAILED', 'ACCESS_CHANGED');
       const definition = parsed.data;
       const context = { userId, membershipId, organizationId };
-      const actor = await workflowOwner(db, context);
+      const actor = await verifiedWorkspaceMember(db, context);
       const permissions = actor ? roleAuthority(actor.role).permissions : [];
       if (
         !executionGrants(definition).every((grant) =>
@@ -147,6 +146,16 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
         }))
       )
         return this.finish(db, job, 'FAILED', 'ASSIGNEE_UNAVAILABLE');
+      const destinations = new Map(
+        definition.actions
+          .filter((action) => action.kind === 'SEND_WEBHOOK')
+          .map(({ targetKey }) => [
+            targetKey,
+            this.targets.get(organizationId, targetKey),
+          ]),
+      );
+      if ([...destinations.values()].some((target) => !target))
+        return this.finish(db, job, 'FAILED', 'WEBHOOK_UNAVAILABLE');
       if (definition.requireApproval && !job.approvedAt) {
         await db.workflowRun.update({
           where: identity(job),
@@ -157,6 +166,18 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
 
       let owner = record.ownerMembershipId;
       for (const action of definition.actions) {
+        if (action.kind === 'SEND_WEBHOOK') {
+          const target = destinations.get(action.targetKey)!;
+          await db.webhookDelivery.create({
+            data: {
+              organizationId,
+              runId: job.id,
+              targetKey: action.targetKey,
+              targetHash: target.hash,
+            },
+          });
+          continue;
+        }
         if (action.kind === 'ASSIGN_LEAD') {
           if (action.membershipId !== owner) {
             owner = action.membershipId;

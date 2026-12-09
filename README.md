@@ -38,6 +38,8 @@ Open **Sales** to review monthly won value, win rate, weighted forecasts, and st
 
 Open **Workflows** to build lead and deal automations, schedule a lead follow-up, and review approvals and run history. [Workflow automation guide](docs/WORKFLOW_AUTOMATION.md)
 
+Open **Reports** to build and pin reports, schedule snapshots, and download CSV. **Integrations** provides email templates and delivery history, meeting calendar files, and workflow webhook delivery status. [Integrations and reporting guide](docs/INTEGRATIONS_REPORTING.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

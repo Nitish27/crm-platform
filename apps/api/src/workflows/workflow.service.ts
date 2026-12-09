@@ -23,6 +23,7 @@ import { SafeProblem } from '../common/safe-problem.js';
 import { requireRevision } from '../crm/crm-records.js';
 import type { Prisma, Workflow } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
+import { WebhookTargets } from '../integrations/webhook-targets.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { executionGrants, workflowAudit } from './workflow-access.js';
 import { workflowRun } from './workflow-events.js';
@@ -73,8 +74,19 @@ async function requireInputs(
   db: Prisma.TransactionClient,
   organizationId: string,
   definition: WorkflowDefinition,
+  targets: WebhookTargets,
 ) {
   const { trigger, actions } = definition;
+  if (
+    actions.some(
+      (action) =>
+        action.kind === 'SEND_WEBHOOK' &&
+        !targets.get(organizationId, action.targetKey),
+    )
+  )
+    throw new NotFoundException(
+      'The configured webhook destination is unavailable.',
+    );
   const assignment = actions.find((action) => action.kind === 'ASSIGN_LEAD');
   if (
     assignment &&
@@ -104,6 +116,7 @@ export class WorkflowService {
     private readonly authorization: AuthorizationService,
     @Inject(CollaborationTransactions)
     private readonly transactions: CollaborationTransactions,
+    @Inject(WebhookTargets) private readonly targets: WebhookTargets,
   ) {}
 
   async list(context: TenantContext) {
@@ -139,7 +152,7 @@ export class WorkflowService {
       async (db, actor) => {
         const { organizationId } = scope.tenant;
         this.requireExecutionGrants(actor, input.definition);
-        await requireInputs(db, organizationId, input.definition);
+        await requireInputs(db, organizationId, input.definition, this.targets);
         if (
           (await db.workflow.count({ where: { organizationId } })) >=
           MAX_WORKFLOWS
@@ -170,7 +183,7 @@ export class WorkflowService {
         const current = await getWorkflow(db, organizationId, id);
         requireRevision(current, input.revision);
         this.requireExecutionGrants(actor, input.definition);
-        await requireInputs(db, organizationId, input.definition);
+        await requireInputs(db, organizationId, input.definition, this.targets);
         const row = await db.workflow.update({
           where: { organizationId_id: { organizationId, id } },
           data: {
@@ -202,7 +215,7 @@ export class WorkflowService {
         const { trigger } = definition;
         if (input.enabled) {
           this.requireExecutionGrants(actor, definition);
-          await requireInputs(db, organizationId, definition);
+          await requireInputs(db, organizationId, definition, this.targets);
           if (
             trigger.kind === 'SCHEDULED' &&
             new Date(trigger.at) <= new Date()

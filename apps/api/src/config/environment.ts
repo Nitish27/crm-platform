@@ -36,6 +36,7 @@ const environmentSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.email().default('accounts@crm.local'),
+    WEBHOOK_TARGETS: z.string().max(65_536).default('[]'),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),

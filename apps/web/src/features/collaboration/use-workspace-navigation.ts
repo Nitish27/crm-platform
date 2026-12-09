@@ -7,6 +7,8 @@ import {
   Activity,
   ChartNoAxesCombined,
   Workflow,
+  ChartColumn,
+  Plug,
   UserRoundSearch,
   Kanban,
   ListOrdered,
@@ -42,6 +44,20 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'reports.read' as const,
+      to: '/reports' as const,
+      title: 'Reports',
+      command: 'Go to reports',
+      icon: ChartColumn,
+    },
+    {
+      permission: 'integrations.read' as const,
+      to: '/integrations' as const,
+      title: 'Integrations',
+      command: 'Go to integrations',
+      icon: Plug,
+    },
     {
       permission: 'directory.read' as const,
       to: '/directory' as const,

@@ -14,6 +14,7 @@ const failures: Record<NonNullable<WorkflowRunView['error']>, string> = {
   RECORD_UNAVAILABLE: 'The record was removed or the lead was converted.',
   ASSIGNEE_UNAVAILABLE:
     'The configured assignee is no longer a workspace member.',
+  WEBHOOK_UNAVAILABLE: 'The configured webhook destination is unavailable.',
   RETRY_LIMIT: 'The run reached its retry limit.',
   CONDITION_UNMET: 'The lead did not meet the scheduled condition.',
 };

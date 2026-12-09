@@ -55,6 +55,11 @@ export const PERMISSION_KEYS = [
   'sales.targets.manage',
   'workflows.read',
   'workflows.manage',
+  'reports.read',
+  'reports.manage',
+  'integrations.read',
+  'integrations.manage',
+  'webhooks.use',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
@@ -77,6 +82,8 @@ const crmEditorPermissions = [
   'activities.write',
   'directory.read',
   'sales.read',
+  'reports.read',
+  'integrations.read',
 ] as const;
 export const DEFAULT_ROLE_PERMISSIONS: Record<
   RoleKey,
@@ -100,6 +107,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'sales.targets.manage',
     'workflows.read',
     'workflows.manage',
+    'reports.manage',
+    'integrations.manage',
+    'webhooks.use',
     ...crmEditorPermissions,
   ],
   MEMBER: [
@@ -120,6 +130,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'activities.read',
     'directory.read',
     'sales.read',
+    'reports.read',
+    'integrations.read',
   ],
 };
 export const roleSummarySchema = z.strictObject({

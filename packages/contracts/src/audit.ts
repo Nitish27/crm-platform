@@ -3,6 +3,36 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'report.saved': {
+    label: 'Report saved',
+    scope: 'workspace',
+    resourceType: 'report',
+  },
+  'report.deleted': {
+    label: 'Report deleted',
+    scope: 'workspace',
+    resourceType: 'report',
+  },
+  'integration.template_saved': {
+    label: 'Email template saved',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.email_queued': {
+    label: 'Contact email queued',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.meeting_saved': {
+    label: 'Meeting saved',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'integration.meeting_cancelled': {
+    label: 'Meeting cancelled',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
   'workflow.created': {
     label: 'Workflow created',
     scope: 'workspace',

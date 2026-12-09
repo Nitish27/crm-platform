@@ -51,6 +51,8 @@ export function getPageTitle(pathname: string) {
     '/deals': 'Deals',
     '/sales': 'Sales',
     '/workflows': 'Workflows',
+    '/reports': 'Reports',
+    '/integrations': 'Integrations',
     '/workflows/new': 'New workflow',
     '/directory': 'Directory',
     '/activities': 'Activities',

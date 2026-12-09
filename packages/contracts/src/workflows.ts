@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { crmRevisionInputSchema, editableLeadStatusSchema } from './crm';
 import { dealStageKindSchema } from './deals';
+import { webhookTargetKeySchema } from './integrations';
 
 export const MAX_WORKFLOWS = 50;
 export const MAX_WORKFLOW_ACTIONS = 5;
@@ -39,6 +40,10 @@ const triggerSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 const actionSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('SEND_WEBHOOK'),
+    targetKey: webhookTargetKeySchema,
+  }),
   z.strictObject({ kind: z.literal('ASSIGN_LEAD'), membershipId: z.uuid() }),
   z.strictObject({
     kind: z.literal('CREATE_TASK'),
@@ -103,6 +108,7 @@ const workflowRunStatusSchema = z.enum([
   'SKIPPED',
 ]);
 const workflowRunErrorSchema = z.enum([
+  'WEBHOOK_UNAVAILABLE',
   'ACCESS_CHANGED',
   'RECORD_UNAVAILABLE',
   'ASSIGNEE_UNAVAILABLE',

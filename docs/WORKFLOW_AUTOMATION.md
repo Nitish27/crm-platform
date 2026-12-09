@@ -11,6 +11,8 @@ Open **Workflows** in an active workspace and select **Create workflow**. Choose
 
 Lead workflows can assign the lead to a workspace member. Lead and deal workflows can create a follow-up task on the triggering record. Tasks go to the eligible current owner or remain unassigned. An assignment earlier in the rule updates the owner used by subsequent actions. Task due dates use UTC calendar days from execution.
 
+Workflows can queue a signed notification to a configured workspace webhook destination. Check **Integrations → Webhooks** for delivery status. [Webhook destinations](INTEGRATIONS_REPORTING.md#workflow-destinations)
+
 Set a delay in minutes and optionally require approval. An approval appears in **Run history** once its scheduled time and delay have elapsed. Select **Approve run** to release it. Saving changes or pausing a workflow cancels queued runs and pending approvals. Enable the new revision to resume processing future triggers.
 
 Each workspace can configure up to 50 workflows. A rule can contain up to five ordered actions and a delay of up to seven days. Execution and scheduling continue while the API process is running. Queued work persists in PostgreSQL across restarts.

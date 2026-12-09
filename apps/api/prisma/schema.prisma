@@ -89,24 +89,32 @@ model User {
 }
 
 model MailDelivery {
-  id                  String      @id @default(uuid()) @db.Uuid
-  userId              String      @db.Uuid
-  kind                String      @db.VarChar(30)
-  payload             String?     @db.Text
-  attempts            Int         @default(0)
-  nextAttemptAt       DateTime    @default(now()) @db.Timestamptz(3)
-  sentAt              DateTime?   @db.Timestamptz(3)
-  failedAt            DateTime?   @db.Timestamptz(3)
-  createdAt           DateTime    @default(now()) @db.Timestamptz(3)
-  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organizationId      String?     @db.Uuid
-  invitationId        String?     @db.Uuid
-  invitationTokenHash String?     @db.VarChar(64)
-  invitation          Invitation? @relation(fields: [organizationId, invitationId], references: [organizationId, id], onDelete: Cascade)
+  id                  String         @id @default(uuid()) @db.Uuid
+  userId              String         @db.Uuid
+  kind                String         @db.VarChar(30)
+  payload             String?        @db.Text
+  attempts            Int            @default(0)
+  nextAttemptAt       DateTime       @default(now()) @db.Timestamptz(3)
+  sentAt              DateTime?      @db.Timestamptz(3)
+  failedAt            DateTime?      @db.Timestamptz(3)
+  createdAt           DateTime       @default(now()) @db.Timestamptz(3)
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId      String?        @db.Uuid
+  invitationId        String?        @db.Uuid
+  invitationTokenHash String?        @db.VarChar(64)
+  invitation          Invitation?    @relation(fields: [organizationId, invitationId], references: [organizationId, id], onDelete: Cascade)
+  crmContactId        String?        @db.Uuid
+  crmTemplateId       String?        @db.Uuid
+  crmMembershipId     String?        @db.Uuid
+  crmRequestKey       String?        @db.Uuid
+  crmContact          Contact?       @relation(fields: [organizationId, crmContactId], references: [organizationId, id], onDelete: Cascade)
+  crmTemplate         EmailTemplate? @relation(fields: [organizationId, crmTemplateId], references: [organizationId, id], onDelete: Cascade)
 
+  @@unique([organizationId, userId, crmRequestKey], map: "MailDelivery_crm_request_key")
   @@index([sentAt, nextAttemptAt])
   @@index([userId, kind])
   @@index([organizationId, invitationId])
+  @@index([organizationId, kind, createdAt])
 }
 
 model Organization {
@@ -130,6 +138,9 @@ model Organization {
   deals            Deal[]
   salesTargets     SalesTarget[]
   workflows        Workflow[]
+  savedReports     SavedReport[]
+  emailTemplates   EmailTemplate[]
+  meetings         CalendarMeeting[]
   recordActivities RecordActivity[]
   directoryFields  DirectoryField[]
   directoryViews   DirectorySavedView[]
@@ -182,6 +193,8 @@ model Contact {
   deals Deal[]
 
   recordActivities RecordActivity[]
+  mailDeliveries   MailDelivery[]
+  meetings         CalendarMeeting[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -283,6 +296,7 @@ model Deal {
   @@index([organizationId, pipelineId, stageId, createdAt, id])
   @@index([organizationId, currency, expectedCloseDate])
   @@index([organizationId, currency, closedAt])
+  @@index([organizationId, closedAt])
   @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, contactId])
   @@index([organizationId, companyId])
@@ -318,25 +332,97 @@ model Workflow {
 }
 
 model WorkflowRun {
-  id               String            @id @default(uuid()) @db.Uuid
-  organizationId   String            @db.Uuid
-  workflowId       String            @db.Uuid
-  workflowRevision Int
-  sourceKey        String            @db.VarChar(100)
-  recordKind       String            @db.VarChar(4)
-  recordId         String            @db.Uuid
-  status           WorkflowRunStatus @default(QUEUED)
-  attempts         Int               @default(0)
-  error            String?           @db.VarChar(24)
-  availableAt      DateTime          @db.Timestamptz(3)
-  approvedAt       DateTime?         @db.Timestamptz(3)
-  finishedAt       DateTime?         @db.Timestamptz(3)
-  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
-  workflow         Workflow          @relation(fields: [organizationId, workflowId], references: [organizationId, id], onDelete: Cascade)
+  id                String            @id @default(uuid()) @db.Uuid
+  organizationId    String            @db.Uuid
+  workflowId        String            @db.Uuid
+  workflowRevision  Int
+  sourceKey         String            @db.VarChar(100)
+  recordKind        String            @db.VarChar(4)
+  recordId          String            @db.Uuid
+  status            WorkflowRunStatus @default(QUEUED)
+  attempts          Int               @default(0)
+  error             String?           @db.VarChar(24)
+  availableAt       DateTime          @db.Timestamptz(3)
+  approvedAt        DateTime?         @db.Timestamptz(3)
+  finishedAt        DateTime?         @db.Timestamptz(3)
+  createdAt         DateTime          @default(now()) @db.Timestamptz(3)
+  workflow          Workflow          @relation(fields: [organizationId, workflowId], references: [organizationId, id], onDelete: Cascade)
+  webhookDeliveries WebhookDelivery[]
 
   @@unique([organizationId, workflowId, sourceKey])
+  @@unique([organizationId, id])
   @@index([status, availableAt, id])
   @@index([organizationId, workflowId, createdAt, id])
+}
+
+model SavedReport {
+  id                String       @id @default(uuid()) @db.Uuid
+  organizationId    String       @db.Uuid
+  createdByUserId   String       @db.Uuid
+  createdByMemberId String       @db.Uuid
+  name              String       @db.VarChar(120)
+  kind              String       @db.VarChar(20)
+  days              Int
+  pinned            Boolean      @default(false)
+  schedule          String       @db.VarChar(8)
+  nextRunAt         DateTime?    @db.Timestamptz(3)
+  lastRunAt         DateTime?    @db.Timestamptz(3)
+  snapshot          Json?
+  revision          Int          @default(0)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([nextRunAt])
+}
+
+model EmailTemplate {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  name           String         @db.VarChar(120)
+  subject        String         @db.VarChar(200)
+  body           String         @db.VarChar(8000)
+  revision       Int            @default(0)
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  mailDeliveries MailDelivery[]
+
+  @@unique([organizationId, id])
+}
+
+model CalendarMeeting {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  contactId      String?      @db.Uuid
+  title          String       @db.VarChar(140)
+  description    String       @db.VarChar(4000)
+  startsAt       DateTime     @db.Timestamptz(3)
+  endsAt         DateTime     @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  cancelledAt    DateTime?    @db.Timestamptz(3)
+  revision       Int          @default(0)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact        Contact?     @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, startsAt, id])
+  @@index([organizationId, contactId])
+}
+
+model WebhookDelivery {
+  id             String      @id @default(uuid()) @db.Uuid
+  organizationId String      @db.Uuid
+  runId          String      @db.Uuid
+  targetKey      String      @db.VarChar(40)
+  targetHash     String      @db.VarChar(64)
+  status         String      @default("QUEUED") @db.VarChar(12)
+  attempts       Int         @default(0)
+  availableAt    DateTime    @default(now()) @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  run            WorkflowRun @relation(fields: [organizationId, runId], references: [organizationId, id], onDelete: Cascade)
+
+  @@index([status, availableAt, id])
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, runId])
 }
 
 model RecordActivity {
