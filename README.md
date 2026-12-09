@@ -48,6 +48,8 @@ Open a lead to generate or refresh its **AI lead score** when the workspace has 
 
 Open **Integrations → Email → Draft with AI** to generate an editable draft for a contact. Review and approve the text to queue delivery. [AI email assistant guide](docs/AI_EMAIL_ASSISTANT.md)
 
+Open a record’s **Activity timeline** to summarize a pasted conversation and save a reviewed note. [AI conversation summaries guide](docs/AI_CONVERSATION_SUMMARIES.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

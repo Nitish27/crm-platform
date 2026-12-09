@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from '../ai/ai.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AuthorizationModule } from '../authorization/authorization.module.js';
 import { CollaborationTransactions } from '../authorization/collaboration-transactions.js';
@@ -17,6 +18,7 @@ import { WebhookWorker } from './webhook-worker.js';
 
 @Module({
   imports: [
+    AiModule,
     AuthModule,
     AuthorizationModule,
     InfrastructureModule,

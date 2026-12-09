@@ -8,7 +8,7 @@ Updated 2026-12-03 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes **4.1 AI Lead Scoring** and **4.2 AI Email Assistant** on `feat/ai-email-assistant`, based on `feat/ai-lead-scoring`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.3** on `feat/ai-conversation-summaries`, based on `feat/ai-email-assistant`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,12 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.3
+
+Users can generate an editable recap, key points, and action items from pasted conversation text on a lead, contact, company, or deal timeline. Generation requires workspace opt-in and parent-record permissions. Approved drafts become notes, and retries reuse the saved activity. Model requests use the shared structured-output adapter and a separate workspace summary budget. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 141 integration tests passed. Integration cases exercised permissions, separate workspace configuration, provider input, response validation, rate limits, stale record handling, and concurrent or repeated approvals. Six focused desktop and mobile browser checks passed, including editing and saving a summary at narrow widths. The provider request was verified against an HTTP fixture. Development startup and all three conversation summary OpenAPI operations passed smoke checks. All 150 desktop and mobile browser cases passed in development, and eight focused production-preview cases passed across conversation summaries, activities, and the email assistant.
 
 ## Milestone 4.2
 
@@ -153,7 +159,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.3 AI Conversation Summaries**, pending explicit authorization.
+4. The next roadmap milestone is **4.4 AI Meeting Intelligence**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

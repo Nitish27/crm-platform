@@ -159,6 +159,7 @@ export function RecordDetails({
           key={'timeline-' + record.id}
           context={context}
           record={{ kind, id: record.id }}
+          revision={record.revision}
         />
       )}
       {assigning && (

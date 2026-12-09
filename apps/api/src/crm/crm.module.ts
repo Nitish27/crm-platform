@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from '../ai/ai.module.js';
 import { InfrastructureModule } from '../infrastructure/infrastructure.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { OrganizationsModule } from '../organizations/organizations.module.js';
@@ -29,9 +30,12 @@ import { SalesService } from './sales.service.js';
 import { ActivitiesController } from '../activities/activities.controller.js';
 import { ActivitiesRepository } from '../activities/activities.repository.js';
 import { ActivitiesService } from '../activities/activities.service.js';
+import { ConversationSummariesController } from '../activities/conversation-summaries.controller.js';
+import { ConversationSummariesService } from '../activities/conversation-summaries.service.js';
 
 @Module({
   imports: [
+    AiModule,
     InfrastructureModule,
     AuthModule,
     OrganizationsModule,
@@ -46,6 +50,7 @@ import { ActivitiesService } from '../activities/activities.service.js';
     PipelinesController,
     SalesController,
     ActivitiesController,
+    ConversationSummariesController,
   ],
   providers: [
     CollaborationTransactions,
@@ -63,6 +68,7 @@ import { ActivitiesService } from '../activities/activities.service.js';
     SalesService,
     ActivitiesRepository,
     ActivitiesService,
+    ConversationSummariesService,
   ],
 })
 export class CrmModule {}

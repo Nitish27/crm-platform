@@ -25,7 +25,8 @@ import { useRegionalFormat } from '../settings/use-regional-format';
 import { ActivityForm } from './activity-form';
 import { ActivityFileDialog } from './activity-file-dialog';
 import { ActivityItem } from './activity-item';
-import { activityOptions } from './api';
+import { activityOptions, summaryAccessOptions } from './api';
+import { ConversationSummaryDialog } from './conversation-summary-dialog';
 
 const addLabel = {
   NOTE: 'Add note',
@@ -74,11 +75,14 @@ export function MyTasksPage() {
 export function RecordTimeline({
   context,
   record,
+  revision,
 }: {
   context: CollaborationContext;
   record: ActivityRecord;
+  revision: number;
 }) {
-  const [adding, setAdding] = useState<ActivityKind | null>(null);
+  const [adding, setAdding] = useState<ActivityKind | 'SUMMARY' | null>(null);
+  const summaryAccess = useQuery(summaryAccessOptions(context));
   return (
     <section
       className="activity-timeline"
@@ -99,6 +103,16 @@ export function RecordTimeline({
                 {addLabel[kind]}
               </Button>
             ))}
+            {summaryAccess.isSuccess && summaryAccess.data.available && (
+              <Button
+                id="activity-add-summary"
+                size="sm"
+                variant="secondary"
+                onClick={() => setAdding('SUMMARY')}
+              >
+                Summarize conversation
+              </Button>
+            )}
           </div>
         )}
       </header>
@@ -107,6 +121,13 @@ export function RecordTimeline({
         <ActivityFileDialog
           context={context}
           record={record}
+          close={() => setAdding(null)}
+        />
+      ) : adding === 'SUMMARY' ? (
+        <ConversationSummaryDialog
+          context={context}
+          record={record}
+          revision={revision}
           close={() => setAdding(null)}
         />
       ) : (

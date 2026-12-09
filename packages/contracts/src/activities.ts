@@ -41,13 +41,14 @@ const body = z
 const dueDate = z.iso.date().nullable();
 const assigneeMembershipId = z.uuid().nullable();
 
+export const activityNoteInputSchema = z.strictObject({
+  kind: z.literal('NOTE'),
+  record: activityRecordSchema,
+  title,
+  body: body.min(1, 'Enter a note.'),
+});
 export const activityInputSchema = z.discriminatedUnion('kind', [
-  z.strictObject({
-    kind: z.literal('NOTE'),
-    record: activityRecordSchema,
-    title,
-    body: body.min(1, 'Enter a note.'),
-  }),
+  activityNoteInputSchema,
   z.strictObject({
     kind: z.literal('TASK'),
     record: activityRecordSchema,

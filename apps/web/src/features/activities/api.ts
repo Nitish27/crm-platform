@@ -1,12 +1,16 @@
 import {
   activityListSchema,
   activityResultSchema,
+  conversationSummaryAccessSchema,
+  conversationSummaryDraftSchema,
   successSchema,
   type ActivityFileInput,
   type ActivityInput,
   type ActivityKind,
   type ActivityRecord,
   type ActivityUpdate,
+  type ConversationSummaryInput,
+  type ConversationSummaryApproval,
   type TaskState,
 } from '@crm/contracts';
 import { queryOptions } from '@tanstack/react-query';
@@ -80,3 +84,39 @@ export const uploadActivity = (scope: Scope, input: ActivityFileInput) =>
   authenticatedMutation(root(scope) + '/files', input, activityResultSchema);
 export const downloadActivity = (scope: Scope, id: string) =>
   readBlobApi(entry(scope, id) + '/file');
+
+export const summaryAccessOptions = (scope: CollaborationContext) =>
+  queryOptions({
+    queryKey: [
+      ...crmReadKey(scope),
+      'conversation-summary-access',
+      scope.access.membershipId,
+    ],
+    queryFn: ({ signal }) =>
+      readApi(
+        root(scope) + '/conversation-summary/access',
+        conversationSummaryAccessSchema,
+        signal,
+      ),
+    enabled: scope.access.permissions.includes('activities.write'),
+    retry: false,
+  });
+
+export const generateConversationSummary = (
+  scope: Scope,
+  source: ConversationSummaryInput,
+) =>
+  authenticatedMutation(
+    root(scope) + '/conversation-summary/draft',
+    source,
+    conversationSummaryDraftSchema,
+  );
+export const saveConversationSummary = (
+  scope: Scope,
+  approval: ConversationSummaryApproval,
+) =>
+  authenticatedMutation(
+    root(scope) + '/conversation-summary/approve',
+    approval,
+    activityResultSchema,
+  );
