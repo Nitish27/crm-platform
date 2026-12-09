@@ -12,6 +12,7 @@ import {
   pageCursor,
 } from '../collaboration/collaboration.repository.js';
 import { invalidCursor, presentContact } from './crm-records.js';
+import { ownerFor, ownerPredicate, ownersFor } from './record-owners.js';
 
 const scope = (context: TenantContext) => ({
   organizationId: context.organizationId,
@@ -59,7 +60,12 @@ export class ContactsRepository {
           })),
         }
       : {};
-    const where = { ...scope(context), ...companyFilter, ...search };
+    const where = {
+      ...scope(context),
+      ...companyFilter,
+      ...ownerPredicate(context, query.owner),
+      ...search,
+    };
     const cursor = query.cursor
       ? await db.contact.findFirst({ where: { ...where, id: query.cursor } })
       : null;
@@ -82,6 +88,7 @@ export class ContactsRepository {
           select: companySummary,
         })
       : [];
+    const owner = await ownersFor(db, context, page);
     const byId = new Map(companies.map((company) => [company.id, company]));
     return {
       total,
@@ -90,6 +97,7 @@ export class ContactsRepository {
         presentContact(
           row,
           row.companyId ? (byId.get(row.companyId) ?? null) : null,
+          owner(row),
         ),
       ),
     };
@@ -107,6 +115,8 @@ export class ContactsRepository {
           select: companySummary,
         })
       : null;
-    return { contact: presentContact(row, company) };
+    return {
+      contact: presentContact(row, company, await ownerFor(db, context, row)),
+    };
   }
 }

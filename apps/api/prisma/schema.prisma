@@ -16,6 +16,14 @@ enum RoleKey {
   VIEWER
 }
 
+enum LeadStatus {
+  NEW
+  WORKING
+  QUALIFIED
+  DISQUALIFIED
+  CONVERTED
+}
+
 enum Theme {
   SYSTEM
   LIGHT
@@ -80,42 +88,82 @@ model Organization {
   creationRecord OrganizationCreation?
   companies      Company[]
   contacts       Contact[]
+  leads          Lead[]
 }
 
 model Company {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @db.Uuid
-  name           String       @db.VarChar(120)
-  industry       String       @default("") @db.VarChar(100)
-  website        String       @default("") @db.VarChar(300)
-  revision       Int          @default(0)
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  contacts       Contact[]
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @db.Uuid
+  name              String                  @db.VarChar(120)
+  industry          String                  @default("") @db.VarChar(100)
+  website           String                  @default("") @db.VarChar(300)
+  ownerMembershipId String?                 @db.Uuid
+  revision          Int                     @default(0)
+  createdAt         DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contacts          Contact[]
+  ownerMembership   OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
+  convertedLeads    Lead[]                  @relation("ConvertedCompany")
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
+  @@index([organizationId, ownerMembershipId, createdAt, id])
 }
 
 model Contact {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @db.Uuid
-  companyId      String?      @db.Uuid
-  firstName      String       @db.VarChar(100)
-  lastName       String       @default("") @db.VarChar(100)
-  email          String       @default("") @db.VarChar(254)
-  phone          String       @default("") @db.VarChar(50)
-  title          String       @default("") @db.VarChar(120)
-  revision       Int          @default(0)
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  company        Company?     @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @db.Uuid
+  companyId         String?                 @db.Uuid
+  firstName         String                  @db.VarChar(100)
+  lastName          String                  @default("") @db.VarChar(100)
+  email             String                  @default("") @db.VarChar(254)
+  phone             String                  @default("") @db.VarChar(50)
+  title             String                  @default("") @db.VarChar(120)
+  ownerMembershipId String?                 @db.Uuid
+  revision          Int                     @default(0)
+  createdAt         DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                @updatedAt @db.Timestamptz(3)
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  company           Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
+  ownerMembership   OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
+  convertedLeads    Lead[]                  @relation("ConvertedContact")
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
+  @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, companyId, createdAt, id])
+}
+
+model Lead {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  organizationId     String                  @db.Uuid
+  ownerMembershipId  String?                 @db.Uuid
+  convertedContactId String?                 @db.Uuid
+  convertedCompanyId String?                 @db.Uuid
+  firstName          String                  @db.VarChar(100)
+  lastName           String                  @default("") @db.VarChar(100)
+  email              String                  @default("") @db.VarChar(254)
+  phone              String                  @default("") @db.VarChar(50)
+  title              String                  @default("") @db.VarChar(120)
+  companyName        String                  @default("") @db.VarChar(120)
+  source             String                  @default("") @db.VarChar(100)
+  status             LeadStatus              @default(NEW)
+  convertedAt        DateTime?               @db.Timestamptz(3)
+  revision           Int                     @default(0)
+  createdAt          DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                @updatedAt @db.Timestamptz(3)
+  organization       Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ownerMembership    OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
+  convertedContact   Contact?                @relation("ConvertedContact", fields: [organizationId, convertedContactId], references: [organizationId, id], onDelete: NoAction)
+  convertedCompany   Company?                @relation("ConvertedCompany", fields: [organizationId, convertedCompanyId], references: [organizationId, id], onDelete: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, status, createdAt, id])
+  @@index([organizationId, ownerMembershipId, createdAt, id])
+  @@index([organizationId, convertedContactId])
+  @@index([organizationId, convertedCompanyId])
 }
 
 model OrganizationMembership {
@@ -132,6 +180,9 @@ model OrganizationMembership {
   sentInvitations      Invitation[]
   notifications        Notification[]
   onboardingDismissals OnboardingDismissal[]
+  ownedLeads           Lead[]
+  ownedContacts        Contact[]
+  ownedCompanies       Company[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])

@@ -31,15 +31,21 @@ const labels: Record<PermissionKey, string> = {
   'contacts.create': 'Create CRM contacts',
   'contacts.update': 'Edit CRM contacts',
   'contacts.delete': 'Delete CRM contacts',
+  'leads.read': 'View CRM leads',
+  'leads.create': 'Create CRM leads',
+  'leads.update': 'Edit CRM leads',
+  'leads.delete': 'Delete CRM leads',
+  'leads.convert': 'Convert qualified CRM leads',
+  'crm.assign': 'Assign CRM record ownership',
   'roles.read': 'View roles and permissions',
-  'roles.manage': 'Manage ownership assignments',
+  'roles.manage': 'Manage workspace role assignments',
 };
 const descriptions: Record<RoleKey, string> = {
   OWNER: 'Full workspace access and ownership control.',
   ADMIN: 'Manage people and teams, except owners and other admins.',
-  MANAGER: 'Manage teams and view workspace members and roles.',
-  MEMBER: 'View the workspace, its members and teams.',
-  VIEWER: 'Read-only access to the workspace, its members and teams.',
+  MANAGER: 'Manage teams and assign CRM record owners.',
+  MEMBER: 'Browse people and teams, and add or edit CRM records.',
+  VIEWER: 'Browse people, teams and CRM records.',
 };
 export function RolesPage() {
   return (

@@ -11,6 +11,12 @@ import { CompaniesController } from './companies.controller.js';
 import { CompaniesRepository } from './companies.repository.js';
 import { CompaniesService } from './companies.service.js';
 
+import { LeadsController } from './leads.controller.js';
+import { LeadsRepository } from './leads.repository.js';
+import { LeadsService } from './leads.service.js';
+import { RecordAssignmentController } from './record-assignment.controller.js';
+import { RecordAssignmentService } from './record-assignment.service.js';
+
 @Module({
   imports: [
     InfrastructureModule,
@@ -18,13 +24,21 @@ import { CompaniesService } from './companies.service.js';
     OrganizationsModule,
     AuthorizationModule,
   ],
-  controllers: [CompaniesController, ContactsController],
+  controllers: [
+    CompaniesController,
+    ContactsController,
+    LeadsController,
+    RecordAssignmentController,
+  ],
   providers: [
     CollaborationTransactions,
     CompaniesRepository,
     CompaniesService,
     ContactsRepository,
     ContactsService,
+    LeadsRepository,
+    LeadsService,
+    RecordAssignmentService,
   ],
 })
 export class CrmModule {}

@@ -1,26 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { Button, DialogClose, StatusMessage, toast } from '@crm/ui';
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
-import { PageHeader } from '../../app/components/page-header';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useParams } from '@tanstack/react-router';
+import { Button } from '@crm/ui';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
   CollaborationAccess,
   type CollaborationContext,
 } from '../collaboration/collaboration-access';
-import { AuthFeedback } from '../auth/auth-feedback';
-import { useRegionalFormat } from '../settings/use-regional-format';
-import {
-  companyOptions,
-  contactOptions,
-  refreshAfterConflict,
-  refreshCrm,
-} from './queries';
+import { companyOptions, contactOptions } from './queries';
 import { CompanyForm } from './company-form';
 import { ContactForm } from './contact-form';
-import { CrmDialog } from './crm-dialog';
-import { deleteRecord } from './api';
+import { DetailError, RecordDetails } from './record-details';
+import { OwnerField } from './record-owner';
 
 export function CompanyDetailsPage() {
   const { companyId } = useParams({ from: '/companies/$companyId' });
@@ -64,6 +55,7 @@ function CompanyDetails({
       edit={() => setEditing(true)}
     >
       <dl className="crm-fields">
+        <OwnerField context={context} owner={company.owner} />
         <div>
           <dt>Industry</dt>
           <dd>{company.industry || '—'}</dd>
@@ -120,6 +112,7 @@ function ContactDetails({
       edit={() => setEditing(true)}
     >
       <dl className="crm-fields">
+        <OwnerField context={context} owner={contact.owner} />
         <div>
           <dt>Email address</dt>
           <dd>{contact.email || '—'}</dd>
@@ -158,178 +151,5 @@ function ContactDetails({
         />
       )}
     </RecordDetails>
-  );
-}
-function BackLink({ kind }: { kind: 'company' | 'contact' }) {
-  return (
-    <Link
-      to={kind === 'company' ? '/companies' : '/contacts'}
-      search={{}}
-      className="collaboration-back-link"
-    >
-      <ArrowLeft size={15} aria-hidden="true" />
-      All {kind === 'company' ? 'companies' : 'contacts'}
-    </Link>
-  );
-}
-function DetailError({
-  kind,
-  retry,
-}: {
-  kind: 'company' | 'contact';
-  retry: () => void;
-}) {
-  return (
-    <div className="collaboration-page crm-page">
-      <BackLink kind={kind} />
-      <PageHeader
-        title={
-          kind === 'company' ? 'Company unavailable' : 'Contact unavailable'
-        }
-        description="Check your connection and workspace access."
-      />
-      <StatusMessage
-        tone="error"
-        title="Unable to open this record"
-        action={<Button onClick={retry}>Try again</Button>}
-      >
-        This record could not be found or loaded in the current workspace.
-      </StatusMessage>
-    </div>
-  );
-}
-function RecordDetails({
-  context,
-  kind,
-  record,
-  name,
-  edit,
-  children,
-}: {
-  context: CollaborationContext;
-  kind: 'company' | 'contact';
-  name: string;
-  edit: () => void;
-  record: { id: string; revision: number; updatedAt: string };
-  children: ReactNode;
-}) {
-  const [removing, setRemoving] = useState(false);
-  const path = kind === 'company' ? 'companies' : 'contacts';
-  const format = useRegionalFormat();
-  useEffect(() => {
-    document.querySelector<HTMLElement>('#main h1')?.focus();
-  }, [record.id]);
-  return (
-    <div className="collaboration-page crm-page">
-      <BackLink kind={kind} />
-      <PageHeader
-        title={name}
-        description={`Updated ${format.date(record.updatedAt)} · ${format.timeZone}`}
-        actions={
-          <>
-            {context.access.permissions.includes(`${path}.update`) && (
-              <Button
-                id={`crm-edit-${kind}`}
-                variant="secondary"
-                onClick={edit}
-              >
-                <Pencil size={15} aria-hidden="true" />
-                Edit {kind}
-              </Button>
-            )}
-            {context.access.permissions.includes(`${path}.delete`) && (
-              <Button
-                id={`crm-delete-${kind}`}
-                variant="ghost"
-                onClick={() => setRemoving(true)}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-                Delete {kind}
-              </Button>
-            )}
-          </>
-        }
-      />
-      <section className="crm-record-panel" aria-label="Record details">
-        {children}
-      </section>
-      {removing && (
-        <DeleteDialog
-          key={record.id}
-          context={context}
-          kind={kind}
-          id={record.id}
-          name={name}
-          revision={record.revision}
-          close={() => setRemoving(false)}
-        />
-      )}
-    </div>
-  );
-}
-function DeleteDialog({
-  context,
-  kind,
-  id,
-  name,
-  revision,
-  close,
-}: {
-  context: CollaborationContext;
-  kind: 'company' | 'contact';
-  id: string;
-  name: string;
-  revision: number;
-  close: () => void;
-}) {
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  const [originalRevision] = useState(revision);
-  const path = kind === 'company' ? 'companies' : 'contacts';
-  const action = useMutation({
-    mutationFn: () => deleteRecord(context, path, id, originalRevision),
-    onError: (error) => refreshAfterConflict(client, context, error),
-    onSuccess: () => {
-      void refreshCrm(client, context);
-    },
-  });
-  return (
-    <CrmDialog
-      title={`Delete ${kind}?`}
-      description={`Permanently delete ${name} from this workspace.`}
-      pending={action.isPending}
-      returnFocus={`crm-delete-${kind}`}
-      close={close}
-    >
-      <AuthFeedback error={action.error} />
-      <div className="dialog-actions">
-        <DialogClose asChild>
-          <Button variant="secondary" disabled={action.isPending}>
-            Cancel
-          </Button>
-        </DialogClose>
-        <Button
-          disabled={action.isPending}
-          variant="destructive"
-          onClick={() =>
-            action.mutate(undefined, {
-              onSuccess: () => {
-                close();
-                toast.success(
-                  kind === 'company' ? 'Company deleted' : 'Contact deleted',
-                );
-                void navigate({
-                  to: kind === 'company' ? '/companies' : '/contacts',
-                  search: {},
-                  replace: true,
-                });
-              },
-            })
-          }
-        >
-          {action.isPending ? 'Deleting…' : `Delete ${kind}`}
-        </Button>
-      </div>
-    </CrmDialog>
   );
 }

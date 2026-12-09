@@ -1,9 +1,10 @@
-import type { CrmErrorCode } from '@crm/contracts';
+import type { AuditAction, CrmErrorCode } from '@crm/contracts';
 import type { Company, Contact, Prisma } from '../generated/prisma/client.js';
 import type { CollaborationScope } from '../authorization/collaboration-transactions.js';
 import { AuthError } from '../auth/auth-error.js';
 import { SafeProblem } from '../common/safe-problem.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import type { OwnerView } from './record-owners.js';
 
 export function requireRevision(
   record: { revision: number },
@@ -21,7 +22,11 @@ export function invalidCursor() {
     cursor: 'This page is no longer available. Start from the first page.',
   });
 }
-export function presentCompany(company: Company, contactCount: number | null) {
+export function presentCompany(
+  company: Company,
+  contactCount: number | null,
+  owner: OwnerView | null,
+) {
   return {
     id: company.id,
     name: company.name,
@@ -31,11 +36,13 @@ export function presentCompany(company: Company, contactCount: number | null) {
     createdAt: company.createdAt.toISOString(),
     updatedAt: company.updatedAt.toISOString(),
     contactCount,
+    owner,
   };
 }
 export function presentContact(
   contact: Contact,
   company: { id: string; name: string } | null,
+  owner: OwnerView | null,
 ) {
   return {
     id: contact.id,
@@ -48,20 +55,31 @@ export function presentContact(
     createdAt: contact.createdAt.toISOString(),
     updatedAt: contact.updatedAt.toISOString(),
     company,
+    owner,
   };
 }
+const recordLabels = {
+  lead: 'Lead record',
+  contact: 'Contact record',
+  company: 'Company record',
+};
+type RecordAction = Extract<
+  AuditAction,
+  `${keyof typeof recordLabels}.${string}`
+>;
+
 export function auditRecord(
   tx: Prisma.TransactionClient,
   scope: CollaborationScope,
-  kind: 'company' | 'contact',
-  operation: 'created' | 'updated' | 'deleted',
+  action: RecordAction,
   id: string,
 ) {
+  const kind = action.split('.')[0] as keyof typeof recordLabels;
   return writeAudit(tx, {
     organizationId: scope.tenant.organizationId,
     actorUserId: scope.account.userId,
-    action: `${kind}.${operation}`,
+    action,
     resourceId: id,
-    resourceLabel: kind === 'company' ? 'Company record' : 'Contact record',
+    resourceLabel: recordLabels[kind],
   });
 }

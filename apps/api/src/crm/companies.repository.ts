@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { OrganizationDirectoryQuery } from '@crm/contracts';
+import type { CompanyQuery } from '@crm/contracts';
 import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import {
@@ -13,6 +13,7 @@ import {
   pageCursor,
 } from '../collaboration/collaboration.repository.js';
 import { invalidCursor, presentCompany } from './crm-records.js';
+import { ownerFor, ownerPredicate, ownersFor } from './record-owners.js';
 
 const scope = (context: TenantContext) => ({
   organizationId: context.organizationId,
@@ -36,7 +37,7 @@ export class CompaniesRepository {
     @Inject(AuthorizationService)
     private readonly authorization: AuthorizationService,
   ) {}
-  async list(context: TenantContext, query: OrganizationDirectoryQuery) {
+  async list(context: TenantContext, query: CompanyQuery) {
     const actor = await this.authorization.require(context, 'companies.read');
     const canCount = roleAuthority(actor.role).permissions.includes(
       'contacts.read',
@@ -44,6 +45,7 @@ export class CompaniesRepository {
     const db = this.database.client.company;
     const where: Prisma.CompanyWhereInput = {
       ...scope(context),
+      ...ownerPredicate(context, query.owner),
       ...(query.q
         ? {
             OR: [
@@ -67,14 +69,14 @@ export class CompaniesRepository {
         take: query.limit + 1,
       }),
     ]);
+    const page = rows.slice(0, query.limit);
+    const owner = await ownersFor(this.database.client, context, page);
     return {
       total,
       nextCursor: pageCursor(rows, query.limit),
-      companies: rows
-        .slice(0, query.limit)
-        .map((row) =>
-          presentCompany(row, canCount ? row._count.contacts : null),
-        ),
+      companies: page.map((row) =>
+        presentCompany(row, canCount ? row._count.contacts : null, owner(row)),
+      ),
     };
   }
   async detail(context: TenantContext, id: string) {
@@ -90,6 +92,7 @@ export class CompaniesRepository {
         roleAuthority(actor.role).permissions.includes('contacts.read')
           ? row._count.contacts
           : null,
+        await ownerFor(this.database.client, context, row),
       ),
     };
   }

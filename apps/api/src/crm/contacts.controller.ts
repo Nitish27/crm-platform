@@ -50,6 +50,7 @@ export class ContactsController {
     @Inject(ContactsService) private readonly service: ContactsService,
   ) {}
   @Get()
+  @ApiQuery({ name: 'owner', required: false, enum: ['mine', 'unassigned'] })
   @RequirePermission('contacts.read')
   @CollaborationRead(
     'Search and page workspace contacts',

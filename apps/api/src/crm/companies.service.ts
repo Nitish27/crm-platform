@@ -11,6 +11,7 @@ import {
 } from '../authorization/authorization.service.js';
 import { SafeProblem } from '../common/safe-problem.js';
 import { auditRecord, presentCompany, requireRevision } from './crm-records.js';
+import { ownerFor } from './record-owners.js';
 
 const linkedCompany = () =>
   new SafeProblem<CrmErrorCode>(
@@ -32,13 +33,23 @@ export class CompaniesService {
       'companies.create',
       async (tx, actor) => {
         const row = await tx.company.create({
-          data: { ...input, organizationId: scope.tenant.organizationId },
+          data: {
+            ...input,
+            organizationId: scope.tenant.organizationId,
+            ownerMembershipId: scope.tenant.membershipId,
+          },
         });
-        await auditRecord(tx, scope, 'company', 'created', row.id);
+        await auditRecord(tx, scope, 'company.created', row.id);
         const canCount = roleAuthority(actor.role).permissions.includes(
           'contacts.read',
         );
-        return { company: presentCompany(row, canCount ? 0 : null) };
+        return {
+          company: presentCompany(
+            row,
+            canCount ? 0 : null,
+            await ownerFor(tx, scope.tenant, row),
+          ),
+        };
       },
     );
   }
@@ -67,7 +78,7 @@ export class CompaniesService {
               data: { ...data, revision: { increment: 1 } },
             })
           : current;
-        if (changed) await auditRecord(tx, scope, 'company', 'updated', id);
+        if (changed) await auditRecord(tx, scope, 'company.updated', id);
         const count = roleAuthority(actor.role).permissions.includes(
           'contacts.read',
         )
@@ -79,7 +90,13 @@ export class CompaniesService {
               },
             })
           : null;
-        return { company: presentCompany(row, count) };
+        return {
+          company: presentCompany(
+            row,
+            count,
+            await ownerFor(tx, scope.tenant, row),
+          ),
+        };
       },
     );
   }
@@ -101,8 +118,12 @@ export class CompaniesService {
             })
           )
             throw linkedCompany();
+          await tx.lead.updateMany({
+            where: { organizationId, convertedCompanyId: id },
+            data: { convertedCompanyId: null, revision: { increment: 1 } },
+          });
           await tx.company.delete({ where: key });
-          await auditRecord(tx, scope, 'company', 'deleted', id);
+          await auditRecord(tx, scope, 'company.deleted', id);
           return { ok: true as const };
         },
       );

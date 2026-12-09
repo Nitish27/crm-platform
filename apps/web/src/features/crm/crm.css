@@ -110,3 +110,21 @@
   display: inline;
   vertical-align: middle;
 }
+
+.crm-directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.crm-filter-field {
+  display: grid;
+  gap: 6px;
+  min-width: min(160px, 100%);
+}
+
+.crm-owner-email {
+  color: var(--muted);
+  font-size: 0.82rem;
+}

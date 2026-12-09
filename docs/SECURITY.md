@@ -2,7 +2,7 @@
 
 ## Current security boundary
 
-Milestones 1.1–1.6 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Phase 1 passed local release validation. Core CRM adds scoped contact and company APIs in milestone 2.1.
+Milestones 1.1–1.6 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Phase 1 passed local release validation. Core CRM adds scoped lead, contact, company, conversion, and assignment APIs.
 
 Foundation controls include strict configuration validation, safe request IDs, security headers, explicit CORS origin, log redaction, query-free request logging, generic internal-error responses, dependency timeouts, loopback-only development ports, and tenant-aware database references. Dependency readiness returns only `up`/`down` states, never exception messages or connection URLs. Swagger is disabled in production.
 
@@ -41,9 +41,9 @@ Browser permissions control presentation only. Current access refreshes passivel
 
 ## CRM directory boundary
 
-Contact and company requests use the shared verified-session, organization and explicit permission guards. Reads repeat current grants in query predicates, including related labels, counts and cursor lookups. Write transactions recheck the session and grants under the account and organization locks. Revisions detect stale edits and deletes. The contact-to-company compound foreign key enforces organization consistency.
+Lead, contact, company, conversion, and assignment requests use the shared verified-session, organization, and permission guards. Reads repeat current grants in query predicates, including related labels, counts and cursor lookups. Write transactions recheck the session and grants under the account and organization locks. Revisions detect stale edits and deletes. Compound foreign keys enforce same-workspace ownership, company relationships and conversion links. Assignment and conversion recheck additional resource grants under the organization lock. Only current workspace memberships can receive assignments.
 
-CRM audit entries use generic resource labels and record IDs. Contact fields and company names are excluded from these entries. Exact-Origin JSON and the session-bound CSRF proof protect all CRM writes. [CRM directory](CRM_DIRECTORY.md)
+CRM audit entries use generic resource labels and record IDs. Lead and contact fields, owner names, and company names are excluded from CRM audit entries. Exact-Origin JSON and the session-bound CSRF proof protect all CRM writes. [CRM directory](CRM_DIRECTORY.md)
 
 ## Dependency review
 

@@ -7,6 +7,7 @@ import {
 } from '../authorization/collaboration-transactions.js';
 import { auditRecord, presentContact, requireRevision } from './crm-records.js';
 import { readableCompanies } from './contacts.repository.js';
+import { ownerFor } from './record-owners.js';
 
 async function companySummary(
   tx: Prisma.TransactionClient,
@@ -33,10 +34,20 @@ export class ContactsService {
       const company = await companySummary(tx, scope, input.companyId);
       if (input.companyId && !company) throw new NotFoundException();
       const row = await tx.contact.create({
-        data: { ...input, organizationId: scope.tenant.organizationId },
+        data: {
+          ...input,
+          organizationId: scope.tenant.organizationId,
+          ownerMembershipId: scope.tenant.membershipId,
+        },
       });
-      await auditRecord(tx, scope, 'contact', 'created', row.id);
-      return { contact: presentContact(row, company) };
+      await auditRecord(tx, scope, 'contact.created', row.id);
+      return {
+        contact: presentContact(
+          row,
+          company,
+          await ownerFor(tx, scope.tenant, row),
+        ),
+      };
     });
   }
   update(scope: CollaborationScope, id: string, input: ContactUpdate) {
@@ -66,8 +77,14 @@ export class ContactsService {
             data: { ...data, revision: { increment: 1 } },
           })
         : current;
-      if (changed) await auditRecord(tx, scope, 'contact', 'updated', id);
-      return { contact: presentContact(row, company) };
+      if (changed) await auditRecord(tx, scope, 'contact.updated', id);
+      return {
+        contact: presentContact(
+          row,
+          company,
+          await ownerFor(tx, scope.tenant, row),
+        ),
+      };
     });
   }
   remove(scope: CollaborationScope, id: string, revision: number) {
@@ -78,8 +95,15 @@ export class ContactsService {
       const current = await tx.contact.findUnique({ where: key });
       if (!current) throw new NotFoundException();
       requireRevision(current, revision);
+      await tx.lead.updateMany({
+        where: {
+          organizationId: scope.tenant.organizationId,
+          convertedContactId: id,
+        },
+        data: { convertedContactId: null, revision: { increment: 1 } },
+      });
       await tx.contact.delete({ where: key });
-      await auditRecord(tx, scope, 'contact', 'deleted', id);
+      await auditRecord(tx, scope, 'contact.deleted', id);
       return { ok: true as const };
     });
   }

@@ -11,7 +11,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
   companyInputSchema,
@@ -51,6 +51,7 @@ export class CompaniesController {
     @Inject(CompaniesService) private readonly service: CompaniesService,
   ) {}
   @Get()
+  @ApiQuery({ name: 'owner', required: false, enum: ['mine', 'unassigned'] })
   @RequirePermission('companies.read')
   @CollaborationRead(
     'Search and page workspace companies',
