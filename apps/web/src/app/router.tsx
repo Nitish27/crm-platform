@@ -3,14 +3,17 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  redirect,
 } from '@tanstack/react-router';
 import { FoundationPage } from '../features/foundation/foundation-page';
-import { AppShell } from './layouts/app-shell';
+import { RootLayout } from './layouts/root-layout';
+import { queryClient } from './query-client';
+import { authSessionOptions } from '../features/auth/api';
 import { PageSkeleton } from './components/page-skeleton';
 import { RouteError } from './components/route-error';
 
 const rootRoute = createRootRoute({
-  component: AppShell,
+  component: RootLayout,
   notFoundComponent: () => (
     <div className="not-found">
       <h1 tabIndex={-1}>Page not found</h1>
@@ -27,6 +30,61 @@ const overviewRoute = createRoute({
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     overviewRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/sign-in',
+      component: lazyRouteComponent(
+        () => import('../features/auth/sign-in-page'),
+        'SignInPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/sign-up',
+      component: lazyRouteComponent(
+        () => import('../features/auth/sign-up-page'),
+        'SignUpPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/verify-email',
+      component: lazyRouteComponent(
+        () => import('../features/auth/verify-email-page'),
+        'VerifyEmailPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/forgot-password',
+      component: lazyRouteComponent(
+        () => import('../features/auth/forgot-password-page'),
+        'ForgotPasswordPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/reset-password',
+      component: lazyRouteComponent(
+        () => import('../features/auth/reset-password-page'),
+        'ResetPasswordPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/security',
+      beforeLoad: async () => {
+        const session = await queryClient.fetchQuery({
+          ...authSessionOptions,
+          staleTime: 0,
+        });
+        if (!session.user) throw redirect({ to: '/sign-in' });
+      },
+      component: lazyRouteComponent(
+        () => import('../features/security/security-page'),
+        'SecurityPage',
+      ),
+    }),
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/settings/appearance',

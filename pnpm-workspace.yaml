@@ -14,7 +14,14 @@ minimumReleaseAgeExclude:
 
 engineStrict: true
 
+overrides:
+  '@prisma/config>effect': 3.22.1
+  'glob@<14.0.2': 14.0.2
+  'minimatch@<11.0.1': 11.0.1
+
 permissions:
+  argon2:
+    build: true
   '@parcel/watcher':
     build: true
   '@prisma/engines':

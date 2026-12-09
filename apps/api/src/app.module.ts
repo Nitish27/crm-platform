@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { ConfigModule } from './config/config.module.js';
 import { APP_CONFIG, type AppConfig } from './config/environment.js';
 import { HealthModule } from './health/health.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { HealthModule } from './health/health.module.js';
       }),
     }),
     HealthModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

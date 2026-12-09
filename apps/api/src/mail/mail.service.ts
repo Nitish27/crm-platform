@@ -1,0 +1,131 @@
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleInit,
+  type OnModuleDestroy,
+} from '@nestjs/common';
+import nodemailer from 'nodemailer';
+import { APP_CONFIG, type AppConfig } from '../config/environment.js';
+import { DatabaseService } from '../infrastructure/database.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
+import { decryptMail, encryptMail, type MailPayload } from './mail-crypto.js';
+
+@Injectable()
+export class MailService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(MailService.name);
+  private readonly transport;
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private processing: Promise<void> | undefined;
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+  ) {
+    this.transport = nodemailer.createTransport({
+      host: config.SMTP_HOST,
+      port: config.SMTP_PORT,
+      secure: config.SMTP_PORT === 465,
+      requireTLS: config.NODE_ENV === 'production',
+      ...(config.SMTP_USER && config.SMTP_PASSWORD
+        ? { auth: { user: config.SMTP_USER, pass: config.SMTP_PASSWORD } }
+        : {}),
+      connectionTimeout: 3000,
+      greetingTimeout: 3000,
+      socketTimeout: 5000,
+      disableFileAccess: true,
+      disableUrlAccess: true,
+      logger: false,
+      debug: false,
+    });
+  }
+  queue(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    kind: string,
+    payload: MailPayload,
+  ) {
+    return tx.mailDelivery.create({
+      data: {
+        userId,
+        kind,
+        payload: encryptMail(this.config.AUTH_SECRET, payload),
+      },
+    });
+  }
+  onModuleInit(): void {
+    this.timer = setInterval(() => {
+      void this.flush();
+    }, 1000);
+    this.timer.unref();
+  }
+  async onModuleDestroy(): Promise<void> {
+    clearInterval(this.timer);
+    await this.processing;
+    this.transport.close();
+  }
+  async flush(): Promise<void> {
+    if (this.processing) return this.processing;
+    this.processing = this.deliver().catch(() => {
+      this.logger.warn('Authentication email queue is temporarily unavailable');
+    });
+    try {
+      await this.processing;
+    } finally {
+      this.processing = undefined;
+    }
+  }
+  private async deliver(): Promise<void> {
+    const now = new Date();
+    const jobs = await this.database.client.mailDelivery.findMany({
+      where: {
+        sentAt: null,
+        payload: { not: null },
+        attempts: { lt: 5 },
+        nextAttemptAt: { lte: now },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 10,
+    });
+    for (const job of jobs) {
+      const claim = await this.database.client.mailDelivery.updateMany({
+        where: {
+          id: job.id,
+          sentAt: null,
+          attempts: job.attempts,
+          nextAttemptAt: { lte: now },
+        },
+        data: {
+          attempts: { increment: 1 },
+          nextAttemptAt: new Date(Date.now() + 45000),
+        },
+      });
+      if (!claim.count || !job.payload) continue;
+      try {
+        const payload = decryptMail(this.config.AUTH_SECRET, job.payload);
+        const result = await this.transport.sendMail({
+          from: this.config.SMTP_FROM,
+          ...payload,
+        });
+        if (result.accepted.length !== 1)
+          throw new Error('SMTP did not accept delivery');
+        await this.database.client.mailDelivery.updateMany({
+          where: { id: job.id, attempts: job.attempts + 1 },
+          data: { payload: null, sentAt: new Date(), failedAt: null },
+        });
+      } catch {
+        await this.database.client.mailDelivery.updateMany({
+          where: { id: job.id, attempts: job.attempts + 1 },
+          data: {
+            failedAt: new Date(),
+            nextAttemptAt: new Date(
+              Date.now() + Math.min(60000, 2000 * 2 ** job.attempts),
+            ),
+          },
+        });
+        this.logger.warn(
+          'Authentication email delivery delayed; retry status is stored in the queue',
+        );
+      }
+    }
+  }
+}

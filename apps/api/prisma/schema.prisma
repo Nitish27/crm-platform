@@ -37,6 +37,23 @@ model User {
   passwordResetTokens PasswordResetToken[]
   preference          UserPreference?
   auditLogs           AuditLog[]
+  mailDeliveries      MailDelivery[]
+}
+
+model MailDelivery {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @db.Uuid
+  kind          String    @db.VarChar(30)
+  payload       String?   @db.Text
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
+  sentAt        DateTime? @db.Timestamptz(3)
+  failedAt      DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt, nextAttemptAt])
+  @@index([userId, kind])
 }
 
 model Organization {

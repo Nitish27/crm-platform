@@ -4,8 +4,9 @@ import { ServiceHealth } from './service-health';
 const nextSteps = [
   {
     icon: Blocks,
-    title: 'Secure access',
-    description: 'Verified accounts and secure sessions for every workspace.',
+    title: 'Create your workspace',
+    description:
+      'A dedicated organization for your team and its relationships.',
   },
   {
     icon: ShieldCheck,

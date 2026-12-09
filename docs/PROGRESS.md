@@ -1,84 +1,76 @@
 # Progress
 
-Updated: 2026-11-26 (Asia/Kolkata).
+Updated: 2026-11-27 (Asia/Kolkata).
 
 ## Current state
 
 - Phase: **1 — SaaS foundation, in progress**.
-- Completed milestones: **1.1 — Repository and infrastructure** and **1.2 — Design system and application shell**, locally verified.
-- Next milestone: **1.3 — Authentication**, awaiting the user's instruction.
-- Working project name: `crm-platform`; final brand/domain/remote repository undecided.
-- Local branch: `feat/design-system-shell`.
-- Source: [shared SaaS CRM planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved as [MASTER_SPEC.md](MASTER_SPEC.md).
+- Completed milestones: **1.1 Repository/infrastructure**, **1.2 Design system/application shell**, and **1.3 Authentication**, locally verified.
+- Next milestone: **1.4 — Tenancy and onboarding**, awaiting the user's instruction.
+- Working name: `crm-platform`; brand/domain/remote repository remain undecided.
+- Local branch: `feat/authentication`.
+- Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Completed functionality
 
-- Independent pnpm 12 / Turborepo workspace, exact dependency versions, and a frozen-installable lockfile.
-- React 19 / Vite 8 / Tailwind 4 app with TanStack Router/Query and shared Zod health contracts.
-- NestJS 12 API: strict environment validation, safe Pino logging, fresh request IDs, Helmet, explicit CORS, Problem Details errors, local Swagger.
-- Real process liveness and bounded PostgreSQL/Redis readiness. Dependency failures return 503 without connection strings or exception messages.
-- Prisma 7 ESM client, PostgreSQL driver adapter, identity/organization/team/permission/settings/audit schema, checked-in initial SQL migration, and ER diagram.
-- Organization-aware foreign keys for membership roles, team membership, invitation roles/inviters, and permission grants.
-- Separate local PostgreSQL 17, Redis 7, and Mailpit containers with persistent volumes and loopback-only published ports.
-- Dedicated `crm_test` database and a runner that refuses unsafe database URLs before migration or cleanup.
-- Shared `@crm/ui` package with semantic light/dark tokens, Radix-based primitives, self-hosted Geist, accessible dialogs/sheets/tooltips, selection controls, loading/empty/error/success feedback, and toasts.
-- Validated device-local light/dark/system and compact-sidebar preferences, pre-paint theme bootstrap, system preference tracking, cross-tab updates, and graceful corrupt/blocked-storage behavior.
-- Reusable responsive shell with persisted desktop navigation, modal mobile navigation, breadcrumbs, theme actions, skip link, route heading focus, and a searchable Cmd/Ctrl+K command palette.
-- Working Appearance and Interface kit pages, interactive token search and feedback examples, reusable authentication layout preview, and route loading/error/not-found recovery. No authentication form or route is implied by the layout.
-- Development Overview retains live service status, real loading/retry, and the API reference. The completed customer workspace remains a later milestone.
-- GitHub Actions configuration, browser tests, accessibility scans, and full product/engineering documentation.
+- Independent pnpm/Turborepo React/Vite + NestJS + Prisma/PostgreSQL workspace, shared contracts/configuration, strict types, safe diagnostics/logging, and local Swagger.
+- Existing tenant-aware schema constraints, separate PostgreSQL/Redis/Mailpit services, and isolated test-database safety remain intact. See the 1.1 summary for its initial infrastructure verification.
+- Shared semantic UI/tokens, self-hosted Geist, persistent light/dark/system and compact-sidebar preferences, responsive desktop/mobile shell, keyboard command palette, interactive Interface kit, and recovery states.
+- Real registration, verification/resend, verified-email login, logout, forgot/reset password, and password-change notification through local SMTP.
+- NFC-normalized Unicode password policy, salted Argon2id, 256-bit opaque cookie credentials with hashed storage, session rotation, eight-hour absolute/thirty-minute idle expiry, and server revocation.
+- Exact-Origin/JSON/session-bound signed CSRF protection and atomic shared Redis account/IP throttling. Public account responses are generic; unknown accounts perform equivalent expensive password work.
+- Protected account-security page with real current/other sessions, manual refresh, individual revocation, password-confirmed revocation of other sessions, and account-menu sign-out.
+- Real auth screens with labeled validation, visibility/autocomplete, pending/error/success feedback, same-page email-link replacement, fragment removal, protected-route refresh, and cross-tab sign-out. Account state is never persisted in browser storage.
+- Transactional encrypted mail outbox with leases, bounded retries and payload erasure after delivery. Credential mutations serialize on the account row; concurrent reset consumes a link once and revokes all sessions.
+- Updated CI configuration includes Mailpit, a generated test secret, both browser serving modes, and cleanup limited to generated accounts in the validated test database.
 
-## Verification actually executed
+## Verification actually executed for 1.3
 
-| Check                                           | Result                                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm install --frozen-lockfile --offline`      | Passed                                                                                     |
-| `docker compose config --quiet`                 | Passed                                                                                     |
-| `docker compose up -d --wait`                   | Services running; PostgreSQL and Redis healthy                                             |
-| `pnpm db:generate` / `pnpm db:validate`         | Passed                                                                                     |
-| Initial migration on application/test databases | Applied successfully to empty databases                                                    |
-| `pnpm lint`                                     | Passed, zero lint warnings                                                                 |
-| `pnpm typecheck`                                | Passed                                                                                     |
-| `pnpm test`                                     | 18 passed: 7 API/runner-safety, 11 web                                                     |
-| `pnpm test:integration`                         | 7 passed against real PostgreSQL                                                           |
-| `pnpm build`                                    | Web, API, shared contracts, and UI built; no large-chunk warnings                          |
-| `pnpm test:e2e`                                 | 48 passed across desktop/mobile Chromium using Vite development                            |
-| `pnpm test:e2e:preview`                         | Same 48 cases passed using the production web assets                                       |
-| Automated axe scans                             | No violations in tested WCAG A/AA rules across three pages/both themes and tested overlays |
-| Screenshot inspection                           | Desktop/mobile pages, auth preview, command dialog, and 320px drawer reviewed              |
-| `pnpm dev` smoke check                          | All workspace tasks started; proxied readiness returned 200 with both dependencies up      |
-| `pnpm format:check`                             | Passed after final handoff edits                                                           |
+| Check                           | Result                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Frozen offline installation     | Passed after dependency security fixes                                                                                            |
+| Prisma generation/validation    | Passed; additive mail migration applied to app and test databases without resets                                                  |
+| `pnpm lint`                     | Passed, zero warnings                                                                                                             |
+| `pnpm typecheck`                | Passed across the workspace                                                                                                       |
+| `pnpm test`                     | **30 passed**: 17 API/security/runner tests and 13 web tests                                                                      |
+| `pnpm test:integration`         | **16 passed** against real PostgreSQL: 9 authentication/HTTP scenarios and 7 tenant-constraint cases                              |
+| `pnpm build`                    | API, web, contracts and UI passed; no large-chunk warnings                                                                        |
+| `pnpm test:e2e`                 | **64 passed**, desktop/mobile Chromium with Vite development                                                                      |
+| `pnpm test:e2e:preview`         | **Same 64 passed**, actual production web assets with the compiled local API                                                      |
+| Full workspace dependency audit | **Zero advisories** after fixing three tooling dependencies                                                                       |
+| Axe/screenshots                 | No violations in tested WCAG A/AA rules; desktop/mobile auth/security, dialogs and existing shell visuals inspected               |
+| Reflow                          | Account/security at 320px; existing foundation also at 640/768px and zoom-equivalent width                                        |
+| `pnpm dev` smoke                | Web, readiness, anonymous session/CSRF boundary and generated OpenAPI returned 200; PostgreSQL/Redis up; 11 auth paths documented |
+| Formatting/whitespace           | Checked at final handoff                                                                                                          |
 
-This is 25 passing unit/HTTP/database tests and 48 browser cases repeated against two web serving modes. Browser coverage includes pre-paint theme resolution, system changes, reload/cross-tab preferences, corrupt/blocked storage, keyboard navigation, modal focus, real loading, failed route recovery, and reflow at 320/640/768px. Automated scans are not a full manual accessibility certification; manual screen-reader checks and native browser zoom have not been performed. Temporary app servers were stopped after validation; local infrastructure remains running.
+This is 46 passing unit/HTTP/database tests plus 64 browser cases executed in each of two web modes. Authentication browser flows use real Mailpit messages, not mocked account responses. Intentional connection/bundle failures verify recovery; they produce expected browser diagnostics in those tests. Temporary application servers were stopped after checks; local infrastructure remains running.
 
-## Review findings resolved
+## Findings resolved during implementation
 
-- The execution shell selected Homebrew Node 23 despite installed Node 24. Checks used Node 24.22.0 explicitly; `.nvmrc` and engine validation prevent unsupported installations. Global Node defaults were not changed.
-- pnpm 12 ignores legacy build approval settings. The workspace uses explicit package capabilities and does not link dependency-provided agent skills.
-- An existing unrelated service occupied PostgreSQL port 55432. This project uses **55433**; Redis **56379**, Mailpit **58025/51025**.
-- A browser regression exposed mounted-router truncation in Problem Details paths. Errors now preserve the original API path while stripping query parameters; safe request IDs are verified.
-- Direct database tests validate the URL before constructing their client or registering cleanup hooks.
-- The command library labels its input from the root label; setting that label fixed its accessible name without overriding keyboard behavior.
-- Axe exposed insufficient muted-text contrast on the authentication preview's violet panel. The panel now uses the stronger secondary foreground token.
-- Radix radio navigation defers focus. Browser tests hold the arrow key until selection settles, matching physical keyboard timing rather than relying on an immediate press/release.
-- Lazy routes/commands and explicit React/Radix/TanStack chunks keep the initial bundle bounded. Rolldown preserves module execution order; the full browser suite validates the actual production assets.
+- Session startup shared between the router and React Query was cancelled by development observer remounts. The shared startup promise now survives remounts; direct protected-route reload passes in both builds.
+- Lazy form dependencies now pre-bundle consistently in Vite, avoiding dependency replacement while a route first renders.
+- Email fragments arriving on an already-open auth route now reset the flow and capture the new token. Old/replayed links remain invalid; tokens are removed from the address bar.
+- Removed duplicate alert regions, named the narrow-screen sign-in link, and underlined the inline security recovery link after browser/accessibility failures.
+- Password length now counts Unicode code points after NFC normalization; valid non-BMP passwords work through registration/login/reset.
+- Successful logout/reset immediately clears local account data even if later connectivity fails.
+- Passive session checks do not extend idle time; deliberate authenticated access does. Session-list refresh is explicit/focus-driven.
+- Patched tooling advisories with `glob` 14.0.2, `minimatch` 11.0.1, and Prisma configuration's `effect` 3.22.1. Prisma generation/migrations and all tests/builds passed after the overrides.
+- Retained Node 24.22.0 explicitly; did not change global Node defaults or touch sibling projects.
 
-## Pending functionality and limitations
+## Remaining functionality and limits
 
-- **Milestones 1.3–1.7 remain pending:** authentication, secure sessions, onboarding, tenant context, RBAC/member/invitation/team APIs and UI, the real customer workspace home, settings/audit functionality, and release validation.
-- Compound database constraints are verified. Scoped repositories, authenticated membership, cross-tenant read protection, and last-owner rules must be implemented before customer-data endpoints.
-- No demo login, mail-sending operation, CRM records, billing, or AI functionality exists yet. Mailpit is infrastructure for milestone 1.3. Phase 2 and later have not begun.
-- GitHub Actions is configured but has not run on GitHub. No remote repository or deployment exists; validation is on macOS/Node 24 with Docker.
-- Jest emits the Node experimental VM-modules notice; Playwright inherits a harmless color-environment notice. Installation reports a transitive `glob` deprecation. These are tooling notices, not failed checks. Full dependency/security review remains in milestone 1.7.
+- **1.4–1.7 remain pending:** organization creation/switching/onboarding, membership-derived tenant context, scoped repositories, RBAC/teams/invitations, last-owner rules, profile/workspace settings, audit history, real customer workspace home, and full release validation.
+- Authentication establishes a verified user. Existing compound foreign keys and `SessionGuard` do not implement tenant authorization.
+- No CRM records, billing, AI, OAuth/MFA/passkeys, demo credentials, remote repository, deployment or paid resource was created.
+- Production SMTP/TLS/proxy behavior, backup/restore, retention/cleanup/queue monitoring and deployed security remain unverified. CI is configured but has not run on GitHub.
+- Automated accessibility results cover tested rules/states only. Manual VoiceOver/NVDA and native browser zoom have not been performed.
+- Jest's VM-modules and Playwright's color-environment notices are tooling messages; the intentional failure tests also emit expected diagnostics. The prior vulnerable/deprecated glob versions have been replaced.
 
-## Technical decisions
+## Decisions and continuation
 
-See [ADR 0001](adr/0001-foundation.md) and [ADR 0002](adr/0002-application-shell.md). Preserve React/Vite + NestJS + Prisma, the modular monolith, and shared-schema tenancy. Shared UI source/tokens live in `packages/ui`; server state stays in TanStack Query and browser visual/transient shell state in Zustand. Install later domain libraries when they have real consumers.
+Read [Authentication](AUTHENTICATION.md), [Security](SECURITY.md), [Architecture](ARCHITECTURE.md), and ADRs [0001](adr/0001-foundation.md), [0002](adr/0002-application-shell.md), [0003](adr/0003-authentication.md).
 
-## Continuation instructions
-
-1. Read `AGENTS.md`, `MASTER_SPEC.md`, the architecture/design/security docs, and this file.
-2. Run `nvm use` if needed, then `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate`, and `pnpm dev`.
-3. On the user's instruction, begin milestone **1.3** with a plan for registration/verification, login/logout, password recovery, opaque server sessions and revocation, Argon2id, CSRF/rate limits, protected routes, and local Mailpit-backed verification. Reuse the completed authentication layout and UI primitives.
-4. Preserve the real diagnostics, appearance controls, and accessible shell. Add account/organization controls when their flows work. The current health page does not replace the required workspace home; browser preferences never establish authorization.
-5. Update this record with actual results after each milestone. Phase 2 requires explicit user approval.
+1. Run `nvm use` as needed, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate`, and `pnpm dev`. Register and verify through local Mailpit; no seed password is provided.
+2. On the user's instruction, plan **1.4 — Tenancy and onboarding**: create/select organizations, derive active membership on the server, scope data access, and add adversarial cross-tenant HTTP tests.
+3. Reuse the account guard and extend the existing Origin/CSRF boundary to new cookie-authenticated mutations outside `/auth`. Never accept an organization ID as proof of access.
+4. Preserve the verified auth/shell/diagnostics and update this handoff with actual results. Phase 2 requires explicit user approval.

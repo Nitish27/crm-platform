@@ -20,6 +20,7 @@ async function bootstrap(): Promise<void> {
         'Phase 1 foundation. Only implemented operations are exposed.',
       )
       .setVersion('0.1.0')
+      .addCookieAuth('crm_session')
       .build();
     SwaggerModule.setup('api/docs', app, () =>
       SwaggerModule.createDocument(app, options),

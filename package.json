@@ -8,6 +8,7 @@
     "pnpm": ">=12 <13"
   },
   "scripts": {
+    "env:setup": "node scripts/setup-env.mjs",
     "dev": "dotenv -e .env -- turbo run dev",
     "build": "pnpm db:generate && turbo run build",
     "typecheck": "pnpm db:generate && turbo run typecheck",

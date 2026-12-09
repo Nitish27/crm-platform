@@ -5,6 +5,8 @@
 @import './features/design-system/design-system.css';
 @import './app/shell.css';
 @import './app/layouts/auth-layout.css';
+@import './features/auth/auth.css';
+@import './features/security/security.css';
 @source '../../../packages/ui/src';
 
 @theme inline {

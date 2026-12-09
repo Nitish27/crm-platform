@@ -63,8 +63,8 @@ export function AppearancePage() {
         </p>
       )}
       <p className="settings-footnote">
-        These are browser preferences. Account and workspace settings follow
-        with sign-in.
+        These visual choices stay on this device. Workspace preferences follow
+        with workspace setup.
       </p>
     </div>
   );

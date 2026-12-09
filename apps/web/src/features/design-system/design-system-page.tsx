@@ -55,11 +55,11 @@ export function DesignSystemPage() {
           <AuthLayout
             preview
             title="Your next workspace"
-            description="A focused frame for future account flows."
+            description="The shared frame for account flows."
           >
-            <StatusMessage title="Authentication follows in milestone 1.3">
-              The layout is ready for secure sign-in and registration. Account
-              actions are not available in this milestone.
+            <StatusMessage title="A consistent entrance">
+              Sign-in, registration, verification, and password recovery share
+              this responsive layout.
             </StatusMessage>
           </AuthLayout>
         </div>
