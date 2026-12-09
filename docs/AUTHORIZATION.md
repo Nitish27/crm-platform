@@ -147,3 +147,7 @@ Draft generation and reviewed sends require `integrations.manage` and `contacts.
 ## AI conversation summaries
 
 Generation and approval require both activity grants and the grants used to read the selected CRM record. The API rechecks authorization and the record revision after provider generation and before first approval. Approval is scoped to the original member, workspace, and record. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)
+
+## AI meeting intelligence
+
+Recap reads require `integrations.read` and `contacts.read`. Transcription, drafting, and approval also require `integrations.manage`. An approved workspace can send audio and transcript text to the configured model for a completed meeting. Approval is bound to the preparing member, workspace, meeting, and original revision. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)

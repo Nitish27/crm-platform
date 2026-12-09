@@ -3,7 +3,10 @@ import {
   PayloadTooLargeException,
   type INestApplication,
 } from '@nestjs/common';
-import { MAX_ATTACHMENT_BASE64 } from '@crm/contracts';
+import {
+  MAX_ATTACHMENT_BASE64,
+  MAX_MEETING_AUDIO_BASE64,
+} from '@crm/contracts';
 import express from 'express';
 import { AuthError } from '../auth/auth-error.js';
 import helmet from 'helmet';
@@ -52,8 +55,19 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
     inflate: false,
   });
   const uploadPath = /^\/api\/v1\/organizations\/[^/]+\/activities\/files\/?$/i;
+  const parseAudio = express.json({
+    limit: MAX_MEETING_AUDIO_BASE64 + 4096,
+    inflate: false,
+  });
+  const audioPath =
+    /^\/api\/v1\/organizations\/[^/]+\/integrations\/meetings\/[^/]+\/recap\/transcribe\/?$/i;
   app.use((request: Request, response: Response, next: NextFunction) => {
-    if (request.method !== 'POST' || !uploadPath.test(request.path)) {
+    const parseUpload = audioPath.test(request.path)
+      ? parseAudio
+      : uploadPath.test(request.path)
+        ? parseAttachment
+        : null;
+    if (request.method !== 'POST' || !parseUpload) {
       next();
       return;
     }
@@ -61,7 +75,7 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
       next(new AuthError('AUTH_REQUIRED'));
       return;
     }
-    parseAttachment(request, response, (error?: { status?: number }) => {
+    parseUpload(request, response, (error?: { status?: number }) => {
       if (!error) next();
       else if (error.status === 413) next(new PayloadTooLargeException());
       else next(new BadRequestException());

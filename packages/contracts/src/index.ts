@@ -33,6 +33,7 @@ export type Readiness = z.infer<typeof readinessSchema>;
 export * from './deals';
 export * from './activities';
 export * from './conversation-summary';
+export * from './meeting-intelligence';
 export * from './directory';
 export * from './sales';
 export * from './workflows';

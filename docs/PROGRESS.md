@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-03 (Asia/Kolkata).
+Updated 2026-12-08 (Asia/Kolkata).
 
 ## Current state
 
@@ -8,7 +8,7 @@ Updated 2026-12-03 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.3** on `feat/ai-conversation-summaries`, based on `feat/ai-email-assistant`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.4** on `feat/ai-meeting-intelligence`, based on `feat/ai-conversation-summaries`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.4
+
+Completed Calendar meetings can receive a recap from an uploaded MP3 or WAV clip or a pasted transcript. The user can review the transcript and edit the generated recap before saving. The approved text is attached to its meeting. Meeting revision checks and separate workspace limits govern transcription and generation. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 144 integration tests passed. Integration coverage includes bounded audio uploads, CSRF, workspace and role isolation, stale meeting revisions, usage limits, and idempotent approval. The OpenAI adapters were verified against HTTP fixtures.
+
+The local migration preserved existing meetings, contacts, mail, and scores. A repeat applied zero changes, and a fresh database applied all 25 migrations. Development startup, the API proxy, and the four recap OpenAPI operations passed smoke checks. Eight focused browser cases and ten production-preview cases passed, including desktop and mobile transcript review and approved recap retrieval. All 152 browser regression cases passed. The final dialog correction passed two focused development cases and two preview cases, including the return to the transcript and the input warning check.
 
 ## Milestone 4.3
 
@@ -159,7 +167,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.4 AI Meeting Intelligence**, pending explicit authorization.
+4. The next roadmap milestone is **4.5 AI Sales Recommendations**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

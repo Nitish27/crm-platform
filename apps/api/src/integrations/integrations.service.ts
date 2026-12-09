@@ -22,6 +22,7 @@ import {
   CollaborationTransactions,
   type CollaborationScope,
 } from '../authorization/collaboration-transactions.js';
+import { MeetingIntelligenceService } from './meeting-intelligence.service.js';
 import { SafeProblem } from '../common/safe-problem.js';
 import { APP_CONFIG, type AppConfig } from '../config/environment.js';
 import {
@@ -96,6 +97,8 @@ export class IntegrationsService {
     @Inject(CollaborationTransactions)
     private readonly transactions: CollaborationTransactions,
     @Inject(MailService) private readonly mail: MailService,
+    @Inject(MeetingIntelligenceService)
+    private readonly meetingIntelligence: MeetingIntelligenceService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(EMAIL_DRAFT_PROVIDER) private readonly drafting: EmailDraftProvider,
   ) {}
@@ -177,7 +180,15 @@ export class IntegrationsService {
         permissions.includes('contacts.read') &&
         this.drafting.available(organizationId),
       templates: templates.map(templateView),
-      meetings: meetings.map(meetingView),
+      meetings: meetings.map((meeting) => ({
+        ...meetingView(meeting),
+        hasRecap:
+          permissions.includes('contacts.read') && Boolean(meeting.recap),
+        canDraftRecap:
+          permissions.includes('integrations.manage') &&
+          permissions.includes('contacts.read') &&
+          this.meetingIntelligence.canDraft(meeting),
+      })),
       messages: messages.map(messageView),
       deliveries: deliveries.map(({ run, createdAt, status, ...row }) => ({
         ...row,

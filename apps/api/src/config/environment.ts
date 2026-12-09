@@ -101,6 +101,8 @@ const environmentSchema = z
     AI_EMAIL_WORKSPACES: enabledAiWorkspaces,
     AI_SUMMARY_MODEL: optionalModelId,
     AI_SUMMARY_WORKSPACES: enabledAiWorkspaces,
+    AI_MEETING_MODEL: optionalModelId,
+    AI_MEETING_WORKSPACES: enabledAiWorkspaces,
     STRIPE_SECRET_KEY: z
       .string()
       .regex(/^(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]+$/)
@@ -125,11 +127,13 @@ const environmentSchema = z
     const features = [
       ['AI_EMAIL_MODEL', config.AI_EMAIL_WORKSPACES],
       ['AI_SUMMARY_MODEL', config.AI_SUMMARY_WORKSPACES],
+      ['AI_MEETING_MODEL', config.AI_MEETING_WORKSPACES],
     ] as const;
     if (
       config.OPENAI_API_KEY &&
       !config.AI_EMAIL_MODEL &&
-      !config.AI_SUMMARY_MODEL
+      !config.AI_SUMMARY_MODEL &&
+      !config.AI_MEETING_MODEL
     )
       context.addIssue({
         code: 'custom',
