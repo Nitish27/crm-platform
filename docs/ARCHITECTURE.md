@@ -6,6 +6,7 @@
 apps/web                    React/Vite browser application
 apps/api                    NestJS server, Prisma schema and migrations
 packages/contracts          Zod contracts consumed by both apps
+packages/ui                 Shared components and semantic design tokens
 packages/typescript-config  Strict shared compiler configuration
 infrastructure/docker      Local database initialization
 docs                        Requirements, design, decisions, and progress
@@ -27,6 +28,18 @@ This is a modular monolith, with independent web and API builds. There are no wo
 The API owns environment validation, request IDs, structured logs, safe errors, and dependency health. Liveness is independent of PostgreSQL/Redis. Readiness performs bounded checks and reports only dependency states. Shared contracts validate health responses at the browser boundary.
 
 The web consumes relative `/api` URLs. Vite proxies local requests to the API. Production should route the SPA and API through a shared origin or explicitly configure credentialed origins, cookies, and CSRF controls during the authentication milestone.
+
+## Browser application
+
+`app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, and command dialog. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.
+
+Working routes are `/`, `/settings/appearance`, and `/design-system`. Appearance and the interface kit load through TanStack lazy route components; the command palette loads when opened. Stable React, Radix, and TanStack dependencies have separate production chunks with module execution order preserved. Production preview has the same local `/api` proxy as development, and the entire browser suite runs against both builds.
+
+`packages/ui` follows the existing dual-format tsup package pattern and exposes locally owned shadcn-style source components with Radix primitives, cmdk, and Sonner. Global tokens live in `packages/ui/src/styles.css`; feature/layout styles remain scoped by semantic classes. Geist files are served locally, with the supplied font license included in public assets.
+
+Zustand owns two distinct concerns: versioned device-local visual preferences in `features/appearance`, and transient command/mobile-navigation state in `app/stores`. The blocking `public/theme-init.js` script resolves appearance before application modules execute. `ThemeProvider` tracks device changes and cross-tab storage events. Visual preferences never establish identity, tenant context, or authorization.
+
+The authentication layout is a reusable component shown inside the interface kit. It provides no sign-in route or form. Organization switching, identity menus, notifications, and permission-aware tenant navigation require their later backend milestones.
 
 ## Required application flow in later milestones
 

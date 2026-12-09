@@ -1,6 +1,34 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test('pending diagnostics show loading feedback until the actual response arrives', async ({
+  page,
+}) => {
+  let release = () => {};
+  const responseGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/v1/health/ready', async (route) => {
+    await responseGate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/');
+    await expect(
+      page.getByText('Checking connections', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Everything is connected', { exact: true }),
+    ).not.toBeVisible();
+    release();
+    await expect(
+      page.getByText('Everything is connected', { exact: true }),
+    ).toBeVisible();
+  } finally {
+    release();
+  }
+});
+
 test('returns safe structured errors and fresh request IDs', async ({
   request,
 }) => {

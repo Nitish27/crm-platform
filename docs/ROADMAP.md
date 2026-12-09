@@ -5,7 +5,7 @@ The complete product scope and acceptance scenarios are in [MASTER_SPEC.md](MAST
 ## Phase 1 — SaaS foundation
 
 - [x] **1.1 Repository and infrastructure:** pnpm/Turbo, React/Vite, NestJS, strict TypeScript, formatting/linting, PostgreSQL/Redis/Mailpit, environment validation, initial migration, health/readiness, CI configuration, product/architecture docs. Locally verified; the GitHub-hosted workflow awaits a remote repository.
-- [ ] **1.2 Design system and application shell:** semantic tokens, typography, light/dark/system preference, reusable accessible primitives, collapsible/mobile sidebar, headers, command palette, auth layouts, loading/empty/error feedback.
+- [x] **1.2 Design system and application shell:** shared semantic tokens and Radix-based components, self-hosted typography, persistent light/dark/system preference, collapsible/mobile navigation, headers, command palette, reusable auth layout, and loading/empty/error/success patterns. Locally verified on development and production web builds. Account/organization actions remain in their backend milestones.
 - [ ] **1.3 Authentication:** registration, verification email, login/logout, password recovery, Argon2id, opaque server sessions, rotation/revocation, CSRF and rate limits, protected routes, active-session UI, local mail and tests.
 - [ ] **1.4 Tenancy and onboarding:** organization creation/switching, membership-derived context, onboarding, scoped repositories, cross-tenant access tests.
 - [ ] **1.5 Authorization and teams:** default roles/permissions, backend guards, invitation lifecycle, member roles/removal, last-owner protection, teams, permission-aware navigation, privilege-escalation tests.
