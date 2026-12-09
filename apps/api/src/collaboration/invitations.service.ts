@@ -15,6 +15,7 @@ import { canAssignRole } from '../authorization/permission-policy.js';
 import { CollaborationError } from '../authorization/collaboration-error.js';
 import { generateToken, hashToken } from '../auth/auth-crypto.js';
 import { MailService } from '../mail/mail.service.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 const LIFETIME_MS = 7 * 24 * 60 * 60_000;
 @Injectable()
@@ -104,7 +105,7 @@ export class InvitationsService {
   }
   async create(scope: CollaborationScope, input: InvitationInput) {
     return this.transactions.run(scope, 'members.invite', async (tx, actor) => {
-      await this.role(
+      const role = await this.role(
         tx,
         scope.tenant.organizationId,
         input.roleId,
@@ -143,6 +144,14 @@ export class InvitationsService {
           },
         }));
       await this.issue(tx, scope, invitation, actor.id, input.roleId);
+      await writeAudit(tx, {
+        organizationId: scope.tenant.organizationId,
+        actorUserId: scope.account.userId,
+        action: 'invitation.created',
+        resourceId: invitation.id,
+        resourceLabel: 'Workspace invitation',
+        metadata: { toRole: role.key },
+      });
       return { ok: true as const };
     });
   }
@@ -152,7 +161,7 @@ export class InvitationsService {
         where: { id, organizationId: scope.tenant.organizationId },
       });
       if (!invitation) throw new NotFoundException();
-      await this.role(
+      const role = await this.role(
         tx,
         scope.tenant.organizationId,
         invitation.roleId,
@@ -166,6 +175,14 @@ export class InvitationsService {
         invitation.email,
       );
       await this.issue(tx, scope, invitation, actor.id, invitation.roleId);
+      await writeAudit(tx, {
+        organizationId: scope.tenant.organizationId,
+        actorUserId: scope.account.userId,
+        action: 'invitation.resent',
+        resourceId: invitation.id,
+        resourceLabel: 'Workspace invitation',
+        metadata: { toRole: role.key },
+      });
       return { ok: true as const };
     });
   }
@@ -183,7 +200,7 @@ export class InvitationsService {
       );
       if (invitation.acceptedAt)
         throw new CollaborationError('INVITATION_CLOSED');
-      await tx.invitation.updateMany({
+      const revoked = await tx.invitation.updateMany({
         where: {
           id,
           organizationId: scope.tenant.organizationId,
@@ -199,6 +216,14 @@ export class InvitationsService {
           sentAt: null,
         },
       });
+      if (revoked.count)
+        await writeAudit(tx, {
+          organizationId: scope.tenant.organizationId,
+          actorUserId: scope.account.userId,
+          action: 'invitation.revoked',
+          resourceId: id,
+          resourceLabel: 'Workspace invitation',
+        });
       return { ok: true as const };
     });
   }

@@ -98,3 +98,13 @@ Email page lost its link after reload: reopen the original email. The token is d
 Invitation acceptance: sign in with the invited verified email and review before accepting. New accounts can verify in another tab, then return to the original tab to sign in, or reopen the invitation afterward. Resend replaces the old secret; revoke and inviter removal invalidate it. Queued jobs recheck current inviter permission and role eligibility before SMTP. Do not requeue invalid jobs; issue an authorized replacement. Open pages refresh permissions on focus/every sixty seconds; API authorization is immediate.
 
 If pnpm reports an unsupported Node engine despite a newer shell runtime, check `command -v node` and `node --version` in the same shell used for installation. Run `nvm use` in this project before installing or running checks. Do not change global Node defaults to fix this project.
+
+## Settings and history development
+
+Apply all additive migrations before starting the app. Personal routes are `/settings/profile`, `/settings/preferences`, `/settings/appearance`, `/settings/security` and `/settings/activity`; General is `/settings/workspace`, authorized history `/settings/audit`. The bell opens recipient-owned team assignments. Home derives real setup/people/activity. [Settings and audit](SETTINGS_AUDIT.md) documents payloads and scope.
+
+Test revision conflicts with two tabs: edit General in one, save a different value in the other, then save the original draft. Expect a conflict and explicit discard/reload. A lost network acknowledgement can mean the write committed; reload current server values before retrying a stale revision. Device appearance remains immediate; save account defaults explicitly.
+
+Settings/audit integration fixtures use unique account/organization IDs and the validated `_test` database, with no reset. New settings/browser fixtures reuse guarded verified-account creation, then real UI login/workspace creation, mail invitation acceptance and APIs. Focused checks: `pnpm test:e2e e2e/settings.spec.ts e2e/audit.spec.ts e2e/notifications.spec.ts e2e/settings-accessibility.spec.ts`. Run root checks sequentially and keep browser/integration mail workers separate.
+
+Prisma contributor guidance is checked in under `apps/api/.agents/skills`, with repository-local Claude/Windsurf aliases and `apps/api/skills-lock.json` source hashes. The upstream [prisma/skills](https://github.com/prisma/skills) guidance retains its [MIT license](../apps/api/.agents/LICENSE). Prettier skips these upstream copies so their pinned content stays intact.

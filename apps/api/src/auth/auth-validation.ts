@@ -22,6 +22,15 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'limit',
         'roleId',
         'description',
+        'revision',
+        'locale',
+        'defaultLocale',
+        'teamNotifications',
+        'theme',
+        'sidebarCollapsed',
+        'action',
+        'from',
+        'to',
       ].includes(field) &&
       !fields[field]
     )

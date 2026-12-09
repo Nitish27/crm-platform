@@ -7,6 +7,7 @@ import { MobileNavigation } from './mobile-navigation';
 import { ThemeMenu } from './theme-menu';
 import { AccountMenu } from './account-menu';
 import { WorkspaceSwitcher } from '../../features/organizations/workspace-switcher';
+import { NotificationCenter } from '../../features/notifications/notification-center';
 
 export function ShellTopbar() {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -34,6 +35,7 @@ export function ShellTopbar() {
           <kbd aria-hidden="true">{isApple ? '⌘ K' : 'Ctrl K'}</kbd>
         </Button>
         <ThemeMenu />
+        <NotificationCenter />
         <AccountMenu />
       </div>
     </header>

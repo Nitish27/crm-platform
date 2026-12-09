@@ -10,6 +10,7 @@ import { authSessionOptions, getSessions } from '../auth/api';
 import { SessionList } from './session-list';
 import { RevokeSessionDialog } from './revoke-session-dialog';
 import { RevokeOthersDialog } from './revoke-others-dialog';
+import { SettingsLayout } from '../settings/settings-layout';
 
 export function SecurityPage() {
   const auth = useQuery(authSessionOptions);
@@ -25,7 +26,11 @@ export function SecurityPage() {
       </StatusMessage>
     );
   if (!auth.data?.user) return <Navigate to="/sign-in" replace />;
-  return <SecurityContent user={auth.data.user} />;
+  return (
+    <SettingsLayout>
+      <SecurityContent user={auth.data.user} />
+    </SettingsLayout>
+  );
 }
 function SecurityContent({ user }: { user: AccountUser }) {
   const sessions = useQuery({

@@ -27,7 +27,7 @@ Integration scenarios now create independent accounts/memberships/organizations.
 
 The first full browser run hit the real registration quota after 91 passing cases. Guarded CLI-only collaboration owner fixtures removed that setup bottleneck while preserving actual UI login/workspace creation and real registration/verification/mail in authentication and invitee signup journeys. Production rate limits and routes remain unchanged. Mobile team action spacing, picker footer visibility and keyboard table scrolling were corrected after visual/accessibility review.
 
-Commits: plan/ADR `497fa69`; permission foundation `1a0a772`; members `75d4475`; invitations/mail `0d9af27`; teams API `f039118`; members/acceptance UI `7786e42`; teams/roles/navigation `2ead1ee`; security regressions `7533afd`. Final handoff committed separately.
+Commits: plan/ADR `95075fd`; permission foundation `212f7b9`; members `d2ccb03`; invitations/mail `d9d0ec8`; teams API `0a06c08`; members/acceptance UI `315788c`; teams/roles/navigation `d4ae619`; security regressions `3b2987d`. Final handoff committed separately.
 
 ## Continuation
 

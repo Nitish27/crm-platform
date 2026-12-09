@@ -27,6 +27,7 @@ model User {
   email                 String                   @unique @db.VarChar(320)
   name                  String                   @db.VarChar(100)
   avatarUrl             String?
+  profileRevision       Int                      @default(0)
   passwordHash          String
   emailVerifiedAt       DateTime?                @db.Timestamptz(3)
   createdAt             DateTime                 @default(now()) @db.Timestamptz(3)
@@ -36,7 +37,8 @@ model User {
   verificationTokens    EmailVerificationToken[]
   passwordResetTokens   PasswordResetToken[]
   preference            UserPreference?
-  auditLogs             AuditLog[]
+  auditLogs             AuditLog[]               @relation("AuditActor")
+  accountAuditLogs      AuditLog[]               @relation("AccountAudit")
   mailDeliveries        MailDelivery[]
   organizationCreations OrganizationCreation[]
 }
@@ -79,20 +81,23 @@ model Organization {
 }
 
 model OrganizationMembership {
-  id              String           @id @default(uuid()) @db.Uuid
-  organizationId  String           @db.Uuid
-  userId          String           @db.Uuid
-  roleId          String           @db.Uuid
-  createdAt       DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime         @updatedAt @db.Timestamptz(3)
-  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role            Role             @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
-  teamMemberships TeamMembership[]
-  sentInvitations Invitation[]
+  id                   String                @id @default(uuid()) @db.Uuid
+  organizationId       String                @db.Uuid
+  userId               String                @db.Uuid
+  roleId               String                @db.Uuid
+  createdAt            DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime              @updatedAt @db.Timestamptz(3)
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role                 Role                  @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Restrict)
+  teamMemberships      TeamMembership[]
+  sentInvitations      Invitation[]
+  notifications        Notification[]
+  onboardingDismissals OnboardingDismissal[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])
+  @@unique([organizationId, id, userId])
   @@index([userId])
   @@index([organizationId, roleId])
   @@index([userId, createdAt, id])
@@ -142,10 +147,37 @@ model Team {
   updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   members        TeamMembership[]
+  notifications  Notification[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, name])
   @@index([organizationId, createdAt, id])
+}
+
+model Notification {
+  id                    String                 @id @default(uuid()) @db.Uuid
+  userId                String                 @db.Uuid
+  organizationId        String                 @db.Uuid
+  recipientMembershipId String                 @db.Uuid
+  teamId                String                 @db.Uuid
+  createdAt             DateTime               @default(now()) @db.Timestamptz(3)
+  readAt                DateTime?              @db.Timestamptz(3)
+  recipient             OrganizationMembership @relation(fields: [organizationId, recipientMembershipId, userId], references: [organizationId, id, userId], onDelete: Cascade, map: "Notification_recipient_fkey")
+  team                  Team                   @relation(fields: [organizationId, teamId], references: [organizationId, id], onDelete: Cascade, map: "Notification_team_fkey")
+
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([organizationId, recipientMembershipId])
+  @@index([organizationId, teamId])
+}
+
+model OnboardingDismissal {
+  organizationId String                 @db.Uuid
+  membershipId   String                 @db.Uuid
+  step           String                 @db.VarChar(32)
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  membership     OrganizationMembership @relation(fields: [organizationId, membershipId], references: [organizationId, id], onDelete: Cascade, map: "OnboardingDismissal_membership_fkey")
+
+  @@id([organizationId, membershipId, step])
 }
 
 model TeamMembership {
@@ -244,15 +276,19 @@ model PasswordResetToken {
 }
 
 model UserPreference {
-  id               String   @id @default(uuid()) @db.Uuid
-  userId           String   @unique @db.Uuid
-  theme            Theme    @default(SYSTEM)
-  locale           String   @default("en") @db.VarChar(20)
-  timeZone         String   @default("UTC") @db.VarChar(80)
-  sidebarCollapsed Boolean  @default(false)
-  createdAt        DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @unique @db.Uuid
+  theme             Theme     @default(SYSTEM)
+  locale            String    @default("en") @db.VarChar(20)
+  timeZone          String    @default("UTC") @db.VarChar(80)
+  sidebarCollapsed  Boolean   @default(false)
+  teamNotifications Boolean   @default(true)
+  revision          Int       @default(0)
+  reviewedAt        DateTime? @db.Timestamptz(3)
+  appearanceSavedAt DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model OrganizationSetting {
@@ -260,24 +296,32 @@ model OrganizationSetting {
   organizationId String       @unique @db.Uuid
   defaultLocale  String       @default("en") @db.VarChar(20)
   timeZone       String       @default("UTC") @db.VarChar(80)
+  revision       Int          @default(0)
+  reviewedAt     DateTime?    @db.Timestamptz(3)
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model AuditLog {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @db.Uuid
-  actorUserId    String?      @db.Uuid
-  action         String       @db.VarChar(100)
-  resourceType   String       @db.VarChar(80)
-  resourceId     String?      @db.Uuid
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  accountUserId  String?       @db.Uuid
+  actorUserId    String?       @db.Uuid
+  actorName      String?       @db.VarChar(100)
+  action         String        @db.VarChar(100)
+  resourceType   String        @db.VarChar(80)
+  resourceId     String?       @db.Uuid
+  resourceLabel  String?       @db.VarChar(240)
   metadata       Json?
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actor          User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  accountUser    User?         @relation("AccountAudit", fields: [accountUserId], references: [id], onDelete: Cascade)
+  actor          User?         @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt(sort: Desc), id])
   @@index([organizationId, action])
   @@index([actorUserId])
+  @@index([accountUserId, createdAt(sort: Desc), id])
+  @@index([organizationId, action, createdAt(sort: Desc), id])
 }

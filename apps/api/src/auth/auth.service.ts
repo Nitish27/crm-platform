@@ -10,6 +10,7 @@ import { AuthError } from './auth-error.js';
 import { generateToken } from './auth-crypto.js';
 import { SessionService } from './session.service.js';
 import { lockAccount } from './auth-transactions.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -42,6 +43,13 @@ export class AuthService implements OnModuleInit {
           data: { email: input.email, name: input.name, passwordHash },
         });
         await this.tokens.issue(tx, user, 'verify');
+        await writeAudit(tx, {
+          accountUserId: user.id,
+          actorUserId: user.id,
+          action: 'account.registered',
+          resourceId: user.id,
+          resourceLabel: 'Account',
+        });
       });
     } catch (error) {
       if (

@@ -40,7 +40,9 @@ test('first workspace is reviewed, created, and restored on reload', async ({
     page.getByRole('heading', { name: 'Northstar Studio', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByText('Workspace created', { exact: true }),
+    page
+      .getByRole('region', { name: 'Your setup', exact: true })
+      .getByText('Workspace created', { exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(

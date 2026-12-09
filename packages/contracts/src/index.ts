@@ -4,6 +4,11 @@ export * from './auth';
 export * from './organizations';
 export * from './authorization';
 export * from './collaboration';
+export * from './settings';
+export * from './settings-errors';
+export * from './notifications';
+export * from './home';
+export * from './audit';
 
 export const livenessSchema = z.object({
   status: z.literal('ok'),

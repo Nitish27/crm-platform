@@ -17,6 +17,7 @@ import {
 import { canAssignRole } from '../authorization/permission-policy.js';
 import { CollaborationError } from '../authorization/collaboration-error.js';
 import { presentOrganization } from '../organizations/organizations.repository.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 @Injectable()
 export class InvitationAcceptanceService {
@@ -142,6 +143,14 @@ export class InvitationAcceptanceService {
           invitationId: row.id,
           sentAt: null,
         },
+      });
+      await writeAudit(tx, {
+        organizationId: seed.organizationId,
+        actorUserId: context.userId,
+        action: 'invitation.accepted',
+        resourceId: row.id,
+        resourceLabel: 'Workspace invitation',
+        metadata: { toRole: membershipRole.key },
       });
       return {
         organization: presentOrganization({

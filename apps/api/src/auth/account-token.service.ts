@@ -7,6 +7,7 @@ import { DatabaseService } from '../infrastructure/database.service.js';
 import { lockAccount } from './auth-transactions.js';
 import { AuthError } from './auth-error.js';
 import { hashPassword } from './password.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 export type AccountTokenKind = 'verify' | 'reset';
 @Injectable()
@@ -55,7 +56,7 @@ export class AccountTokenService {
         where: { userId: record.userId, usedAt: null },
         data: { usedAt: now },
       });
-      await tx.session.updateMany({
+      const revoked = await tx.session.updateMany({
         where: { userId: record.userId, revokedAt: null },
         data: { revokedAt: now },
       });
@@ -66,6 +67,14 @@ export class AccountTokenService {
         to: user.email,
         subject: 'Your CRM Platform password changed',
         text: 'Your password was changed and all existing sessions were signed out. If you did not make this change, request a new password reset immediately. Sign in again with your new password.',
+      });
+      await writeAudit(tx, {
+        accountUserId: user.id,
+        actorUserId: user.id,
+        action: 'account.password_reset',
+        resourceId: user.id,
+        resourceLabel: 'Account security',
+        metadata: { count: revoked.count },
       });
     });
   }
@@ -82,7 +91,7 @@ export class AccountTokenService {
         data: { usedAt: now },
       });
       if (!used.count) throw new AuthError('INVALID_LINK');
-      await tx.user.updateMany({
+      const verified = await tx.user.updateMany({
         where: { id: record.userId, emailVerifiedAt: null },
         data: { emailVerifiedAt: now },
       });
@@ -93,6 +102,14 @@ export class AccountTokenService {
       await tx.mailDelivery.deleteMany({
         where: { userId: record.userId, kind: 'verify', sentAt: null },
       });
+      if (verified.count)
+        await writeAudit(tx, {
+          accountUserId: record.userId,
+          actorUserId: record.userId,
+          action: 'account.email_verified',
+          resourceId: record.userId,
+          resourceLabel: 'Account verification',
+        });
     });
   }
   async issue(

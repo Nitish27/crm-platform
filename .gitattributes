@@ -1,0 +1,2 @@
+# Keep vendored Prisma guidance identical to its pinned upstream source.
+apps/api/.agents/** -whitespace

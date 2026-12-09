@@ -7,6 +7,7 @@ import { SESSION_IDLE_MS, SESSION_LIFETIME_MS } from './auth-cookies.js';
 import { lockAccount } from './auth-transactions.js';
 import { AuthError } from './auth-error.js';
 import { verifyPassword } from './password.js';
+import { writeAudit } from '../audit/audit-writer.js';
 
 export type SessionContext = {
   id: string;
@@ -57,6 +58,13 @@ export class SessionService {
         userAgent: userAgent.slice(0, 500),
         expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS),
       },
+    });
+    await writeAudit(tx, {
+      accountUserId: user.id,
+      actorUserId: user.id,
+      action: 'session.created',
+      resourceId: row.id,
+      resourceLabel: 'Account session',
     });
     return {
       token,
@@ -139,11 +147,28 @@ export class SessionService {
   }
 
   async end(token: string): Promise<void> {
-    if (token)
-      await this.database.client.session.updateMany({
-        where: { tokenHash: hashToken(token), revokedAt: null },
+    if (!token) return;
+    const tokenHash = hashToken(token);
+    const seed = await this.database.client.session.findFirst({
+      where: { tokenHash, revokedAt: null },
+      select: { id: true, userId: true },
+    });
+    if (!seed) return;
+    await this.database.client.$transaction(async (tx) => {
+      await lockAccount(tx, seed.userId);
+      const ended = await tx.session.updateMany({
+        where: { id: seed.id, userId: seed.userId, tokenHash, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      if (ended.count)
+        await writeAudit(tx, {
+          accountUserId: seed.userId,
+          actorUserId: seed.userId,
+          action: 'session.ended',
+          resourceId: seed.id,
+          resourceLabel: 'Account session',
+        });
+    });
   }
 
   async assertActive(
@@ -173,10 +198,18 @@ export class SessionService {
         select: { id: true },
       });
       if (!owned) throw new NotFoundException();
-      await tx.session.updateMany({
+      const revoked = await tx.session.updateMany({
         where: { id, userId: context.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      if (revoked.count)
+        await writeAudit(tx, {
+          accountUserId: context.userId,
+          actorUserId: context.userId,
+          action: 'session.revoked',
+          resourceId: id,
+          resourceLabel: 'Account session',
+        });
     });
   }
 
@@ -196,7 +229,7 @@ export class SessionService {
       });
       if (current.passwordHash !== user.passwordHash)
         throw new AuthError('AUTH_REQUIRED');
-      await tx.session.updateMany({
+      const revoked = await tx.session.updateMany({
         where: {
           userId: context.userId,
           id: { not: context.id },
@@ -204,6 +237,15 @@ export class SessionService {
         },
         data: { revokedAt: new Date() },
       });
+      if (revoked.count)
+        await writeAudit(tx, {
+          accountUserId: context.userId,
+          actorUserId: context.userId,
+          action: 'session.others_revoked',
+          resourceId: context.userId,
+          resourceLabel: 'Other account sessions',
+          metadata: { count: revoked.count },
+        });
     });
   }
 }

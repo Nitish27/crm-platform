@@ -22,7 +22,7 @@ The browser enters workspace home after login, sends accounts without membership
 
 Added a separate directory index migration; preserved already-applied SQL checksums. Fixed highlighted-menu contrast and nonmodal hidden-focus behavior. A failing browser regression drove lifting wizard state above context refreshes. Preserved existing auth connection-recovery text while sharing CSRF transport, made shared missing-item text suitable for both domains, and corrected the generated OpenAPI auth reference. No new dependency was required.
 
-Commits: plan/ADR `f7786bb`; tenant API/contracts/migration/isolation `d44318e`; connected onboarding/workspaces/browser coverage `b19c2d6`; final acceptance/review/handoff committed separately.
+Commits: plan/ADR `0f1c1cc`; tenant API/contracts/migration/isolation `693aa99`; connected onboarding/workspaces/browser coverage `99ce3ef`; final acceptance/review/handoff committed separately.
 
 ## Continuation
 

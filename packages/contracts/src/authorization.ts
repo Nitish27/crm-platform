@@ -11,6 +11,8 @@ export const roleKeySchema = z.enum(ROLE_KEYS);
 export type RoleKey = z.infer<typeof roleKeySchema>;
 export const PERMISSION_KEYS = [
   'organization.read',
+  'organization.update',
+  'audit.read',
   'members.read',
   'members.invite',
   'members.update',

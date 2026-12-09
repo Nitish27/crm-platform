@@ -39,6 +39,51 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/settings/audit',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/audit/audit-page'),
+        'WorkspaceAuditPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/activity',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/audit/audit-page'),
+        'AccountActivityPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/profile',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/settings/profile-page'),
+        'ProfilePage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/preferences',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/settings/preferences-page'),
+        'PreferencesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/workspace',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/settings/workspace-settings-page'),
+        'WorkspaceSettingsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/teams',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

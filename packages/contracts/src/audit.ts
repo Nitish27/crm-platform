@@ -1,0 +1,196 @@
+import { z } from 'zod';
+import { roleKeySchema } from './authorization';
+import { organizationDirectoryQuerySchema } from './organizations';
+
+export const AUDIT_ACTIONS = {
+  'account.registered': {
+    label: 'Account created',
+    scope: 'account',
+    resourceType: 'account',
+  },
+  'account.email_verified': {
+    label: 'Email verified',
+    scope: 'account',
+    resourceType: 'account',
+  },
+  'account.password_reset': {
+    label: 'Password reset',
+    scope: 'account',
+    resourceType: 'account',
+  },
+  'session.created': {
+    label: 'Signed in',
+    scope: 'account',
+    resourceType: 'session',
+  },
+  'session.ended': {
+    label: 'Signed out',
+    scope: 'account',
+    resourceType: 'session',
+  },
+  'session.revoked': {
+    label: 'Session ended',
+    scope: 'account',
+    resourceType: 'session',
+  },
+  'session.others_revoked': {
+    label: 'Other sessions ended',
+    scope: 'account',
+    resourceType: 'session',
+  },
+  'profile.updated': {
+    label: 'Profile updated',
+    scope: 'account',
+    resourceType: 'profile',
+  },
+  'preferences.updated': {
+    label: 'Preferences saved',
+    scope: 'account',
+    resourceType: 'preferences',
+  },
+  'appearance.updated': {
+    label: 'Appearance defaults saved',
+    scope: 'account',
+    resourceType: 'preferences',
+  },
+  'onboarding.skipped': {
+    label: 'Setup step skipped',
+    scope: 'account',
+    resourceType: 'onboarding',
+  },
+  'onboarding.restored': {
+    label: 'Setup step restored',
+    scope: 'account',
+    resourceType: 'onboarding',
+  },
+  'workspace.created': {
+    label: 'Workspace created',
+    scope: 'workspace',
+    resourceType: 'workspace',
+  },
+  'workspace.updated': {
+    label: 'Workspace settings updated',
+    scope: 'workspace',
+    resourceType: 'workspace',
+  },
+  'workspace.settings_reviewed': {
+    label: 'Workspace defaults reviewed',
+    scope: 'workspace',
+    resourceType: 'workspace',
+  },
+  'member.role_changed': {
+    label: 'Member role changed',
+    scope: 'workspace',
+    resourceType: 'membership',
+  },
+  'member.removed': {
+    label: 'Member removed',
+    scope: 'workspace',
+    resourceType: 'membership',
+  },
+  'invitation.created': {
+    label: 'Invitation queued',
+    scope: 'workspace',
+    resourceType: 'invitation',
+  },
+  'invitation.resent': {
+    label: 'Invitation resend queued',
+    scope: 'workspace',
+    resourceType: 'invitation',
+  },
+  'invitation.revoked': {
+    label: 'Invitation revoked',
+    scope: 'workspace',
+    resourceType: 'invitation',
+  },
+  'invitation.accepted': {
+    label: 'Invitation accepted',
+    scope: 'workspace',
+    resourceType: 'invitation',
+  },
+  'team.created': {
+    label: 'Team created',
+    scope: 'workspace',
+    resourceType: 'team',
+  },
+  'team.updated': {
+    label: 'Team updated',
+    scope: 'workspace',
+    resourceType: 'team',
+  },
+  'team.deleted': {
+    label: 'Team deleted',
+    scope: 'workspace',
+    resourceType: 'team',
+  },
+  'team.member_added': {
+    label: 'Member added to team',
+    scope: 'workspace',
+    resourceType: 'team',
+  },
+  'team.member_removed': {
+    label: 'Member removed from team',
+    scope: 'workspace',
+    resourceType: 'team',
+  },
+} as const;
+export type AuditAction = keyof typeof AUDIT_ACTIONS;
+export const auditActionSchema = z.enum(
+  Object.keys(AUDIT_ACTIONS) as [AuditAction, ...AuditAction[]],
+);
+export const auditFieldSchema = z.enum([
+  'name',
+  'description',
+  'slug',
+  'locale',
+  'timeZone',
+  'defaultLocale',
+  'teamNotifications',
+  'theme',
+  'sidebarCollapsed',
+  'preferencesReviewed',
+  'workspaceReviewed',
+  'preferences',
+  'collaborators',
+  'team',
+  'workspace-settings',
+]);
+export const auditMetadataSchema = z.strictObject({
+  fields: z.array(auditFieldSchema).max(10).optional(),
+  fromRole: roleKeySchema.optional(),
+  toRole: roleKeySchema.optional(),
+  count: z.number().int().nonnegative().max(2147483647).optional(),
+});
+export const auditQuerySchema = organizationDirectoryQuerySchema
+  .extend({
+    action: auditActionSchema.optional(),
+    from: z.iso.datetime({ offset: true }).optional(),
+    to: z.iso.datetime({ offset: true }).optional(),
+  })
+  .refine(
+    (value) =>
+      !value.from || !value.to || new Date(value.from) <= new Date(value.to),
+    { path: ['from'], message: 'The start date must not follow the end date.' },
+  );
+export type AuditMetadata = z.infer<typeof auditMetadataSchema>;
+export type AuditField = z.infer<typeof auditFieldSchema>;
+export type AuditQuery = z.infer<typeof auditQuerySchema>;
+export const auditEventSchema = z.strictObject({
+  id: z.uuid(),
+  action: z.union([auditActionSchema, z.literal('legacy')]),
+  actionLabel: z.string(),
+  actor: z.strictObject({ id: z.uuid().nullable(), name: z.string() }),
+  resource: z.strictObject({
+    type: z.string(),
+    id: z.uuid().nullable(),
+    label: z.string(),
+  }),
+  details: z.array(z.string()).max(10),
+  createdAt: z.iso.datetime(),
+});
+export const auditListSchema = z.strictObject({
+  events: z.array(auditEventSchema).max(50),
+  total: z.number().int().nonnegative(),
+  nextCursor: z.uuid().nullable(),
+});
+export type AuditEvent = z.infer<typeof auditEventSchema>;

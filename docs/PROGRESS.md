@@ -1,82 +1,80 @@
 # Progress
 
-Updated: 2026-11-27 (Asia/Kolkata).
+Updated: 2026-12-01 (Asia/Kolkata). Historical milestone verification below was recorded on 2026-11-27; publication checks are recorded separately.
 
 ## Current state
 
 - Phase: **1 — SaaS foundation, in progress**.
-- Completed locally: **1.1 Repository/infrastructure**, **1.2 Design system/application shell**, **1.3 Authentication**, **1.4 Tenancy/onboarding** and **1.5 Roles, permissions and teams**.
-- Next milestone: **1.6 — Settings and audit**. Complete Phase 1 release validation remains 1.7.
-- **CRM features remain pending.** No Phase 2 work, deployment, remote push or paid resource was started.
-- Working name: `crm-platform`; brand/domain/remote repository remain undecided.
-- Local branch: `feat/roles-permissions-teams`.
+- Completed locally: **1.1–1.5**.
+- Active: **1.6 — Settings and audit**, implementation delivered; final acceptance in progress. Phase 1 release validation is 1.7.
+- **CRM remains pending.** No Phase 2, deployment or paid resource was started. GitHub publication was separately authorized on 2026-12-01.
+- Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
+- Local branch: `feat/settings-audit`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
-## Completed functionality
+## Implemented functionality
 
-- React/Vite and NestJS modular monolith, pnpm/Turborepo, strict TypeScript, shared Zod contracts/UI, PostgreSQL/Prisma compound tenant constraints, Redis, safe diagnostics/logging and local Swagger.
-- Semantic tokens, self-hosted Geist, light/dark/system themes, responsive navigation, keyboard command menu, Interface kit and recovery states.
-- Real registration/verification/resend, login/logout, password recovery, Argon2id, hashed opaque cookie credentials, rotation, absolute/idle expiry, revocation, exact-Origin/session-CSRF, Redis throttling and encrypted durable SMTP outbox.
-- Protected account security with actual sessions, revoke/revoke-others, password confirmation, cross-tab sign-out and private-cache clearing.
-- Atomic retry-safe workspace creation, searchable/paginated membership directory, two-step onboarding, session-local selection, membership-derived tenant guard, scoped summaries and cache/cross-tab isolation.
-- Five organization-owned default roles with eleven consumed database-backed permissions. Explicit backend guards, fresh grant checks in repositories/transactions, central assignment hierarchy, destination-grant containment and concurrent last-owner protection.
-- Searched/paged members, eligible role changes and membership removal with scoped team/invitation/selection cleanup. Account sessions and other workspaces remain available.
-- Real seven-day email invitations, resend rotation, revoke, matching verified recipient inspection/acceptance, single consumption and existing-role preservation. Scoped encrypted mail jobs recheck generation/current inviter authority before SMTP.
-- Team search/paging, create/edit/delete, details and existing-member assignment/removal. Teams confer no permissions.
-- Integrated Members, Teams, team details and fixed Roles reference; shared permission-aware sidebar/command navigation, real forms/confirmations/retries and passive live access refresh.
+The repository retains the React/Vite + NestJS/Prisma/PostgreSQL modular monolith, strict contracts/UI, semantic tokens, responsive shell, real verified opaque-session authentication, encrypted SMTP outbox, tenancy/onboarding, five default roles, invitations, member administration and teams. CRM/billing/AI are outside Phase 1.
 
-## Verification executed for milestone 1.5
+Milestone 1.6 adds:
 
-Node **24.22.0**, pnpm **12.23.0**, installed Prisma **7.10.1**. These are local results; remote CI has not run.
+- Display-name editing with verified email read-only; account regional/notification preferences and explicit saved appearance defaults. Immediate anonymous/device appearance and security/session flows remain integrated.
+- Workspace General identity/regional settings, thirteen consumed permissions and Owner/Admin organization.update/audit.read backfill. Independent settings revisions, safe stale/slug conflicts, same-scope draft retention and explicit successful reload before discard.
+- Real recipient-owned team assignment notifications, effective future-alert opt-out, bounded/passive reads, idempotent acknowledgement and workspace-aware team opening. Mandatory account/invitation mail is unaffected.
+- Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
+- Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
+- Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
 
-| Check                                | Result                                                                                                                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Frozen offline installation          | Passed using the existing local pnpm cache; lockfile unchanged and no new dependency.                                                                                    |
-| Prisma generation/validation         | Passed.                                                                                                                                                                  |
-| `pnpm db:migrate`                    | Three additive 1.5 migrations applied to the application DB without reset; the isolated test DB is also current, seven migrations total.                                 |
-| `pnpm lint` / `pnpm typecheck`       | Passed across the workspace.                                                                                                                                             |
-| `pnpm test`                          | **39 passed**: 21 API/HTTP/security and 18 web tests.                                                                                                                    |
-| `pnpm test:integration`              | **51 passed** on real PostgreSQL: 22 collaboration, 13 organization boundary, 9 auth/HTTP and 7 tenant-constraint scenarios.                                             |
-| Randomized collaboration integration | **22 passed**, seed 1505; independent scenario fixtures.                                                                                                                 |
-| `pnpm build`                         | API, web, contracts and UI passed; no large-chunk warning.                                                                                                               |
-| `pnpm test:e2e`                      | **94 passed**, desktop/mobile Chromium with Vite development and compiled API.                                                                                           |
-| `pnpm test:e2e:preview`              | **Same 94 passed**, actual production web assets and compiled API.                                                                                                       |
-| Full-workspace dependency audit      | **Zero advisories**.                                                                                                                                                     |
-| Accessibility/visual review          | Tested axe WCAG A/AA rules, both themes, keyboard/focus/Escape, 320px reflow, contained table scrolling and desktop/mobile screenshots.                                  |
-| Fixture safety                       | Owner fixture rejects application databases and unrelated emails before connecting; generated accounts participate in scoped teardown.                                   |
-| Actual `pnpm dev` smoke              | Web/readiness/anonymous session 200; all seven collaboration reads reject anonymous requests with 401/no-store; invitation inspection without CSRF returns 403/no-store. |
-| Generated OpenAPI                    | All **19 collaboration operations** have declared cookie authentication; all mutations document required CSRF headers.                                                   |
+## Verification for milestone 1.6
 
-This is **90 unit/HTTP/database checks**, plus **94 browser cases in each of two web modes**. The randomized run repeats the 22 collaboration scenarios. Real local PostgreSQL/Redis/Mailpit back account, invitation and workspace journeys. Intentional network/bundle failures exercise recovery and emit expected diagnostics.
+Node **24.22.0**, pnpm **12.23.0**, installed Prisma **7.10.1**. Local evidence; remote CI has not run.
 
-The first full browser run passed 91 cases and hit the real registration quota in three late setups. Collaboration owners now use guarded CLI-only test fixtures, then actual UI sign-in/workspace creation; auth and invitee signup still use real registration/verification/mail. Production throttles and routes were preserved. A subsequent full run passed in each mode.
+| Check                                           | Result                                                                                                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frozen offline installation                     | Passed using existing pnpm cache; lockfile unchanged; no new dependency.                                                                                   |
+| Prisma generation/validation                    | Passed.                                                                                                                                                    |
+| Application/test migrations                     | Five additive 1.6 migrations applied without reset; both databases current at twelve migrations.                                                           |
+| Lint / typecheck                                | Passed across the workspace.                                                                                                                               |
+| Unit/HTTP                                       | **41 passed**: 23 API, 18 web.                                                                                                                             |
+| Real PostgreSQL integration                     | **84 passed**, nine suites: 51 previous boundary scenarios plus 11 settings, 4 notification, 3 home, 10 audit writer and 5 audit reader/home cases.        |
+| Build                                           | API/web/contracts/UI passed; no large-chunk warning.                                                                                                       |
+| New focused browser scenarios                   | **18 passed**, desktop/mobile: real settings, revision/network recovery, scope/account switches, notifications, audit/home, formatting and accessibility.  |
+| Full development browser suite                  | **112 passed**, desktop/mobile Chromium with Vite development and compiled API.                                                                            |
+| Full production-preview browser suite           | Pending.                                                                                                                                                   |
+| Dependency audit                                | Pending.                                                                                                                                                   |
+| Accessibility/visual review                     | Automated axe, keyboard/portal focus/Escape, themes, named contained table scroll and 320px reflow pass in targeted tests. Final screenshots under review. |
+| Actual pnpm dev / OpenAPI smoke                 | Pending.                                                                                                                                                   |
+| Formatting/whitespace/local documentation links | Passed for publication.                                                                                                                                    |
 
-Temporary development/compiled/browser servers have been stopped; application ports 4100/5174 have no listeners. Local PostgreSQL/Redis/Mailpit remain healthy. Test cleanup removes only generated records from its own scenario/run.
-
-Final `pnpm format:check`, `git diff --check` and relative Markdown link checks across all 36 documentation files passed.
+Integration and browser workers run sequentially against the validated `_test` database. Fixtures clean only their generated IDs/run. Intentional network/bundle failure tests emit expected recovery diagnostics. The first full development run passed 110 cases; two old onboarding assertions ambiguously matched setup and activity. They now explicitly target the setup region; the complete development retry passed all 112 cases. Screenshot review also tightened home card layout.
 
 ## Review and handoff
 
-[Authorization](AUTHORIZATION.md), [Authorization review](AUTHORIZATION_REVIEW.md), [ADR 0005](adr/0005-authorization-collaboration.md) and the [1.5 summary](../.planning/plans/01-05-SUMMARY.md) document mappings, endpoints, assignment/owner safeguards, invitation/job lifecycle, team semantics and browser refresh limits.
+[Settings and audit](SETTINGS_AUDIT.md), [review](SETTINGS_AUDIT_REVIEW.md), [ADR 0006](adr/0006-settings-audit.md) and [1.6 summary](../.planning/plans/01-06-SUMMARY.md) document revisions/defaults, actual optional alerts, audit coverage/privacy and home semantics. Existing [Authentication](AUTHENTICATION.md), [Tenancy](TENANCY.md) and [Authorization](AUTHORIZATION.md) remain authoritative for their boundaries.
 
-Implementation commits: plan/ADR `497fa69`; permissions `1a0a772`; members/ownership `75d4475`; invitations/scoped mail `0d9af27`; teams API `f039118`; members/acceptance UI `7786e42`; teams/roles/navigation `2ead1ee`; independent security regressions `7533afd`. Final documentation is committed separately.
+Implementation commits: plans/ADR `4efd4f8`; settings/revisions `0ef6313`; notifications/home API `3095a2c`; atomic audit events `74c0cff`; scoped readers/home activity `085c917`; interfaces/browser regressions `b7a0447`. Home review `489b736` and narrow-header/save-acknowledgement review `f61dfb8`; final documentation handoff follows.
 
-Review adjustments include fail-closed metadata, transaction-time session/grant checks, owner concurrency tests, invitation generation scope and current inviter checks, sequential PostgreSQL transaction relation reads, independent integration fixtures, permission-change dialog closure and mobile table/picker fixes. No unresolved critical/high finding was identified in this focused review; this is not complete production-release validation.
+Review corrections include runtime scope XOR, useful audit filter feedback, failed-reload draft preservation, account-bound late acknowledgements, same-scope General draft retention and grant-keyed home queries. No unresolved critical/high finding was identified in this focused review; production release acceptance remains separate.
 
 ## Remaining scope and limits
 
-- **1.6:** profile/workspace settings editing, preferences, audit writes/searchable history and complete workspace-home/checklist expansion.
-- **1.7:** full Phase 1 release/readiness acceptance.
-- Member and Viewer intentionally share current read grants until CRM permissions have real consumers. Default role definitions are fixed; custom-role editing is not exposed.
-- API authorization is immediate. Other accounts' open pages refresh permissions on focus or the next passive sixty-second check.
-- SMTP preflight cannot recall accepted email; concurrent changes can deliver an unusable link, but acceptance rechecks current authority. Delivery retries remain at least once.
-- RLS, retention/cleanup, queue monitoring, backup/restore and measured search scaling need separate strategies.
-- Production HTTPS/proxy/SMTP behavior, deployed security, manual VoiceOver/NVDA and native browser zoom remain unverified.
-- CRM, billing, AI, OAuth/MFA/passkeys, remote push, deployment and paid resources remain outside this milestone.
+- **1.6:** final acceptance checks and committed documentation handoff in progress.
+- **1.7:** full Phase 1 release/readiness acceptance remains pending.
+- No custom-role editor, identity email-change, avatar-upload or unused notification channels. Member/Viewer retain the same current read grants until CRM has real consumers.
+- API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
+- Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
+- Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
+- CRM, billing, AI, OAuth/MFA/passkeys, deployment and paid resources remain outside this milestone. Git publication follows the separate user authorization.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through local Mailpit, create/select a workspace, then use permitted Members/Teams/Roles destinations. Invitees use their matching verified email; reopen the original email after losing transient link context.
-3. Next is **1.6 — Settings and audit**, when requested. Preserve compound tenant constraints, current grant enforcement, account→organization lock order, Origin/CSRF, passive idle rules and scoped cache cancellation. Run root verification scripts sequentially.
+2. Register/verify through Mailpit or sign in to an existing local account, select a workspace, and open Profile/Preferences/General, actual notifications and permitted audit history. No demo credentials exist.
+3. Finish current 1.6 acceptance before marking it complete. Next is **1.7 — Release validation**, when requested.
 4. Keep CRM pending. Phase 2 requires explicit user approval.
+
+## Git publication — 2026-12-01
+
+The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The current `feat/settings-audit` branch preserves the implementation history. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
+
+Publication checks passed: lint, typecheck, **41 unit/HTTP tests** (23 API, 18 web), build, formatting, whitespace and relative documentation links. Credential-pattern scans found no matches in the publishable files or 607 historical file versions. Database/browser acceptance was not rerun for this publication; milestone 1.6 final acceptance remains pending. Publishing the implementation does not mark release validation complete.

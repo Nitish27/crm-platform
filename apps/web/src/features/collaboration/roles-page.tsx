@@ -13,6 +13,8 @@ import { DirectoryError } from './directory-controls';
 
 const labels: Record<PermissionKey, string> = {
   'organization.read': 'View workspace',
+  'organization.update': 'Edit workspace settings',
+  'audit.read': 'View workspace audit history',
   'members.read': 'View workspace members',
   'members.invite': 'Invite eligible members',
   'members.update': 'Change eligible member roles',

@@ -56,6 +56,12 @@ export function AccountMenu() {
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item asChild className="ui-menu-item">
+            <Link to="/settings/profile">
+              <UserRound size={16} aria-hidden="true" />
+              Your settings
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className="ui-menu-item">
             <Link to="/settings/security">
               <ShieldCheck size={16} aria-hidden="true" />
               Account security

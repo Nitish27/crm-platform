@@ -2,7 +2,9 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations and team management implemented. Settings/audit, CRM records and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
+**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations, team management, personal/workspace settings, audit history and workspace home implemented. Full Phase 1 release validation, CRM records and AI features remain pending. See [progress](docs/PROGRESS.md) for verification.
+
+Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 
 ## Quick start
 
@@ -23,6 +25,26 @@ Create an account at [Sign up](http://localhost:5174/sign-up), open its verifica
 Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the topbar menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners/Admins manage eligible people, Managers can manage teams, and Member/Viewer access is read-only. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
+
+## Screenshots
+
+The local app running with a sample workspace and teams.
+
+### Workspace home
+
+![Workspace home showing the setup checklist, recent activity, and people in Northstar Studio](docs/screenshots/workspace-home.png)
+
+### Teams
+
+![Teams directory with search and cards for Customer Success, Partnerships, and Sales Operations](docs/screenshots/teams.png)
+
+### Audit history
+
+![Workspace audit history in dark mode with filters and workspace and team creation events](docs/screenshots/audit-history.png)
+
+### Sign-in
+
+![Dark mode sign-in page with empty email and password fields](docs/screenshots/sign-in.png)
 
 ## Foundation
 
@@ -56,12 +78,15 @@ pnpm format:check
 
 Integration tests require the isolated `crm_test` database created by the local PostgreSQL container. Browser tests require Playwright Chromium: `pnpm exec playwright install chromium`. [Development guide](docs/DEVELOPMENT.md) documents environment variables and troubleshooting.
 
+Use [Profile](http://localhost:5174/settings/profile), [Preferences](http://localhost:5174/settings/preferences) and [General](http://localhost:5174/settings/workspace) for real settings. Owner/Admin roles can edit General and read workspace audit history; personal history belongs to your account. The notification bell shows actual team assignments. [Settings and audit guide](docs/SETTINGS_AUDIT.md) explains revisions, appearance defaults, notifications and home setup.
+
 ## Product and engineering context
 
 - [Full supplied specification](docs/MASTER_SPEC.md)
 - [Product](docs/PRODUCT.md) · [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md)
 - [Design system](docs/DESIGN_SYSTEM.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md)
 - [Foundation decision](docs/adr/0001-foundation.md) · [Shell decision](docs/adr/0002-application-shell.md) · [Authentication decision](docs/adr/0003-authentication.md)
+- [Settings/audit decision](docs/adr/0006-settings-audit.md) · [Settings/audit guide](docs/SETTINGS_AUDIT.md) · [Milestone 1.6 handoff](.planning/plans/01-06-SUMMARY.md)
 - [Tenancy decision](docs/adr/0004-tenancy-onboarding.md) · [Authorization decision](docs/adr/0005-authorization-collaboration.md) · [Milestone 1.5 handoff](.planning/plans/01-05-SUMMARY.md)
 
 ## Deployment

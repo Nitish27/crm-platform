@@ -27,13 +27,17 @@ erDiagram
   User ||--o| UserPreference : configures
   Organization ||--o| OrganizationSetting : configures
   Organization ||--o{ AuditLog : records
+  User ||--o{ AuditLog : personal_history
+  OrganizationMembership ||--o{ Notification : receives
+  Team ||--o{ Notification : concerns
+  OrganizationMembership ||--o{ OnboardingDismissal : skips
 ```
 
 User display name and avatar live on `User`, fulfilling the profile requirement without a redundant profile table. UUIDs identify entities; join tables use compound primary keys. Timestamps use PostgreSQL `timestamptz` and UTC.
 
 ## Tenant boundaries
 
-`organizationId` is the canonical tenant key. Roles, memberships, teams, invitations, settings, and audit records are organization-owned. Composite unique keys on `(organizationId, id)` support composite foreign keys: membership → role, invitation → role/inviter membership, team membership → team/organization membership, and role permission → role.
+`organizationId` is the canonical tenant key. Roles, memberships, teams, invitations, settings and workspace audit records are organization-owned; personal audit records are account-owned in an exclusive nullable scope. Composite unique keys on `(organizationId, id)` support composite foreign keys: membership → role, invitation → role/inviter membership, team membership → team/organization membership, and role permission → role.
 
 These constraints reject cross-organization references even when the referenced UUID exists. They do not prevent an unscoped query from reading another organization's rows. Milestone 1.4 adds membership-derived tenant context, scoped organization queries and adversarial HTTP tests. Future modules must reuse that boundary. PostgreSQL RLS is deferred until its transaction and connection-pool strategy is explicitly designed.
 
@@ -64,3 +68,11 @@ Collaboration mutations lock the acting account then organization and recheck se
 Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.
 
 Browser cleanup identifies organizations through creation records owned by the current run's generated users, removes only their invitations/memberships/organizations, then removes those users. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
+
+## Settings, notification and audit migrations
+
+Milestone 1.6 adds five additive migrations (006–010): profile/preference revision counters and review/default timestamps; General revisions/review plus organization.update/audit.read grants; recipient-owned Notification; per-membership OnboardingDismissal; and exclusive account/workspace AuditLog scopes with safe actor/resource snapshots. Counters have nonnegative checks. Optional step values have a database allowlist.
+
+Notification's recipient foreign key includes organization, membership and user together; its team foreign key includes organization/team. Membership/team deletion cascades alerts. Notification user/time/ID and recipient/team indexes support scoped reads and cascades. Onboarding dismissal keys include organization/membership/step. Account audit history cascades with its account; nullable actor references preserve workspace snapshots. A scope XOR check rejects both/neither scope. Account and workspace/action timeline indexes complement the organization/time/ID index. Audit ordering uses createdAt descending, ID ascending.
+
+There is no automatic retention/archive job. Bound response sizes do not guarantee cheap substring searches on large history; measure query plans and design search/retention before high-volume production use. See [Settings and audit](SETTINGS_AUDIT.md).
