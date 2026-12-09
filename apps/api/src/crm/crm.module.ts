@@ -25,6 +25,7 @@ import { DealsRepository } from './deals.repository.js';
 import { PipelinesController } from './pipelines.controller.js';
 import { PipelinesService } from './pipelines.service.js';
 import { SalesController } from './sales.controller.js';
+import { SalesRecommendationsService } from './sales-recommendations.service.js';
 import { SalesService } from './sales.service.js';
 
 import { ActivitiesController } from '../activities/activities.controller.js';
@@ -66,6 +67,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     DealsService,
     PipelinesService,
     SalesService,
+    SalesRecommendationsService,
     ActivitiesRepository,
     ActivitiesService,
     ConversationSummariesService,

@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Inject,
+  Post,
   Put,
   Query,
   Req,
@@ -12,12 +13,14 @@ import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   DEAL_CURRENCIES,
   salesReportQuerySchema,
+  salesRecommendationAccessSchema,
+  salesRecommendationsSchema,
   salesReportSchema,
   salesTargetInputSchema,
   salesTargetResultSchema,
 } from '@crm/contracts';
 import { validateInput } from '../auth/auth-validation.js';
-import { SessionGuard } from '../auth/session.guard.js';
+import { PassiveSession, SessionGuard } from '../auth/session.guard.js';
 import {
   PermissionGuard,
   RequirePermission,
@@ -32,6 +35,7 @@ import {
   tenantContext,
   type TenantRequest,
 } from '../organizations/tenant.guard.js';
+import { SalesRecommendationsService } from './sales-recommendations.service.js';
 import { SalesService } from './sales.service.js';
 
 @ApiTags('Sales intelligence')
@@ -39,7 +43,37 @@ import { SalesService } from './sales.service.js';
 @UseGuards(SessionGuard, TenantGuard, PermissionGuard)
 @Controller('organizations/:organizationId/sales')
 export class SalesController {
-  constructor(@Inject(SalesService) private readonly service: SalesService) {}
+  constructor(
+    @Inject(SalesService) private readonly service: SalesService,
+    @Inject(SalesRecommendationsService)
+    private readonly recommendations: SalesRecommendationsService,
+  ) {}
+
+  @Get('recommendations/access')
+  @PassiveSession()
+  @RequirePermission('sales.read')
+  @CollaborationRead(
+    'Check AI sales recommendation availability',
+    salesRecommendationAccessSchema,
+  )
+  recommendationAccess(@Req() request: TenantRequest) {
+    return this.recommendations.access(tenantContext(request));
+  }
+
+  @Post('recommendations')
+  @RequirePermission('sales.read')
+  @CollaborationMutation(
+    'Rank next steps for open deals',
+    salesReportQuerySchema,
+    201,
+    salesRecommendationsSchema,
+  )
+  recommend(@Req() request: TenantRequest, @Body() body: unknown) {
+    return this.recommendations.generate(
+      collaborationScope(request),
+      validateInput(salesReportQuerySchema, body),
+    );
+  }
 
   @Get('report')
   @RequirePermission('sales.read')

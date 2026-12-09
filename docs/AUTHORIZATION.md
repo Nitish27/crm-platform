@@ -151,3 +151,7 @@ Generation and approval require both activity grants and the grants used to read
 ## AI meeting intelligence
 
 Recap reads require `integrations.read` and `contacts.read`. Transcription, drafting, and approval also require `integrations.manage`. An approved workspace can send audio and transcript text to the configured model for a completed meeting. Approval is bound to the preparing member, workspace, meeting, and original revision. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
+
+## AI sales recommendations
+
+Checking availability and generating recommendations require `sales.read`, `deals.read`, and `pipelines.read`. Overdue task evidence also requires `activities.read`. The workspace must be explicitly enabled for generation. Saving a follow-up task uses the existing deal and Activities grants, including `activities.write`. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)

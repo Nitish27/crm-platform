@@ -24,6 +24,7 @@ export function ActivityForm({
   record,
   kind,
   activity,
+  initial,
   close,
   returnFocus,
 }: {
@@ -31,13 +32,14 @@ export function ActivityForm({
   record: ActivityRecord;
   kind: EditableKind;
   activity?: ActivityView | undefined;
+  initial?: { title: string; body: string };
   close: () => void;
   returnFocus: string;
 }) {
   const client = useQueryClient();
   const [revision] = useState(activity?.revision);
-  const [title, setTitle] = useState(activity?.title ?? '');
-  const [body, setBody] = useState(activity?.body ?? '');
+  const [title, setTitle] = useState(activity?.title ?? initial?.title ?? '');
+  const [body, setBody] = useState(activity?.body ?? initial?.body ?? '');
   const [dueDate, setDueDate] = useState(activity?.dueDate ?? '');
   const [validation, setValidation] = useState('');
   const action = useMutation({

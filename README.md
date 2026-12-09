@@ -52,6 +52,8 @@ Open a record’s **Activity timeline** to summarize a pasted conversation and s
 
 Open a completed Calendar meeting to transcribe a clip or paste a transcript, then review and save its recap. [AI meeting intelligence guide](docs/AI_MEETING_INTELLIGENCE.md)
 
+Open **Sales → Generate recommendations** to prioritize open deals and draft follow-up tasks from CRM evidence. [AI sales recommendations guide](docs/AI_SALES_RECOMMENDATIONS.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

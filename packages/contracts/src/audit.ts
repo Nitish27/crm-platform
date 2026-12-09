@@ -139,6 +139,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'workflow',
   },
+  'sales.recommendations_requested': {
+    label: 'Sales recommendations requested',
+    scope: 'workspace',
+    resourceType: 'sales',
+  },
   'sales.target_saved': {
     label: 'Sales target saved',
     scope: 'workspace',

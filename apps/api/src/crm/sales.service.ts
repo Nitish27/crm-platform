@@ -6,10 +6,7 @@ import type {
   SalesTargetInput,
 } from '@crm/contracts';
 import { writeAudit } from '../audit/audit-writer.js';
-import {
-  AuthorizationService,
-  scopedOrganization,
-} from '../authorization/authorization.service.js';
+import { AuthorizationService } from '../authorization/authorization.service.js';
 import {
   CollaborationTransactions,
   type CollaborationScope,
@@ -19,7 +16,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
-const reportGrants = ['sales.read', 'deals.read', 'pipelines.read'] as const;
+import { requireSalesRead, salesScope } from './sales-access.js';
 const firstDay = (month: string) => new Date(month + '-01T00:00:00.000Z');
 const presentTarget = ({
   amount,
@@ -42,30 +39,16 @@ export class SalesService {
     private readonly transactions: CollaborationTransactions,
   ) {}
 
-  private async requireReport(
-    context: TenantContext,
-    db: Prisma.TransactionClient,
-  ) {
-    for (const grant of reportGrants)
-      await this.authorization.require(context, grant, db);
-  }
-
   report(context: TenantContext, query: SalesReportQuery) {
-    const { organizationId } = context;
     const from = firstDay(query.month);
     const to = new Date(from);
     to.setUTCMonth(to.getUTCMonth() + 1);
     const period = { gte: from, lt: to };
-    const scope = {
-      organizationId,
-      AND: reportGrants.map((grant) => ({
-        organization: scopedOrganization(context, grant),
-      })),
-    };
+    const scope = salesScope(context);
     const base = { ...scope, currency: query.currency };
     return this.database.client.$transaction(
       async (db): Promise<SalesReport> => {
-        await this.requireReport(context, db);
+        await requireSalesRead(this.authorization, context, db);
         const open = {
           ...base,
           stage: { kind: 'OPEN' },
@@ -178,7 +161,7 @@ export class SalesService {
 
   updateTarget(scope: CollaborationScope, input: SalesTargetInput) {
     return this.transactions.run(scope, 'sales.targets.manage', async (db) => {
-      await this.requireReport(scope.tenant, db);
+      await requireSalesRead(this.authorization, scope.tenant, db);
       const key = {
         organizationId: scope.tenant.organizationId,
         month: firstDay(input.month),

@@ -1,6 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   salesReportSchema,
+  salesRecommendationAccessSchema,
+  salesRecommendationsSchema,
   salesTargetResultSchema,
   type SalesReportQuery,
   type SalesTargetInput,
@@ -34,4 +36,32 @@ export const saveSalesTarget = (scope: Scope, input: SalesTargetInput) =>
     input,
     salesTargetResultSchema,
     'PUT',
+  );
+
+export const salesRecommendationsAccessOptions = (
+  scope: CollaborationContext,
+) =>
+  queryOptions({
+    queryKey: [
+      ...crmReadKey(scope),
+      'sales-recommendation-access',
+      scope.access.membershipId,
+    ],
+    queryFn: ({ signal }) =>
+      readApi(
+        salesRoot(scope) + '/recommendations/access',
+        salesRecommendationAccessSchema,
+        signal,
+      ),
+    retry: false,
+  });
+
+export const generateSalesRecommendations = (
+  scope: Scope,
+  input: SalesReportQuery,
+) =>
+  authenticatedMutation(
+    salesRoot(scope) + '/recommendations',
+    input,
+    salesRecommendationsSchema,
   );
