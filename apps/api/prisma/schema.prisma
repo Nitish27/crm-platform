@@ -105,6 +105,7 @@ model MailDelivery {
   invitation          Invitation?    @relation(fields: [organizationId, invitationId], references: [organizationId, id], onDelete: Cascade)
   crmContactId        String?        @db.Uuid
   crmTemplateId       String?        @db.Uuid
+  crmDraftHash        String?        @db.VarChar(64)
   crmMembershipId     String?        @db.Uuid
   crmRequestKey       String?        @db.Uuid
   crmContact          Contact?       @relation(fields: [organizationId, crmContactId], references: [organizationId, id], onDelete: Cascade)

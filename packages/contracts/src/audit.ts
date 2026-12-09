@@ -69,6 +69,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'integration',
   },
+  'integration.ai_email_requested': {
+    label: 'AI email draft requested',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
   'integration.email_queued': {
     label: 'Contact email queued',
     scope: 'workspace',

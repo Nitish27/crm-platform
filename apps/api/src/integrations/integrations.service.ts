@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   renderEmailTemplate,
@@ -8,6 +9,7 @@ import {
   type MeetingUpdate,
   type MeetingView,
   type QueueEmail,
+  type QueueDraftEmail,
 } from '@crm/contracts';
 import { z } from 'zod';
 import { writeAudit } from '../audit/audit-writer.js';
@@ -21,6 +23,11 @@ import {
   type CollaborationScope,
 } from '../authorization/collaboration-transactions.js';
 import { SafeProblem } from '../common/safe-problem.js';
+import { APP_CONFIG, type AppConfig } from '../config/environment.js';
+import {
+  EMAIL_DRAFT_PROVIDER,
+  type EmailDraftProvider,
+} from './email-draft-provider.js';
 import { requireRevision } from '../crm/crm-records.js';
 import type {
   CalendarMeeting,
@@ -54,7 +61,7 @@ function messageView(row: MailDelivery): EmailMessage {
   return {
     id: row.id,
     contactId: row.crmContactId!,
-    templateId: row.crmTemplateId!,
+    templateId: row.crmTemplateId,
     createdAt: row.createdAt.toISOString(),
     status: row.sentAt
       ? 'SENT'
@@ -89,6 +96,8 @@ export class IntegrationsService {
     @Inject(CollaborationTransactions)
     private readonly transactions: CollaborationTransactions,
     @Inject(MailService) private readonly mail: MailService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(EMAIL_DRAFT_PROVIDER) private readonly drafting: EmailDraftProvider,
   ) {}
 
   async overview(context: TenantContext): Promise<IntegrationsOverview> {
@@ -163,6 +172,10 @@ export class IntegrationsService {
         : [],
     ]);
     return {
+      aiEmailAvailable:
+        permissions.includes('integrations.manage') &&
+        permissions.includes('contacts.read') &&
+        this.drafting.available(organizationId),
       templates: templates.map(templateView),
       meetings: meetings.map(meetingView),
       messages: messages.map(messageView),
@@ -211,10 +224,27 @@ export class IntegrationsService {
     });
   }
 
-  queue(scope: CollaborationScope, input: QueueEmail) {
+  queue(scope: CollaborationScope, input: QueueEmail | QueueDraftEmail) {
     return this.transactions.run(scope, 'integrations.manage', async (db) => {
       await this.authorization.require(scope.tenant, 'contacts.read', db);
       const { organizationId, userId, membershipId } = scope.tenant;
+      const templateId = 'templateId' in input ? input.templateId : null;
+      const draftHash =
+        'subject' in input
+          ? createHmac('sha256', Buffer.from(this.config.AUTH_SECRET, 'hex'))
+              .update('crm:reviewed-email:v1\0')
+              .update(
+                JSON.stringify([
+                  organizationId,
+                  userId,
+                  input.contactId,
+                  input.contactRevision,
+                  input.subject,
+                  input.body,
+                ]),
+              )
+              .digest('hex')
+          : null;
       const prior = await db.mailDelivery.findUnique({
         where: {
           organizationId_userId_crmRequestKey: {
@@ -227,7 +257,8 @@ export class IntegrationsService {
       if (prior) {
         if (
           prior.crmContactId !== input.contactId ||
-          prior.crmTemplateId !== input.templateId
+          prior.crmTemplateId !== templateId ||
+          prior.crmDraftHash !== draftHash
         )
           throw conflict(
             'This send request was already used for another email.',
@@ -244,21 +275,16 @@ export class IntegrationsService {
           organization: { select: { name: true } },
         },
       });
-      const template = await db.emailTemplate.findUnique({
-        where: { organizationId_id: { organizationId, id: input.templateId } },
-      });
-      if (!contact || !template) throw new NotFoundException();
+      if (!contact) throw new NotFoundException();
       requireRevision(contact, input.contactRevision);
-      requireRevision(template, input.templateRevision);
       if (!z.email().safeParse(contact.email).success)
         throw conflict('Add a valid email address to the contact.');
-      const values = {
-        firstName: contact.firstName,
-        lastName: contact.lastName,
-        workspace: contact.organization.name,
-      };
-      const subject = renderEmailTemplate(template.subject, values).trim();
-      const body = renderEmailTemplate(template.body, values).trim();
+      const { subject, body } = await this.emailContent(
+        db,
+        organizationId,
+        contact,
+        input,
+      );
       if (
         !subject ||
         subject.length > 200 ||
@@ -290,7 +316,8 @@ export class IntegrationsService {
           userId,
           crmMembershipId: membershipId,
           crmContactId: input.contactId,
-          crmTemplateId: input.templateId,
+          crmTemplateId: templateId,
+          crmDraftHash: draftHash,
           crmRequestKey: input.requestKey,
         },
         { to: contact.email, subject, text: body },
@@ -304,6 +331,33 @@ export class IntegrationsService {
       });
       return { message: messageView(row) };
     });
+  }
+
+  private async emailContent(
+    db: Prisma.TransactionClient,
+    organizationId: string,
+    contact: {
+      firstName: string;
+      lastName: string;
+      organization: { name: string };
+    },
+    input: QueueEmail | QueueDraftEmail,
+  ) {
+    if ('subject' in input) return { subject: input.subject, body: input.body };
+    const template = await db.emailTemplate.findUnique({
+      where: { organizationId_id: { organizationId, id: input.templateId } },
+    });
+    if (!template) throw new NotFoundException();
+    requireRevision(template, input.templateRevision);
+    const values = {
+      firstName: contact.firstName,
+      lastName: contact.lastName,
+      workspace: contact.organization.name,
+    };
+    return {
+      subject: renderEmailTemplate(template.subject, values).trim(),
+      body: renderEmailTemplate(template.body, values).trim(),
+    };
   }
 
   saveMeeting(

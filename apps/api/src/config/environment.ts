@@ -72,6 +72,33 @@ const environmentSchema = z
     SMTP_FROM: z.email().default('accounts@crm.local'),
     PLATFORM_OPERATORS: platformOperators,
     WEBHOOK_TARGETS: z.string().max(65_536).default('[]'),
+    OPENAI_API_KEY: z
+      .string()
+      .min(12)
+      .max(512)
+      .regex(/^sk-[A-Za-z0-9_-]+$/)
+      .optional(),
+    AI_EMAIL_MODEL: z
+      .string()
+      .max(120)
+      .regex(/^[A-Za-z0-9_.-]+$/)
+      .optional(),
+    AI_EMAIL_WORKSPACES: z
+      .string()
+      .max(2000)
+      .prefault('')
+      .transform((value) =>
+        value.trim()
+          ? value.split(',').map((id) => id.trim().toLowerCase())
+          : [],
+      )
+      .pipe(
+        z
+          .array(z.uuid())
+          .max(50)
+          .refine((ids) => new Set(ids).size === ids.length),
+      ),
+
     STRIPE_SECRET_KEY: z
       .string()
       .regex(/^(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]+$/)
@@ -93,6 +120,17 @@ const environmentSchema = z
       .default('info'),
   })
   .superRefine((config, context) => {
+    if (
+      Boolean(config.OPENAI_API_KEY) !== Boolean(config.AI_EMAIL_MODEL) ||
+      (config.AI_EMAIL_WORKSPACES.length > 0 && !config.OPENAI_API_KEY)
+    )
+      context.addIssue({
+        code: 'custom',
+        path: ['AI_EMAIL_MODEL'],
+        message:
+          'Configure a server key and model together before enabling workspaces',
+      });
+
     const stripe = [
       config.STRIPE_SECRET_KEY,
       config.STRIPE_WEBHOOK_SECRET,

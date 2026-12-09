@@ -57,10 +57,51 @@ export const queueEmailSchema = z.strictObject({
   contactRevision: crmRevisionInputSchema.shape.revision,
   templateRevision: crmRevisionInputSchema.shape.revision,
 });
+export const AI_EMAIL_PURPOSE_LABELS = {
+  INTRODUCTION: 'Introduction',
+  FOLLOW_UP: 'Follow-up',
+  MEETING: 'Meeting request',
+} as const;
+export const AI_EMAIL_TONE_LABELS = {
+  PROFESSIONAL: 'Professional',
+  FRIENDLY: 'Friendly',
+  CONCISE: 'Concise',
+} as const;
+export const aiEmailPurposeSchema = z.enum([
+  'INTRODUCTION',
+  'FOLLOW_UP',
+  'MEETING',
+]);
+export const aiEmailToneSchema = z.enum([
+  'PROFESSIONAL',
+  'FRIENDLY',
+  'CONCISE',
+]);
+export const aiEmailDraftInputSchema = queueEmailSchema
+  .pick({ contactId: true, contactRevision: true })
+  .extend({
+    purpose: aiEmailPurposeSchema,
+    tone: aiEmailToneSchema,
+    brief: content(1200).min(8),
+  });
+export const emailDraftTextSchema = z.strictObject({
+  subject: plain(200),
+  body: content(8000).min(1),
+});
+export const aiEmailDraftResultSchema = z.strictObject({
+  draft: emailDraftTextSchema,
+});
+export const queueDraftEmailSchema = queueEmailSchema
+  .pick({
+    requestKey: true,
+    contactId: true,
+    contactRevision: true,
+  })
+  .extend(emailDraftTextSchema.shape);
 const emailMessageSchema = z.strictObject({
   id: z.uuid(),
   contactId: z.uuid(),
-  templateId: z.uuid(),
+  templateId: z.uuid().nullable(),
   status: z.enum(['QUEUED', 'SENT', 'FAILED']),
   createdAt: z.iso.datetime(),
 });
@@ -116,6 +157,7 @@ const webhookDeliverySchema = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export const integrationsOverviewSchema = z.strictObject({
+  aiEmailAvailable: z.boolean().optional(),
   templates: z.array(emailTemplateSchema),
   meetings: z.array(meetingViewSchema),
   messages: z.array(emailMessageSchema),
@@ -124,6 +166,9 @@ export const integrationsOverviewSchema = z.strictObject({
 export type EmailTemplate = z.infer<typeof emailTemplateSchema>;
 export type EmailTemplateInput = z.infer<typeof emailTemplateInputSchema>;
 export type QueueEmail = z.infer<typeof queueEmailSchema>;
+export type QueueDraftEmail = z.infer<typeof queueDraftEmailSchema>;
+export type AiEmailDraftInput = z.infer<typeof aiEmailDraftInputSchema>;
+export type EmailDraftText = z.infer<typeof emailDraftTextSchema>;
 export type EmailMessage = z.infer<typeof emailMessageSchema>;
 export type MeetingInput = z.infer<typeof meetingInputSchema>;
 export type MeetingUpdate = z.infer<typeof meetingUpdateSchema>;
