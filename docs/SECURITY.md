@@ -78,3 +78,7 @@ Settings repeat current account/session or membership/grants under existing lock
 Closed audit actions and field/role/count metadata are awaited inside each relevant domain transaction. Audit failure rolls back the associated write. Snapshots contain display/resource names, not credentials, recipient email or raw requests. Legacy metadata is sanitized before presentation. Scope XOR is enforced by PostgreSQL; there is no history mutation API. This is application-level append-only behavior, not privileged-database tamper resistance. Retention/archive and deployment monitoring remain operational decisions.
 
 Browser settings retain original form revisions/drafts through refetch failures, cancel obsolete scoped reads and bind appearance acknowledgements to the initiating account. Home cache keys include grants; lower-role home responses contain no audit events. [Settings/audit review](SETTINGS_AUDIT_REVIEW.md) records targeted verification and remaining limits.
+
+## Directory extension safeguards
+
+Search, filtering, and exports repeat workspace and record grants. Personal saved views derive their owner from the authenticated membership. Custom values are validated against the scoped field definition. Bulk changes and merges recheck permissions, revisions, and record identity in the same transaction as their writes. CSV import validates row formats and same-workspace links before creating any rows. Export escapes cells that could be interpreted as spreadsheet formulas. [Directory extensions](DIRECTORY_EXTENSIONS.md)

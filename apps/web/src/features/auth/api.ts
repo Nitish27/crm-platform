@@ -91,15 +91,15 @@ export async function readApi<T>(
     schema,
   );
 }
-export async function readBlobApi(path: string): Promise<Blob> {
+export async function readBlobApi(
+  path: string,
+  contentType = 'application/octet-stream',
+): Promise<Blob> {
   const response = await fetchApi(path, {
-    headers: { Accept: 'application/octet-stream' },
+    headers: { Accept: contentType },
   });
   if (!response.ok) await readResponse(response, successSchema);
-  if (
-    response.headers.get('content-type')?.split(';')[0] !==
-    'application/octet-stream'
-  )
+  if (response.headers.get('content-type')?.split(';')[0] !== contentType)
     throw new AuthApiError(
       'The file could not be downloaded.',
       response.status,

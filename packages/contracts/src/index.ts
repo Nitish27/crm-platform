@@ -31,3 +31,4 @@ export type Readiness = z.infer<typeof readinessSchema>;
 
 export * from './deals';
 export * from './activities';
+export * from './directory';
