@@ -251,3 +251,33 @@
 .pipeline-card li {
   margin-top: 8px;
 }
+
+.lead-scoring {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+.lead-scoring h2,
+.lead-scoring h3,
+.lead-scoring p {
+  margin: 0 0 12px;
+}
+
+.lead-scoring-actions,
+.lead-scoring-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+
+.lead-scoring-result strong {
+  font-size: 1.45rem;
+}
+
+.lead-score-stale {
+  display: block;
+  color: var(--muted);
+}

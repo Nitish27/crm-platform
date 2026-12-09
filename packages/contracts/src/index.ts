@@ -10,6 +10,7 @@ export * from './notifications';
 export * from './home';
 export * from './audit';
 export * from './crm';
+export * from './lead-scoring';
 export * from './crm-errors';
 
 export const livenessSchema = z.object({

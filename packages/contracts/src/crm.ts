@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { organizationDirectoryQuerySchema } from './organizations';
 import { revisionSchema } from './settings';
+import { leadScoreSnapshotSchema } from './lead-scoring';
 
 const text = (max: number) =>
   z
@@ -120,6 +121,7 @@ export const leadUpdateSchema = leadFields
 export const leadViewSchema = leadFields.extend({
   ...recordView,
   status: leadStatusSchema,
+  score: leadScoreSnapshotSchema.nullable().optional(),
   convertedAt: z.iso.datetime().nullable(),
   convertedContact: crmRecordSummarySchema.nullable(),
   convertedCompany: crmRecordSummarySchema.nullable(),

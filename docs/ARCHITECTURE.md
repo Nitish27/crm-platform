@@ -101,3 +101,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## Platform administration
 
 `PlatformModule` uses the verified account session and a deployment-configured role directory. It projects workspace and billing summaries in read snapshots. Administrator commands lock the acting account and workspace, check the original operations revision, and write the state change and audit entry together. Workspace suspension gates membership-backed access, and worker claims honor suspension and per-workspace report and webhook pauses. Stripe updates continue to reconcile the workspace subscription under the workspace lock. [Platform administration](PLATFORM_ADMINISTRATION.md)
+
+## AI lead scoring
+
+`LeadScoringService` computes a Bernoulli naive Bayes estimate from bounded workspace cohorts. It uses field presence as model inputs. The compound workspace and lead key scopes the latest snapshot and removes it with the lead. Score writes reuse CRM's session, permission, locking, revision, and audit boundaries. [AI lead scoring](AI_LEAD_SCORING.md)

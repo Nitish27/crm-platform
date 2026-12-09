@@ -44,6 +44,8 @@ Open **Settings → Billing** to see the workspace trial, plan limits, and usage
 
 Open **Platform administration** with a configured operator account to review workspace health, manage suspensions and worker pauses, and help with trials and subscriptions. [Platform administration guide](docs/PLATFORM_ADMINISTRATION.md)
 
+Open a lead to generate or refresh its **AI lead score** when the workspace has enough converted and disqualified leads. The CRM learns from local outcomes and shows the signals behind each score. [AI lead scoring guide](docs/AI_LEAD_SCORING.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

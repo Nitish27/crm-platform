@@ -1,4 +1,4 @@
-import type { LeadView } from '@crm/contracts';
+import { leadScoreSnapshotSchema, type LeadView } from '@crm/contracts';
 import type { Lead, Prisma } from '../generated/prisma/client.js';
 import { scopedOrganization } from '../authorization/authorization.service.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
@@ -40,6 +40,22 @@ export async function presentLeads(
         })
       : [],
   ]);
+  const scores = rows.length
+    ? await db.leadScore.findMany({
+        where: {
+          organizationId,
+          leadId: { in: rows.map(({ id }) => id) },
+          lead: { organization: scopedOrganization(context, 'leads.read') },
+        },
+        select: { leadId: true, snapshot: true },
+      })
+    : [];
+  const scoreByLead = new Map(
+    scores.map(({ leadId, snapshot }) => [
+      leadId,
+      leadScoreSnapshotSchema.safeParse(snapshot).data,
+    ]),
+  );
   const contactById = new Map(
     contacts.map(({ id, firstName, lastName }) => [
       id,
@@ -59,6 +75,7 @@ export async function presentLeads(
     companyName: row.companyName,
     source: row.source,
     status: row.status,
+    score: scoreByLead.get(row.id) ?? null,
     convertedAt: row.convertedAt?.toISOString() ?? null,
     convertedContact: contactById.get(row.convertedContactId ?? '') ?? null,
     convertedCompany: companyById.get(row.convertedCompanyId ?? '') ?? null,

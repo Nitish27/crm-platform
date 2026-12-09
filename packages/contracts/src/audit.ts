@@ -244,6 +244,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'lead',
   },
+  'lead.scored': {
+    label: 'Lead score generated',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
   'lead.converted': {
     label: 'Lead converted',
     scope: 'workspace',

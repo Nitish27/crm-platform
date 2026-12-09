@@ -20,6 +20,8 @@ import {
   LEAD_STATUSES,
   leadListSchema,
   leadResultSchema,
+  leadScoreReadinessSchema,
+  leadScoreResultSchema,
   leadUpdateSchema,
   leadQuerySchema,
   crmRevisionInputSchema,
@@ -41,6 +43,7 @@ import {
   CollaborationRead,
 } from '../collaboration/collaboration-openapi.js';
 import { LeadsRepository } from './leads.repository.js';
+import { LeadScoringService } from './lead-scoring.service.js';
 import { LeadsService } from './leads.service.js';
 
 @ApiTags('CRM leads')
@@ -51,6 +54,7 @@ export class LeadsController {
   constructor(
     @Inject(LeadsRepository) private readonly repository: LeadsRepository,
     @Inject(LeadsService) private readonly service: LeadsService,
+    @Inject(LeadScoringService) private readonly scoring: LeadScoringService,
   ) {}
   @Get()
   @ApiQuery({ name: 'owner', required: false, enum: ['mine', 'unassigned'] })
@@ -70,6 +74,38 @@ export class LeadsController {
     return this.repository.detail(
       tenantContext(request),
       validateInput(z.uuid(), id),
+    );
+  }
+  @Get(':id/score')
+  @RequirePermission('leads.read')
+  @CollaborationRead(
+    'Check the workspace outcome history for lead scoring',
+    leadScoreReadinessSchema,
+  )
+  scoringReadiness(@Req() request: TenantRequest, @Param('id') id: string) {
+    return this.scoring.readiness(
+      tenantContext(request),
+      validateInput(z.uuid(), id),
+    );
+  }
+  @Post(':id/score')
+  @HttpCode(200)
+  @RequirePermission('leads.update')
+  @CollaborationMutation(
+    'Generate an AI lead score',
+    crmRevisionInputSchema,
+    200,
+    leadScoreResultSchema,
+  )
+  score(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.scoring.score(
+      collaborationScope(request),
+      validateInput(z.uuid(), id),
+      validateInput(crmRevisionInputSchema, body).revision,
     );
   }
   @Post()

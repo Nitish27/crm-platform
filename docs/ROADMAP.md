@@ -32,7 +32,10 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 
 ## Phase 4 — AI-native CRM
 
-Lead scoring, email assistance, conversation/meeting summaries, next actions, natural-language search/reports, deal risk, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, observability.
+- [x] **4.1 AI Lead Scoring.** Workspace-trained scoring, readiness and explanations, saved scores, and revision-aware refresh. [AI lead scoring](AI_LEAD_SCORING.md)
+- [ ] **4.2 AI Email Assistant.**
+
+Subsequent scope includes conversation/meeting summaries, next actions, natural-language search/reports, deal risk, controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, observability.
 
 ## Phase 5 — Enterprise and ecosystem
 

@@ -9,6 +9,7 @@ import {
   getContact,
   getContacts,
   getLead,
+  getLeadScoreReadiness,
   getLeads,
 } from './api';
 
@@ -94,6 +95,15 @@ export const leadOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
     queryKey: [...crmReadKey(scope), 'lead', id],
     queryFn: ({ signal }) => getLead(scope, id, signal),
+    retry: false,
+  });
+export const leadScoreReadinessOptions = (
+  scope: CollaborationContext,
+  id: string,
+) =>
+  queryOptions({
+    queryKey: [...crmReadKey(scope), 'lead-score-readiness', id],
+    queryFn: ({ signal }) => getLeadScoreReadiness(scope, id, signal),
     retry: false,
   });
 export async function refreshCrm(client: QueryClient, scope: Scope) {

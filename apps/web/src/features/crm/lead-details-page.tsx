@@ -13,6 +13,7 @@ import { leadOptions } from './queries';
 import { DetailError, RecordDetails } from './record-details';
 import { OwnerField } from './record-owner';
 import { LeadConversion } from './lead-conversion';
+import { LeadScoring } from './lead-scoring';
 import { LeadForm } from './lead-form';
 
 export function LeadDetailsPage() {
@@ -120,6 +121,7 @@ function LeadDetails({
           </div>
         )}
       </dl>
+      <LeadScoring key={lead.id} context={context} lead={lead} />
       {editing && (
         <LeadForm
           context={context}
