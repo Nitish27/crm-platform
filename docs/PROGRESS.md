@@ -7,7 +7,7 @@ Updated 2026-12-02 (Asia/Kolkata).
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Phase **3 — Sales intelligence, automation, commercialization** started with **3.1 Sales intelligence** on local branch `feat/sales-intelligence`, based on `feat/crm-directory-extensions`.
+- Phase **3 — Sales intelligence, automation, commercialization** includes **3.1 Sales intelligence** and **3.2 Workflow automation**. The current branch is `feat/workflow-automation`, based on `feat/sales-intelligence`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 3.2
+
+The Workflows builder configures lead creation, lead status, and deal-stage triggers, plus one-time scheduled lead runs. Rules can filter status, add a delay and approval step, assign leads, and create follow-up tasks. CRM changes queue work transactionally. The PostgreSQL runner rechecks delegated grants and applies each run's changes and audit events together. Run history shows status and failures with approval and retry controls. [Workflow automation](WORKFLOW_AUTOMATION.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 118 integration tests passed. The integration suite confirmed that a forced action failure rolls back the earlier assignment, exhausts the automatic retries, and succeeds exactly once after a manual retry. The builder, approval, and resulting task passed focused desktop and mobile browser checks.
+
+The additive local migration preserved CRM record counts and verified workflow grants across all five default role types. A fresh database applied all 19 migrations and verified the compound workflow run foreign key. Development startup and all eight Workflow OpenAPI operations passed smoke checks. All 136 desktop and mobile browser cases passed in development, and ten Workflow, Lead, and Deal cases passed against the production build.
 
 ## Milestone 3.1
 
@@ -97,14 +105,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Custom and scheduled reports, workflow automation, integrations, billing, platform administration, and later product phases remain open.
+- Custom and scheduled reports, external workflow actions, integrations, billing, platform administration, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace, open Sales, and choose a month and currency.
+2. Register and verify through Mailpit or sign in to an existing local account. Open Workflows in a workspace, save and enable a rule, then check its run history.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next milestone is **3.2 Workflow automation**.
+4. The next milestone is **3.3 Integrations and reporting**.
 
 ## Git publication — 2026-12-01
 

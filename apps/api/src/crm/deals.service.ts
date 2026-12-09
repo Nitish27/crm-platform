@@ -8,6 +8,7 @@ import {
 } from '../authorization/collaboration-transactions.js';
 import { auditRecord, requireRevision } from './crm-records.js';
 import { dealLocation, dealResult } from './deals.presenter.js';
+import { enqueueWorkflows } from '../workflows/workflow-events.js';
 
 const date = (value: string | null) =>
   value ? new Date(value + 'T00:00:00.000Z') : null;
@@ -178,6 +179,10 @@ export class DealsService {
         include: dealLocation,
       });
       await auditRecord(tx, scope, 'deal.moved', id);
+      await enqueueWorkflows(tx, scope.tenant.organizationId, row, {
+        kind: 'DEAL_MOVED',
+        stageKind: stage.kind,
+      });
       return dealResult(tx, scope.tenant, row);
     });
   }

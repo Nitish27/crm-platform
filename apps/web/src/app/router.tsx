@@ -67,6 +67,33 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/workflows',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'WorkflowsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workflows/new',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'NewWorkflowPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workflows/$workflowId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'WorkflowDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/sales',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

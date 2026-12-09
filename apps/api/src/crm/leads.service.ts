@@ -14,6 +14,7 @@ import { SafeProblem } from '../common/safe-problem.js';
 import { auditRecord, requireRevision } from './crm-records.js';
 import { requireOpenLead } from './lead-lifecycle.js';
 import { leadResult } from './leads.presenter.js';
+import { enqueueWorkflows } from '../workflows/workflow-events.js';
 
 @Injectable()
 export class LeadsService {
@@ -31,6 +32,10 @@ export class LeadsService {
         data: { ...input, organizationId, ownerMembershipId: membershipId },
       });
       await auditRecord(tx, scope, 'lead.created', row.id);
+      await enqueueWorkflows(tx, organizationId, row, {
+        kind: 'LEAD_CREATED',
+        status: input.status,
+      });
       return leadResult(tx, scope.tenant, row);
     });
   }
@@ -63,6 +68,11 @@ export class LeadsService {
         data: { ...changes, revision: { increment: 1 } },
       });
       await auditRecord(tx, scope, 'lead.updated', id);
+      if (input.status && input.status !== current.status)
+        await enqueueWorkflows(tx, scope.tenant.organizationId, row, {
+          kind: 'LEAD_STATUS_CHANGED',
+          status: input.status,
+        });
       return leadResult(tx, scope.tenant, row);
     });
   }
