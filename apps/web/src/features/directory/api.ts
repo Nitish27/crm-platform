@@ -9,6 +9,8 @@ import {
   directoryResultsSchema,
   directoryViewResultSchema,
   directoryViewsSchema,
+  naturalSearchAccessSchema,
+  naturalSearchResultsSchema,
   successSchema,
   type DirectoryBulk,
   type DirectoryFieldInput,
@@ -119,6 +121,23 @@ export const searchOptions = (scope: CollaborationContext, q: string) =>
     enabled: Boolean(q),
     retry: false,
   });
+export const naturalSearchAccessOptions = (scope: CollaborationContext) =>
+  queryOptions({
+    queryKey: [...key(scope), 'natural-search-access'],
+    queryFn: ({ signal }) =>
+      readApi(
+        path(scope, 'natural-search/access'),
+        naturalSearchAccessSchema,
+        signal,
+      ),
+    retry: false,
+  });
+export const searchInPlainLanguage = (scope: Scope, query: string) =>
+  authenticatedMutation(
+    path(scope, 'natural-search'),
+    { query },
+    naturalSearchResultsSchema,
+  );
 export const recordOptions = (
   scope: CollaborationContext,
   kind: DirectoryKind,

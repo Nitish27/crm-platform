@@ -149,6 +149,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'sales_target',
   },
+  'directory.natural_search_requested': {
+    label: 'Natural-language search requested',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
   'directory.field_created': {
     label: 'Directory field added',
     scope: 'workspace',

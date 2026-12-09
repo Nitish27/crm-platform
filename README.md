@@ -54,6 +54,8 @@ Open a completed Calendar meeting to transcribe a clip or paste a transcript, th
 
 Open **Sales → Generate recommendations** to prioritize open deals and draft follow-up tasks from CRM evidence. [AI sales recommendations guide](docs/AI_SALES_RECOMMENDATIONS.md)
 
+Open **Directory → Ask in plain language** to find records with a question, review the interpreted filters, and open a match. [Natural language CRM search guide](docs/NATURAL_LANGUAGE_CRM_SEARCH.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

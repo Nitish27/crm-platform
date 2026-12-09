@@ -18,9 +18,10 @@ import {
 } from '../collaboration/directory-controls';
 import { useDirectoryState } from '../collaboration/directory-state';
 import { recordPaths } from '../crm/api';
-import { searchOptions } from './api';
+import { naturalSearchAccessOptions, searchOptions } from './api';
 import { KindDirectory } from './kind-directory';
-import { DirectoryRecordLink } from './record-link';
+import { NaturalSearch } from './natural-search';
+import { DirectorySearchGroups } from './search-groups';
 
 export function DirectoryPage() {
   return (
@@ -103,6 +104,49 @@ function GlobalSearch({
   context: CollaborationContext;
   select: (kind: DirectoryKind, query: string) => void;
 }) {
+  const [natural, setNatural] = useState(false);
+  const access = useQuery(naturalSearchAccessOptions(context));
+  const available = access.data?.available;
+  return (
+    <>
+      {available && (
+        <div
+          className="directory-actions directory-search-modes"
+          role="group"
+          aria-label="Search mode"
+        >
+          <Button
+            variant={natural ? 'secondary' : 'default'}
+            aria-pressed={!natural}
+            onClick={() => setNatural(false)}
+          >
+            Search with keywords
+          </Button>
+          <Button
+            variant={natural ? 'default' : 'secondary'}
+            aria-pressed={natural}
+            onClick={() => setNatural(true)}
+          >
+            Ask in plain language
+          </Button>
+        </div>
+      )}
+      {available && natural ? (
+        <NaturalSearch context={context} />
+      ) : (
+        <KeywordSearch context={context} select={select} />
+      )}
+    </>
+  );
+}
+
+function KeywordSearch({
+  context,
+  select,
+}: {
+  context: CollaborationContext;
+  select: (kind: DirectoryKind, query: string) => void;
+}) {
   const state = useDirectoryState();
   const result = useQuery(searchOptions(context, state.search));
   return (
@@ -124,39 +168,10 @@ function GlobalSearch({
       ) : result.isPending ? (
         <p role="status">Searching records…</p>
       ) : result.data.records.length ? (
-        <div className="directory-search-groups">
-          {DIRECTORY_KINDS.map((kind) => {
-            const rows = result.data.records.filter(
-              (record) => record.kind === kind,
-            );
-            return (
-              rows.length > 0 && (
-                <section
-                  className="crm-record-panel"
-                  key={kind}
-                  aria-label={DIRECTORY_LABELS[kind]}
-                >
-                  <h2>{DIRECTORY_LABELS[kind]}</h2>
-                  <ul>
-                    {rows.map((record) => (
-                      <li key={record.id}>
-                        <DirectoryRecordLink record={record} />{' '}
-                        {record.summary && <small>{record.summary}</small>}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => select(kind, state.search)}
-                  >
-                    Open {DIRECTORY_LABELS[kind].toLowerCase()} directory
-                  </Button>
-                </section>
-              )
-            );
-          })}
-        </div>
+        <DirectorySearchGroups
+          records={result.data.records}
+          openKind={(kind) => select(kind, state.search)}
+        />
       ) : (
         <StatusMessage title="No matching records">
           Try another search term.

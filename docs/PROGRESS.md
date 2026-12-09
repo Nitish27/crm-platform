@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.5** on `feat/ai-sales-recommendations`, based on `feat/ai-meeting-intelligence`. Milestone 4.4 is published at `96942a9`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.6** on `feat/natural-language-crm-search`, based on `feat/ai-sales-recommendations`. Milestone 4.4 is published at `96942a9`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.6
+
+In enabled workspaces, Directory accepts natural-language questions and shows the interpreted filters alongside matches from the live CRM. Search supports readable leads, contacts, companies, and deals, with filters for keywords, ownership, status, and expected close dates. It shares the existing directory permission checks and record links. The provider interprets the phrase, and the CRM searches its own database. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 154 integration tests passed. Search integration cases exercised scoped records, literal keywords, filter combinations, provider request contents, usage limits, and permissions revoked while the provider was running. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 156 desktop and mobile browser regression cases passed. Six focused development and six production-preview browser cases also passed for Directory and natural-language search. The new search flow covered unsupported and empty searches, interpreted filters, keyboard access and narrow layouts, keyword mode, and opening a matching contact. The Directory route, same-origin proxy, both search OpenAPI operations, and search environment configuration passed smoke checks.
 
 ## Milestone 4.5
 
@@ -175,7 +183,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.6 Natural Language CRM Search**, pending explicit authorization.
+4. The next roadmap milestone is **4.7 AI-Generated Reports**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 
