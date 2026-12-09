@@ -10,6 +10,7 @@ import { useRegionalFormat } from '../settings/use-regional-format';
 import { commandWorkflowRun, workflowRunOptions } from './workflows-api';
 
 const failures: Record<NonNullable<WorkflowRunView['error']>, string> = {
+  PLAN_REQUIRED: 'Workflow webhooks require Pro.',
   ACCESS_CHANGED: 'The activating member no longer has the required access.',
   RECORD_UNAVAILABLE: 'The record was removed or the lead was converted.',
   ASSIGNEE_UNAVAILABLE:

@@ -37,11 +37,53 @@ const environmentSchema = z
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.email().default('accounts@crm.local'),
     WEBHOOK_TARGETS: z.string().max(65_536).default('[]'),
+    STRIPE_SECRET_KEY: z
+      .string()
+      .regex(/^(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]+$/)
+      .optional(),
+    STRIPE_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^whsec_[A-Za-z0-9_]+$/)
+      .optional(),
+    STRIPE_PRO_MONTHLY_PRICE: z
+      .string()
+      .regex(/^price_[A-Za-z0-9_]+$/)
+      .optional(),
+    STRIPE_PRO_ANNUAL_PRICE: z
+      .string()
+      .regex(/^price_[A-Za-z0-9_]+$/)
+      .optional(),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
   })
   .superRefine((config, context) => {
+    const stripe = [
+      config.STRIPE_SECRET_KEY,
+      config.STRIPE_WEBHOOK_SECRET,
+      config.STRIPE_PRO_MONTHLY_PRICE,
+      config.STRIPE_PRO_ANNUAL_PRICE,
+    ];
+    if (
+      stripe.some(Boolean) &&
+      (!stripe.every(Boolean) ||
+        config.STRIPE_PRO_MONTHLY_PRICE === config.STRIPE_PRO_ANNUAL_PRICE)
+    )
+      context.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message:
+          'Configure the key, webhook secret and two distinct prices together',
+      });
+    if (
+      /^(?:sk|rk)_live_/.test(config.STRIPE_SECRET_KEY ?? '') &&
+      config.NODE_ENV !== 'production'
+    )
+      context.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'Live payment keys require production mode',
+      });
     if (Boolean(config.SMTP_USER) !== Boolean(config.SMTP_PASSWORD))
       context.addIssue({
         code: 'custom',

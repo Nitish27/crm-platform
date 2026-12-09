@@ -30,6 +30,7 @@ import type {
 } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import { MailService } from '../mail/mail.service.js';
+import { reserveResource } from '../billing/entitlements.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
 const templateView = ({
@@ -268,6 +269,7 @@ export class IntegrationsService {
         throw conflict(
           'The rendered email subject or body is empty or too long.',
         );
+      await reserveResource(db, organizationId, 'monthlyEmails');
       const recent = await db.auditLog.count({
         where: {
           organizationId,

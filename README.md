@@ -40,6 +40,8 @@ Open **Workflows** to build lead and deal automations, schedule a lead follow-up
 
 Open **Reports** to build and pin reports, schedule snapshots, and download CSV. **Integrations** provides email templates and delivery history, meeting calendar files, and workflow webhook delivery status. [Integrations and reporting guide](docs/INTEGRATIONS_REPORTING.md)
 
+Open **Settings → Billing** to see the workspace trial, plan limits, and usage. Owners can use Stripe Checkout and the billing portal after Stripe is configured. [Billing guide](docs/BILLING.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

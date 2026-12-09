@@ -60,6 +60,8 @@ export const PERMISSION_KEYS = [
   'integrations.read',
   'integrations.manage',
   'webhooks.use',
+  'billing.read',
+  'billing.manage',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
@@ -90,7 +92,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
   readonly PermissionKey[]
 > = {
   OWNER: PERMISSION_KEYS,
-  ADMIN: PERMISSION_KEYS.filter((key) => key !== 'roles.manage'),
+  ADMIN: PERMISSION_KEYS.filter(
+    (key) => key !== 'roles.manage' && key !== 'billing.manage',
+  ),
   MANAGER: [
     'organization.read',
     'members.read',

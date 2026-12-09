@@ -17,6 +17,14 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
   app.setGlobalPrefix('api/v1');
   app.use(helmet({ referrerPolicy: { policy: 'no-referrer' } }));
   app.use(cookieParser());
+  app.use(
+    '/api/v1/payments/stripe/webhook',
+    express.raw({
+      type: 'application/json',
+      limit: '256kb',
+      inflate: false,
+    }),
+  );
   const cookies = new AuthCookies(config);
   app.use(
     [

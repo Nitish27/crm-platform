@@ -129,3 +129,5 @@ All five default roles can read sales reports with `sales.read`, `deals.read`, a
 Owners, Admins, and Managers receive `workflows.read` and `workflows.manage`. The workflow runner rechecks the activating member’s workspace membership and current action grants before every execution. [Workflow automation](WORKFLOW_AUTOMATION.md)
 
 The default roles receive `reports.read` and `integrations.read`. Owners, Admins, and Managers also receive `reports.manage`, `integrations.manage`, and `webhooks.use`. Dataset grants apply to live data and snapshots. Contact grants apply to linked meetings and email. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
+
+Owners and Admins receive `billing.read`. Owners also receive `billing.manage` for checkout, portal sessions, and subscription refresh. Workspace plan limits apply in addition to each operation’s role grants. [Billing](BILLING.md)

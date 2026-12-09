@@ -139,6 +139,7 @@ model Organization {
   salesTargets     SalesTarget[]
   workflows        Workflow[]
   savedReports     SavedReport[]
+  billing          WorkspaceBilling?
   emailTemplates   EmailTemplate[]
   meetings         CalendarMeeting[]
   recordActivities RecordActivity[]
@@ -353,6 +354,31 @@ model WorkflowRun {
   @@unique([organizationId, id])
   @@index([status, availableAt, id])
   @@index([organizationId, workflowId, createdAt, id])
+}
+
+model WorkspaceBilling {
+  organizationId       String         @id @db.Uuid
+  trialEndsAt          DateTime       @db.Timestamptz(3)
+  stripeCustomerId     String?        @unique @db.VarChar(120)
+  stripeSubscriptionId String?        @unique @db.VarChar(120)
+  status               String         @default("NONE") @db.VarChar(24)
+  cycle                String?        @db.VarChar(8)
+  currentPeriodEnd     DateTime?      @db.Timestamptz(3)
+  cancelAtPeriodEnd    Boolean        @default(false)
+  checkoutKey          String?        @db.Uuid
+  checkoutCycle        String?        @db.VarChar(8)
+  checkoutExpiresAt    DateTime?      @db.Timestamptz(3)
+  organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  events               PaymentEvent[]
+}
+
+model PaymentEvent {
+  id             String           @id @db.VarChar(120)
+  organizationId String           @db.Uuid
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  billing        WorkspaceBilling @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }
 
 model SavedReport {

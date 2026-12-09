@@ -7,7 +7,7 @@ Updated 2026-12-02 (Asia/Kolkata).
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.3** through Integrations and reporting. The local branch is `feat/integrations-reporting`, based on the published workflow branch.
+- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.4** through Commercialization. The local branch is `feat/commercialization`, based on `feat/integrations-reporting`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 3.4
+
+Billing shows Free and Pro plans, a 14-day Pro trial, seat and resource usage, subscription state, and recent invoices. Owners can access configurable Stripe Checkout and the customer portal. Signed events reconcile current workspace subscriptions. Invitation, report, workflow, and contact-email writes check current quotas. Report and webhook jobs check Pro access before execution or delivery. [Billing](BILLING.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 125 integration tests passed. The billing tests exercised Stripe HTTP requests against a local fixture, verified raw event signatures and replay handling, and checked concurrent checkout and seat reservations. The Billing page passed focused desktop and mobile browser checks with payments disabled. Stripe sandbox and live account validation remain open.
+
+The additive migration preserved local CRM, mail, and workflow record counts and added billing records to every existing workspace. A fresh database applied all 21 migrations and verified the payment event foreign key. Development startup and all six Billing OpenAPI operations passed smoke checks. All 142 desktop and mobile browser cases passed in development, and eight Billing, Integrations and Reporting, and Workflows cases passed against the production build. All three billing integration cases passed again with sandbox settings present and isolated from the provider.
 
 ## Milestone 3.3
 
@@ -113,14 +121,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Direct mailbox and calendar synchronization, billing, platform administration, and later product phases remain open.
+- Direct mailbox and calendar synchronization, per-seat and metered invoicing, platform administration, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Open Reports to build and pin a dataset or open Integrations to manage templates and meetings.
+2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next milestone is **3.4 Commercialization**.
+4. The next milestone is **3.5 Platform administration**.
 
 ## Git publication — 2026-12-01
 

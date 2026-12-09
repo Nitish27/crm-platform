@@ -9,6 +9,7 @@ import {
   Workflow,
   ChartColumn,
   Plug,
+  CreditCard,
   UserRoundSearch,
   Kanban,
   ListOrdered,
@@ -134,6 +135,13 @@ export function useWorkspaceNavigation() {
       title: 'General',
       command: 'Go to workspace settings',
       icon: Settings2,
+    },
+    {
+      permission: 'billing.read' as const,
+      to: '/settings/billing' as const,
+      title: 'Billing',
+      command: 'Go to billing',
+      icon: CreditCard,
     },
     {
       permission: 'audit.read' as const,

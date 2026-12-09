@@ -16,6 +16,7 @@ import { CollaborationError } from '../authorization/collaboration-error.js';
 import { generateToken, hashToken } from '../auth/auth-crypto.js';
 import { MailService } from '../mail/mail.service.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import { reserveSeat } from '../billing/entitlements.js';
 
 const LIFETIME_MS = 7 * 24 * 60 * 60_000;
 @Injectable()
@@ -131,6 +132,7 @@ export class InvitationsService {
         !canAssignRole(roleAuthority(actor.role), roleAuthority(previous.role))
       )
         throw new CollaborationError('ROLE_NOT_ASSIGNABLE');
+      await reserveSeat(tx, scope.tenant.organizationId, true);
       const invitation =
         previous ??
         (await tx.invitation.create({
@@ -174,6 +176,8 @@ export class InvitationsService {
         scope.tenant.organizationId,
         invitation.email,
       );
+      if (invitation.expiresAt <= new Date())
+        await reserveSeat(tx, scope.tenant.organizationId, true, invitation.id);
       await this.issue(tx, scope, invitation, actor.id, invitation.roleId);
       await writeAudit(tx, {
         organizationId: scope.tenant.organizationId,

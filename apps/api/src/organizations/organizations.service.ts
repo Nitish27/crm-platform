@@ -22,6 +22,7 @@ import { OrganizationError } from './organization-error.js';
 import { createDefaultRoles } from '../authorization/default-roles.js';
 import { createStarterPipeline } from '../crm/pipeline-defaults.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import { newTrialEnd } from '../billing/entitlements.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -111,6 +112,12 @@ export class OrganizationsService {
         }
         const organization = await tx.organization.create({
           data: { name: input.name, slug: input.slug },
+        });
+        await tx.workspaceBilling.create({
+          data: {
+            organizationId: organization.id,
+            trialEndsAt: newTrialEnd(organization.createdAt),
+          },
         });
         await createStarterPipeline(tx, organization.id);
         const roles = await createDefaultRoles(tx, organization.id);

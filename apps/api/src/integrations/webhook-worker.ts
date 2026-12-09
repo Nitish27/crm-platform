@@ -13,6 +13,7 @@ import {
 } from '../authorization/authorization.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
+import { hasPlanFeature } from '../billing/entitlements.js';
 import { executionGrants } from '../workflows/workflow-access.js';
 import { deliverWebhook } from './webhook-http.js';
 import { WebhookTargets } from './webhook-targets.js';
@@ -116,6 +117,8 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
   private async deliver(job: Job) {
     const db = this.database.client;
     const { organizationId } = job;
+    if (!(await hasPlanFeature(db, organizationId, 'workflowWebhooks')))
+      return null;
     const target = this.targets.get(organizationId, job.targetKey);
     if (!target || target.hash !== job.targetHash) return null;
     const workflow = await db.workflow.findUnique({

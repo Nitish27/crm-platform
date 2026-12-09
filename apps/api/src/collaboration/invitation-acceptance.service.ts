@@ -18,6 +18,7 @@ import { canAssignRole } from '../authorization/permission-policy.js';
 import { CollaborationError } from '../authorization/collaboration-error.js';
 import { presentOrganization } from '../organizations/organizations.repository.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import { reserveSeat } from '../billing/entitlements.js';
 
 @Injectable()
 export class InvitationAcceptanceService {
@@ -110,6 +111,7 @@ export class InvitationAcceptanceService {
       const existing = await tx.organizationMembership.findFirst({
         where: { userId: context.userId, organizationId: seed.organizationId },
       });
+      if (!existing) await reserveSeat(tx, seed.organizationId, false);
       const member =
         existing ??
         (await tx.organizationMembership.create({

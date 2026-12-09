@@ -207,7 +207,7 @@ describe('workspace permissions and collaboration HTTP boundary', () => {
       (await (await login(0)).get(`/api/v1/${path('access')}`).expect(200))
         .body,
     );
-    expect(owner.permissions).toHaveLength(50);
+    expect(owner.permissions).toHaveLength(52);
     expect(owner.assignableRoles.map((role) => role.key)).toEqual([
       'OWNER',
       'ADMIN',
