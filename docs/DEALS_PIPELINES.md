@@ -1,5 +1,7 @@
 # Deals and pipelines
 
+Deal details show the recorded UTC close date for won and lost deals. Deal creation in a closed stage and changes of outcome record the current close date. Reopening clears it. [Sales dashboard](SALES_INTELLIGENCE.md)
+
 Open **Deals** to see the board for a workspace. Start with the Sales pipeline or select another pipeline. Add a deal with a name and stage. You can enter a value, select a currency, set an expected close date, and link a workspace contact or company. New deals start assigned to their creator.
 
 ## Work on the board

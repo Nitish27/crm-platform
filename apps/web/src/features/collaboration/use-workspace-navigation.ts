@@ -5,6 +5,7 @@ import {
   ListTodo,
   Search,
   Activity,
+  ChartNoAxesCombined,
   UserRoundSearch,
   Kanban,
   ListOrdered,
@@ -60,6 +61,13 @@ export function useWorkspaceNavigation() {
       title: 'Activities',
       command: 'Go to activities',
       icon: Activity,
+    },
+    {
+      permission: 'sales.read' as const,
+      to: '/sales' as const,
+      title: 'Sales',
+      command: 'Go to sales dashboard',
+      icon: ChartNoAxesCombined,
     },
     {
       permission: 'deals.read' as const,
@@ -134,7 +142,10 @@ export function useWorkspaceNavigation() {
   ].filter(
     (item) =>
       access.permissions.includes(item.permission) &&
-      (item.to !== '/deals' || access.permissions.includes('pipelines.read')),
+      (item.to !== '/deals' || access.permissions.includes('pipelines.read')) &&
+      (item.to !== '/sales' ||
+        (access.permissions.includes('deals.read') &&
+          access.permissions.includes('pipelines.read'))),
   );
   return [...account, ...workspace, ...navigationItems];
 }

@@ -62,6 +62,7 @@ export async function presentDeals(
     currency: row.currency as DealView['currency'],
     expectedCloseDate:
       row.expectedCloseDate?.toISOString().slice(0, 10) ?? null,
+    closedAt: row.closedAt?.toISOString() ?? null,
     pipeline: row.stage.pipeline,
     stage: stageView(row.stage),
     contact: contactById.get(row.contactId ?? '') ?? null,

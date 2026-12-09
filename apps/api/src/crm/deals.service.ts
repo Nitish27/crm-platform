@@ -57,30 +57,35 @@ export class DealsService {
     stageId: string,
   ) {
     await this.authorization.require(scope.tenant, 'pipelines.read', tx);
-    if (
-      !(await tx.salesStage.findUnique({
-        where: {
-          organizationId_pipelineId_id: {
-            organizationId: scope.tenant.organizationId,
-            pipelineId,
-            id: stageId,
-          },
+    const stage = await tx.salesStage.findUnique({
+      where: {
+        organizationId_pipelineId_id: {
+          organizationId: scope.tenant.organizationId,
+          pipelineId,
+          id: stageId,
         },
-        select: { id: true },
-      }))
-    )
-      throw new NotFoundException();
+      },
+      select: { kind: true },
+    });
+    if (!stage) throw new NotFoundException();
+    return stage;
   }
 
   create(scope: CollaborationScope, input: DealInput) {
     return this.transactions.run(scope, 'deals.create', async (tx) => {
-      await this.checkStage(tx, scope, input.pipelineId, input.stageId);
+      const stage = await this.checkStage(
+        tx,
+        scope,
+        input.pipelineId,
+        input.stageId,
+      );
       await this.checkLinks(tx, scope, input.companyId, input.contactId);
       const { organizationId, membershipId } = scope.tenant;
       const row = await tx.deal.create({
         data: {
           ...input,
           expectedCloseDate: date(input.expectedCloseDate),
+          closedAt: stage.kind === 'OPEN' ? null : new Date(),
           organizationId,
           ownerMembershipId: membershipId,
         },
@@ -145,7 +150,7 @@ export class DealsService {
   move(scope: CollaborationScope, id: string, input: DealMove) {
     return this.transactions.run(scope, 'deals.update', async (tx) => {
       const { pipelineId, stageId } = input;
-      await this.checkStage(tx, scope, pipelineId, stageId);
+      const stage = await this.checkStage(tx, scope, pipelineId, stageId);
       const where = {
         organizationId_id: { organizationId: scope.tenant.organizationId, id },
       };
@@ -159,7 +164,17 @@ export class DealsService {
         return dealResult(tx, scope.tenant, current);
       const row = await tx.deal.update({
         where,
-        data: { pipelineId, stageId, revision: { increment: 1 } },
+        data: {
+          pipelineId,
+          stageId,
+          closedAt:
+            stage.kind === current.stage.kind
+              ? current.closedAt
+              : stage.kind === 'OPEN'
+                ? null
+                : new Date(),
+          revision: { increment: 1 },
+        },
         include: dealLocation,
       });
       await auditRecord(tx, scope, 'deal.moved', id);

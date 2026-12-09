@@ -3,6 +3,11 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'sales.target_saved': {
+    label: 'Sales target saved',
+    scope: 'workspace',
+    resourceType: 'sales_target',
+  },
   'directory.field_created': {
     label: 'Directory field added',
     scope: 'workspace',

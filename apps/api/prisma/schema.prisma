@@ -119,6 +119,7 @@ model Organization {
   leads            Lead[]
   salesPipelines   SalesPipeline[]
   deals            Deal[]
+  salesTargets     SalesTarget[]
   recordActivities RecordActivity[]
   directoryFields  DirectoryField[]
   directoryViews   DirectorySavedView[]
@@ -254,6 +255,7 @@ model Deal {
   amount            Decimal?                @db.Decimal(14, 2)
   currency          String                  @default("USD") @db.VarChar(3)
   expectedCloseDate DateTime?               @db.Date
+  closedAt          DateTime?               @db.Timestamptz(3)
   directoryValues   Json                    @default("{}")
   revision          Int                     @default(0)
   createdAt         DateTime                @default(now()) @db.Timestamptz(3)
@@ -269,9 +271,23 @@ model Deal {
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
   @@index([organizationId, pipelineId, stageId, createdAt, id])
+  @@index([organizationId, currency, expectedCloseDate])
+  @@index([organizationId, currency, closedAt])
   @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, contactId])
   @@index([organizationId, companyId])
+}
+
+model SalesTarget {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  month          DateTime     @db.Date
+  currency       String       @db.VarChar(3)
+  amount         Decimal      @db.Decimal(14, 2)
+  revision       Int          @default(0)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, month, currency])
 }
 
 model RecordActivity {

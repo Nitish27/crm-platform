@@ -7,7 +7,7 @@ Updated 2026-12-02 (Asia/Kolkata).
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- The current local branch is `feat/crm-directory-extensions`, based on the published `feat/crm-activities` branch.
+- Phase **3 — Sales intelligence, automation, commercialization** started with **3.1 Sales intelligence** on local branch `feat/sales-intelligence`, based on `feat/crm-directory-extensions`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 3.1
+
+Sales provides monthly won value, win rate, a stage-weighted forecast, and a pipeline-stage report. Each report uses one currency and a UTC calendar month. New deal outcomes record a close timestamp. Previously closed deals and imported closed deals without a recorded close date are counted separately. Owners, Admins, and Managers can set revision-checked monthly targets. [Sales intelligence](SALES_INTELLIGENCE.md)
+
+Schema validation, type checking, lint, formatting, and production builds passed. All 43 unit and HTTP tests and 113 integration tests passed, including currency and workspace boundaries, unknown close dates, and concurrent target writes. All 134 development browser cases passed across desktop and mobile after scoping a Teams search assertion to its results. Six focused Sales and Deals browser cases passed against the production build.
+
+The local migration preserved CRM record counts and backfilled sales grants for all five role types. A repeat applied zero changes. A fresh database applied all 18 migrations and verified the target foreign key. Development startup, the web proxy, and both Sales OpenAPI operations passed smoke checks.
 
 ## Milestone 2.5
 
@@ -89,14 +97,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Sales reports, automation, integrations, billing, and later product phases remain open.
+- Custom and scheduled reports, workflow automation, integrations, billing, platform administration, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace and open Directory, then choose a record type to edit fields, save a view, or import CSV.
+2. Register and verify through Mailpit or sign in to an existing local account. Select a workspace, open Sales, and choose a month and currency.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap phase is **Phase 3 — Sales intelligence, automation, commercialization**.
+4. The next milestone is **3.2 Workflow automation**.
 
 ## Git publication — 2026-12-01
 

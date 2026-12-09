@@ -51,6 +51,8 @@ export const PERMISSION_KEYS = [
   'directory.import',
   'directory.export',
   'directory.merge',
+  'sales.read',
+  'sales.targets.manage',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
@@ -72,6 +74,7 @@ const crmEditorPermissions = [
   'activities.read',
   'activities.write',
   'directory.read',
+  'sales.read',
 ] as const;
 export const DEFAULT_ROLE_PERMISSIONS: Record<
   RoleKey,
@@ -92,6 +95,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'directory.configure',
     'directory.import',
     'directory.export',
+    'sales.targets.manage',
     ...crmEditorPermissions,
   ],
   MEMBER: [
@@ -111,6 +115,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'pipelines.read',
     'activities.read',
     'directory.read',
+    'sales.read',
   ],
 };
 export const roleSummarySchema = z.strictObject({

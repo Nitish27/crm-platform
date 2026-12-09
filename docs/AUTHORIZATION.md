@@ -123,3 +123,5 @@ Apply the three additive 1.5 migrations with `pnpm db:migrate`; never reset a da
 [Activities](ACTIVITIES.md) documents activity and attachment grants and the required parent-record access.
 
 [Directory extensions](DIRECTORY_EXTENSIONS.md) documents the additional record, activity, assignment, CSV, and merge checks.
+
+All five default roles can read sales reports with `sales.read`, `deals.read`, and `pipelines.read`. Owners, Admins, and Managers can save targets with `sales.targets.manage` and the report grants. [Sales dashboard](SALES_INTELLIGENCE.md)
