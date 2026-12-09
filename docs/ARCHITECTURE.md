@@ -125,3 +125,7 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## Natural language CRM search
 
 `NaturalSearchService` sends a submitted phrase, readable record types, and the UTC date to the structured text adapter. The response schema allows a fixed set of directory filters. The service validates the filter combinations and rechecks the session and permissions before the Directory repository executes the bounded scoped queries. The shared Directory result presentation links to the underlying records. The audit event records the actor, workspace, timestamp, and generic search action. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)
+
+## AI-generated reports
+
+`AiReportsService` sends the report request and readable dataset codes to the structured text adapter. It accepts a dataset and one of the supported periods, then rechecks session, workspace, and source grants before running `computeReport`. The response includes the editable draft and its live result. The audit event records the generation attempt. The existing report builder handles saving, dashboard pins, schedules, and exports. [AI-generated reports](AI_GENERATED_REPORTS.md)

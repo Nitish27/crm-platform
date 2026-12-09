@@ -56,6 +56,8 @@ Open **Sales → Generate recommendations** to prioritize open deals and draft f
 
 Open **Directory → Ask in plain language** to find records with a question, review the interpreted filters, and open a match. [Natural language CRM search guide](docs/NATURAL_LANGUAGE_CRM_SEARCH.md)
 
+Open **Reports → Generate with AI** to turn a question into an editable report with a live preview. [AI-generated reports guide](docs/AI_GENERATED_REPORTS.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

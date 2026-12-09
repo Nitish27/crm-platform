@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.6** on `feat/natural-language-crm-search`, based on `feat/ai-sales-recommendations`. Milestone 4.4 is published at `96942a9`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.7** on `feat/ai-generated-reports`, based on `feat/natural-language-crm-search`. Milestone 4.4 is published at `96942a9`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.7
+
+Reports can interpret a plain-language request as an editable report draft with a live result. The provider chooses a readable dataset and one of the existing periods. The CRM calculates the numbers, and the user can review the preview and save the draft through the existing report workflow. [AI-generated reports](AI_GENERATED_REPORTS.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 158 integration tests passed. Integration checks covered real workspace aggregates, source grants, provider inputs and output validation, and generation limits. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 158 desktop and mobile browser regression cases passed. Six focused development and six production-preview browser cases also passed, covering report review, keyboard access, narrow layouts, editing a generated range, explicitly saving and pinning a draft, and downloading the real counts as CSV. The Reports route, same-origin proxy, both AI report OpenAPI operations, and report environment configuration passed smoke checks.
 
 ## Milestone 4.6
 
@@ -183,7 +191,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.7 AI-Generated Reports**, pending explicit authorization.
+4. The next roadmap milestone is **4.8 Deal Risk Analysis**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

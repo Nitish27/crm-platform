@@ -16,6 +16,9 @@ import {
 import { ApiCookieAuth, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import {
+  aiReportAccessSchema,
+  aiReportDraftSchema,
+  aiReportInputSchema,
   crmRevisionInputSchema,
   REPORT_KINDS,
   reportFilterSchema,
@@ -28,7 +31,7 @@ import {
 } from '@crm/contracts';
 import { z } from 'zod';
 import { validateInput } from '../auth/auth-validation.js';
-import { SessionGuard } from '../auth/session.guard.js';
+import { PassiveSession, SessionGuard } from '../auth/session.guard.js';
 import {
   PermissionGuard,
   RequirePermission,
@@ -45,6 +48,7 @@ import {
   type TenantRequest,
 } from '../organizations/tenant.guard.js';
 import { ReportingService } from './reporting.service.js';
+import { AiReportsService } from './ai-reports.service.js';
 
 const previewQuery = reportFilterSchema.extend({
   days: z
@@ -59,6 +63,7 @@ const asId = (id: string) => validateInput(z.uuid(), id);
 export class ReportingController {
   constructor(
     @Inject(ReportingService) private readonly reports: ReportingService,
+    @Inject(AiReportsService) private readonly aiReports: AiReportsService,
   ) {}
 
   @Get()
@@ -66,6 +71,30 @@ export class ReportingController {
   @CollaborationRead('List saved reports', savedReportListSchema)
   list(@Req() request: TenantRequest) {
     return this.reports.list(tenantContext(request));
+  }
+
+  @Get('generate/access')
+  @PassiveSession()
+  @RequirePermission('reports.read')
+  @CollaborationRead(
+    'Check AI report generation availability',
+    aiReportAccessSchema,
+  )
+  generationAccess(@Req() request: TenantRequest) {
+    return this.aiReports.access(tenantContext(request).organizationId);
+  }
+
+  @Post('generate')
+  @RequirePermission('reports.read')
+  @CollaborationMutation(
+    'Generate a report draft',
+    aiReportInputSchema,
+    201,
+    aiReportDraftSchema,
+  )
+  generate(@Req() request: TenantRequest, @Body() body: unknown) {
+    const { query } = validateInput(aiReportInputSchema, body);
+    return this.aiReports.generate(collaborationScope(request), query);
   }
 
   @Get('preview')

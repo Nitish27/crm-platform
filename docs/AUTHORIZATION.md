@@ -159,3 +159,7 @@ Checking availability and generating recommendations require `sales.read`, `deal
 ## Natural language CRM search
 
 Availability and searches require `directory.read` in the addressed workspace. Search also requires workspace opt-in and the respective read grant for each record type. Deal searches require `pipelines.read`. The same membership and grants are rechecked after the provider returns and repeated in the database filters. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)
+
+## AI-generated reports
+
+Availability and generation require `reports.read` in the addressed workspace. Generation requires opt-in and the selected dataset’s source grants. The API checks those grants again before computing the report. Saving, pinning, and configuring scheduled snapshots use the existing `reports.manage` grant and plan limits. [AI-generated reports](AI_GENERATED_REPORTS.md)

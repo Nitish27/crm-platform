@@ -1,5 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  aiReportAccessSchema,
+  aiReportDraftSchema,
   reportResultSchema,
   reportSnapshotSchema,
   savedReportListSchema,
@@ -28,6 +30,20 @@ export const reportsOptions = (context: CollaborationContext) =>
       readApi(root(context), savedReportListSchema, signal),
     retry: false,
   });
+export const aiReportAccessOptions = (context: CollaborationContext) =>
+  queryOptions({
+    queryKey: [...key(context), 'ai-report-access'],
+    queryFn: ({ signal }) =>
+      readApi(root(context) + '/generate/access', aiReportAccessSchema, signal),
+    retry: false,
+  });
+export const generateReport = (context: CollaborationContext, query: string) =>
+  authenticatedMutation(
+    root(context) + '/generate',
+    { query },
+    aiReportDraftSchema,
+  );
+
 export const reportPreviewOptions = (
   context: CollaborationContext,
   filter: ReportFilter,

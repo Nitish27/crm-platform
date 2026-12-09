@@ -61,11 +61,26 @@ export const reportResultSchema = reportFilterSchema.extend({
 export const reportSnapshotSchema = z.strictObject({
   snapshot: reportResultSchema.nullable(),
 });
+export const MAX_REPORT_QUESTION_LENGTH = 300;
+export const aiReportInputSchema = z.strictObject({
+  query: z
+    .string()
+    .trim()
+    .min(1)
+    .max(MAX_REPORT_QUESTION_LENGTH)
+    .regex(/^[^\p{Cc}]+$/u),
+});
+export const aiReportAccessSchema = z.strictObject({ available: z.boolean() });
+export const aiReportDraftSchema = z.strictObject({
+  name: reportInputSchema.shape.name,
+  result: reportResultSchema,
+});
 export type ReportFilter = z.infer<typeof reportFilterSchema>;
 export type ReportInput = z.infer<typeof reportInputSchema>;
 export type ReportUpdate = z.infer<typeof reportUpdateSchema>;
 export type SavedReport = z.infer<typeof savedReportSchema>;
 export type ReportResult = z.infer<typeof reportResultSchema>;
+export type AiReportDraft = z.infer<typeof aiReportDraftSchema>;
 export const REPORT_SOURCE_GRANTS: Record<
   ReportFilter['kind'],
   readonly PermissionKey[]

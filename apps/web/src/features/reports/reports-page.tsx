@@ -4,6 +4,7 @@ import {
   REPORT_KINDS,
   REPORT_LABELS,
   canReadReport,
+  type AiReportDraft,
   type SavedReport,
 } from '@crm/contracts';
 import { Button, StatusMessage, toast } from '@crm/ui';
@@ -18,9 +19,11 @@ import {
 import { CrmDialog } from '../crm/crm-dialog';
 import { refreshAfterConflict, refreshCrm } from '../crm/queries';
 import { useRegionalFormat } from '../settings/use-regional-format';
+import { AiReportForm } from './ai-report-form';
 import { ReportBuilder } from './report-builder';
 import { DashboardReport, ReportTable } from './report-result';
 import {
+  aiReportAccessOptions,
   deleteReport,
   downloadReport,
   reportOptions,
@@ -28,6 +31,11 @@ import {
   snapshotOptions,
 } from './reports-api';
 import './reports.css';
+
+type ReportEditor =
+  | { mode: 'request' }
+  | { mode: 'new'; draft?: AiReportDraft }
+  | { mode: 'edit'; saved: SavedReport };
 
 export function ReportsPage() {
   return (
@@ -38,10 +46,9 @@ export function ReportsPage() {
 }
 function Reports({ context }: { context: CollaborationContext }) {
   const list = useQuery(reportsOptions(context));
+  const generation = useQuery(aiReportAccessOptions(context));
   const [selected, setSelected] = useState<string | null>(null);
-  const [builder, setBuilder] = useState<{ saved: SavedReport | null } | null>(
-    null,
-  );
+  const [builder, setBuilder] = useState<ReportEditor | null>(null);
   const kinds = REPORT_KINDS.filter((kind) =>
     canReadReport(context.access.permissions, kind),
   );
@@ -56,17 +63,35 @@ function Reports({ context }: { context: CollaborationContext }) {
         actions={
           kinds.length > 0 &&
           !builder && (
-            <Button onClick={() => setBuilder({ saved: null })}>
-              Build report
-            </Button>
+            <>
+              {generation.data?.available && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setBuilder({ mode: 'request' })}
+                >
+                  Generate with AI
+                </Button>
+              )}
+              <Button onClick={() => setBuilder({ mode: 'new' })}>
+                Build report
+              </Button>
+            </>
           )
         }
       />
-      {builder && (
-        <ReportBuilder
-          key={builder.saved?.id ?? 'new'}
+      {builder?.mode === 'request' && (
+        <AiReportForm
           context={context}
-          saved={builder.saved}
+          close={() => setBuilder(null)}
+          onGenerated={(draft) => setBuilder({ mode: 'new', draft })}
+        />
+      )}
+      {builder && builder.mode !== 'request' && (
+        <ReportBuilder
+          key={builder.mode === 'edit' ? builder.saved.id : 'new'}
+          context={context}
+          saved={builder.mode === 'edit' ? builder.saved : null}
+          draft={builder.mode === 'new' ? builder.draft : undefined}
           kinds={kinds}
           close={() => setBuilder(null)}
           onSave={(report) => {
@@ -135,7 +160,9 @@ function Reports({ context }: { context: CollaborationContext }) {
                       {canManage && (
                         <Button
                           variant="secondary"
-                          onClick={() => setBuilder({ saved: report })}
+                          onClick={() =>
+                            setBuilder({ mode: 'edit', saved: report })
+                          }
                         >
                           Edit report
                         </Button>
