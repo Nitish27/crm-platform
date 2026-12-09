@@ -15,7 +15,7 @@ import {
 const tenant = (scope: Scope) =>
   ['tenant', scope.userId, scope.organizationId] as const;
 const key = (scope: Scope) => [...tenant(scope), 'crm'] as const;
-const readKey = (scope: CollaborationContext) =>
+export const crmReadKey = (scope: CollaborationContext) =>
   [
     ...key(scope),
     scope.access.permissions.includes('contacts.read'),
@@ -30,7 +30,7 @@ export const companiesOptions = (
 ) =>
   queryOptions({
     queryKey: [
-      ...readKey(scope),
+      ...crmReadKey(scope),
       'companies',
       q,
       cursor ?? null,
@@ -48,7 +48,7 @@ export const contactsOptions = (
 ) =>
   queryOptions({
     queryKey: [
-      ...readKey(scope),
+      ...crmReadKey(scope),
       'contacts',
       q,
       cursor ?? null,
@@ -61,13 +61,13 @@ export const contactsOptions = (
   });
 export const companyOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
-    queryKey: [...readKey(scope), 'company', id],
+    queryKey: [...crmReadKey(scope), 'company', id],
     queryFn: ({ signal }) => getCompany(scope, id, signal),
     retry: false,
   });
 export const contactOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
-    queryKey: [...readKey(scope), 'contact', id],
+    queryKey: [...crmReadKey(scope), 'contact', id],
     queryFn: ({ signal }) => getContact(scope, id, signal),
     retry: false,
   });
@@ -80,7 +80,7 @@ export const leadsOptions = (
 ) =>
   queryOptions({
     queryKey: [
-      ...readKey(scope),
+      ...crmReadKey(scope),
       'leads',
       q,
       cursor ?? null,
@@ -92,7 +92,7 @@ export const leadsOptions = (
   });
 export const leadOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
-    queryKey: [...readKey(scope), 'lead', id],
+    queryKey: [...crmReadKey(scope), 'lead', id],
     queryFn: ({ signal }) => getLead(scope, id, signal),
     retry: false,
   });

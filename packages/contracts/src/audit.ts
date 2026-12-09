@@ -3,6 +3,46 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'deal.created': {
+    label: 'Deal created',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
+  'deal.updated': {
+    label: 'Deal updated',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
+  'deal.deleted': {
+    label: 'Deal deleted',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
+  'deal.assigned': {
+    label: 'Deal owner changed',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
+  'deal.moved': {
+    label: 'Deal moved',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
+  'pipeline.created': {
+    label: 'Pipeline created',
+    scope: 'workspace',
+    resourceType: 'pipeline',
+  },
+  'pipeline.updated': {
+    label: 'Pipeline updated',
+    scope: 'workspace',
+    resourceType: 'pipeline',
+  },
+  'pipeline.deleted': {
+    label: 'Pipeline deleted',
+    scope: 'workspace',
+    resourceType: 'pipeline',
+  },
   'contact.assigned': {
     label: 'Contact owner changed',
     scope: 'workspace',

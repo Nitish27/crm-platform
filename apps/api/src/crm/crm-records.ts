@@ -60,6 +60,8 @@ export function presentContact(
 }
 const recordLabels = {
   lead: 'Lead record',
+  deal: 'Deal record',
+  pipeline: 'Sales pipeline',
   contact: 'Contact record',
   company: 'Company record',
 };

@@ -19,17 +19,17 @@ export class RecordAssignmentService {
 
   assign(
     scope: CollaborationScope,
-    kind: 'lead' | 'contact' | 'company',
+    kind: 'lead' | 'contact' | 'company' | 'deal',
     id: string,
     input: CrmAssignment,
   ) {
-    const permission =
-      kind === 'company'
-        ? 'companies.update'
-        : kind === 'contact'
-          ? 'contacts.update'
-          : 'leads.update';
-    return this.transactions.run(scope, permission, async (tx) => {
+    const permission = {
+      lead: 'leads.update',
+      contact: 'contacts.update',
+      company: 'companies.update',
+      deal: 'deals.update',
+    } as const;
+    return this.transactions.run(scope, permission[kind], async (tx) => {
       await this.authorization.require(scope.tenant, 'crm.assign', tx);
       const { organizationId } = scope.tenant;
       const where = { organizationId_id: { organizationId, id } };
@@ -38,7 +38,9 @@ export class RecordAssignmentService {
           ? await tx.lead.findUnique({ where })
           : kind === 'contact'
             ? await tx.contact.findUnique({ where })
-            : await tx.company.findUnique({ where });
+            : kind === 'company'
+              ? await tx.company.findUnique({ where })
+              : await tx.deal.findUnique({ where });
       if (!current) throw new NotFoundException();
       requireRevision(current, input.revision);
       if ('status' in current) requireOpenLead(current.status);
@@ -59,6 +61,9 @@ export class RecordAssignmentService {
 
       const data = { ownerMembershipId, revision: { increment: 1 } };
       switch (kind) {
+        case 'deal':
+          await tx.deal.update({ where, data });
+          break;
         case 'lead':
           await tx.lead.update({ where, data });
           break;

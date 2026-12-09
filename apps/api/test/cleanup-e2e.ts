@@ -31,6 +31,9 @@ try {
   await db.invitation.deleteMany({
     where: { organizationId: { in: organizationIds } },
   });
+  await db.deal.deleteMany({
+    where: { organizationId: { in: organizationIds } },
+  });
   await db.lead.deleteMany({
     where: { organizationId: { in: organizationIds } },
   });

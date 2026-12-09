@@ -122,6 +122,13 @@ export class CompaniesService {
             where: { organizationId, convertedCompanyId: id },
             data: { convertedCompanyId: null, revision: { increment: 1 } },
           });
+          await tx.deal.updateMany({
+            where: {
+              organizationId: scope.tenant.organizationId,
+              companyId: id,
+            },
+            data: { companyId: null, revision: { increment: 1 } },
+          });
           await tx.company.delete({ where: key });
           await auditRecord(tx, scope, 'company.deleted', id);
           return { ok: true as const };

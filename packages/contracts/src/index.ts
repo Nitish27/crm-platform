@@ -28,3 +28,5 @@ export const readinessSchema = z.object({
 
 export type Liveness = z.infer<typeof livenessSchema>;
 export type Readiness = z.infer<typeof readinessSchema>;
+
+export * from './deals';

@@ -16,11 +16,22 @@ const listRoutes = {
   company: '/companies',
   contact: '/contacts',
   lead: '/leads',
+  deal: '/deals',
 } as const;
 
-function BackLink({ kind }: { kind: CrmKind }) {
+function BackLink({
+  kind,
+  pipelineId,
+}: {
+  kind: CrmKind;
+  pipelineId?: string | undefined;
+}) {
   return (
-    <Link to={listRoutes[kind]} search={{}} className="collaboration-back-link">
+    <Link
+      to={listRoutes[kind]}
+      search={pipelineId ? { pipelineId } : {}}
+      className="collaboration-back-link"
+    >
       <ArrowLeft size={15} aria-hidden="true" />
       All {recordPaths[kind]}
     </Link>
@@ -58,6 +69,7 @@ export function RecordDetails({
   edit,
   locked = false,
   extraActions,
+  pipelineId,
   children,
 }: {
   context: CollaborationContext;
@@ -66,6 +78,7 @@ export function RecordDetails({
   edit: () => void;
   locked?: boolean;
   extraActions?: ReactNode;
+  pipelineId?: string;
   record: {
     id: string;
     revision: number;
@@ -83,7 +96,7 @@ export function RecordDetails({
   }, [record.id]);
   return (
     <div className="collaboration-page crm-page">
-      <BackLink kind={kind} />
+      <BackLink kind={kind} pipelineId={pipelineId} />
       <PageHeader
         title={name}
         description={`Updated ${format.date(record.updatedAt)} · ${format.timeZone}`}

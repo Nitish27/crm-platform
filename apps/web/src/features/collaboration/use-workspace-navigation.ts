@@ -3,6 +3,8 @@ import {
   Building2,
   ContactRound,
   UserRoundSearch,
+  Kanban,
+  ListOrdered,
   BriefcaseBusiness,
   LayoutGrid,
   Network,
@@ -35,6 +37,20 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'deals.read' as const,
+      to: '/deals' as const,
+      title: 'Deals',
+      command: 'Go to deals',
+      icon: Kanban,
+    },
+    {
+      permission: 'pipelines.read' as const,
+      to: '/pipelines' as const,
+      title: 'Pipelines',
+      command: 'Go to pipelines',
+      icon: ListOrdered,
+    },
     {
       permission: 'leads.read' as const,
       to: '/leads' as const,
@@ -91,6 +107,10 @@ export function useWorkspaceNavigation() {
       command: 'Go to roles',
       icon: ShieldCheck,
     },
-  ].filter((item) => access.permissions.includes(item.permission));
+  ].filter(
+    (item) =>
+      access.permissions.includes(item.permission) &&
+      (item.to !== '/deals' || access.permissions.includes('pipelines.read')),
+  );
   return [...account, ...workspace, ...navigationItems];
 }

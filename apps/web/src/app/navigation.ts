@@ -24,6 +24,7 @@ export const navigationItems = [
 export function getPageTitle(pathname: string) {
   if (pathname.startsWith('/teams/')) return 'Team details';
   if (pathname.startsWith('/companies/')) return 'Company details';
+  if (pathname.startsWith('/deals/')) return 'Deal details';
   if (pathname.startsWith('/leads/')) return 'Lead details';
   if (pathname.startsWith('/contacts/')) return 'Contact details';
   const accountTitles: Record<string, string> = {
@@ -45,6 +46,8 @@ export function getPageTitle(pathname: string) {
     '/members': 'Members',
     '/contacts': 'Contacts',
     '/leads': 'Leads',
+    '/deals': 'Deals',
+    '/pipelines': 'Pipelines',
     '/companies': 'Companies',
     '/teams': 'Teams',
     '/roles': 'Roles',

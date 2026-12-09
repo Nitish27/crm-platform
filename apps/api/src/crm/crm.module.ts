@@ -17,6 +17,12 @@ import { LeadsService } from './leads.service.js';
 import { RecordAssignmentController } from './record-assignment.controller.js';
 import { RecordAssignmentService } from './record-assignment.service.js';
 
+import { DealsController } from './deals.controller.js';
+import { DealsService } from './deals.service.js';
+import { DealsRepository } from './deals.repository.js';
+import { PipelinesController } from './pipelines.controller.js';
+import { PipelinesService } from './pipelines.service.js';
+
 @Module({
   imports: [
     InfrastructureModule,
@@ -29,6 +35,8 @@ import { RecordAssignmentService } from './record-assignment.service.js';
     ContactsController,
     LeadsController,
     RecordAssignmentController,
+    DealsController,
+    PipelinesController,
   ],
   providers: [
     CollaborationTransactions,
@@ -39,6 +47,9 @@ import { RecordAssignmentService } from './record-assignment.service.js';
     LeadsRepository,
     LeadsService,
     RecordAssignmentService,
+    DealsRepository,
+    DealsService,
+    PipelinesService,
   ],
 })
 export class CrmModule {}

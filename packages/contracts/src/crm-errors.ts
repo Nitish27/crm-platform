@@ -6,5 +6,9 @@ export const crmErrorCodeSchema = z.enum([
   'LEAD_ALREADY_CONVERTED',
   'LEAD_NOT_QUALIFIED',
   'LEAD_COMPANY_REQUIRED',
+  'PIPELINE_NAME_UNAVAILABLE',
+  'PIPELINE_LIMIT',
+  'PIPELINE_HAS_DEALS',
+  'STAGE_HAS_DEALS',
 ]);
 export type CrmErrorCode = z.infer<typeof crmErrorCodeSchema>;
