@@ -14,6 +14,10 @@ import {
 } from '../authorization/authorization.service.js';
 import { lockOrganization } from '../authorization/collaboration-transactions.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
+import {
+  reportsWorkspace,
+  workspaceCanRun,
+} from '../organizations/workspace-state.js';
 import { computeReport } from './report-data.js';
 import { filterFor, nextReportAt } from './reporting.service.js';
 
@@ -47,7 +51,10 @@ export class ReportScheduler implements OnModuleInit, OnModuleDestroy {
     let candidates;
     try {
       candidates = await db.savedReport.findMany({
-        where: { nextRunAt: { lte: new Date() } },
+        where: {
+          nextRunAt: { lte: new Date() },
+          organization: reportsWorkspace,
+        },
         orderBy: [{ nextRunAt: 'asc' }, { id: 'asc' }],
         take: 10,
       });
@@ -60,6 +67,14 @@ export class ReportScheduler implements OnModuleInit, OnModuleDestroy {
         await db.$transaction(async (tx) => {
           await lockAccount(tx, candidate.createdByUserId);
           await lockOrganization(tx, candidate.organizationId);
+          if (
+            !(await workspaceCanRun(
+              tx,
+              candidate.organizationId,
+              reportsWorkspace,
+            ))
+          )
+            return;
           const where = {
             organizationId_id: {
               organizationId: candidate.organizationId,

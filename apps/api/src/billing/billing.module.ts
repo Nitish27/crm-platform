@@ -19,6 +19,7 @@ import { StripeProvider } from './stripe-provider.js';
     OrganizationsModule,
   ],
   controllers: [BillingController, StripeWebhookController],
+  exports: [BillingService],
   providers: [BillingService, CollaborationTransactions, StripeProvider],
 })
 export class BillingModule {}

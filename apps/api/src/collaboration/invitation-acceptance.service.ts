@@ -19,6 +19,7 @@ import { CollaborationError } from '../authorization/collaboration-error.js';
 import { presentOrganization } from '../organizations/organizations.repository.js';
 import { writeAudit } from '../audit/audit-writer.js';
 import { reserveSeat } from '../billing/entitlements.js';
+import { requireOpenWorkspace } from '../organizations/workspace-state.js';
 
 @Injectable()
 export class InvitationAcceptanceService {
@@ -62,6 +63,7 @@ export class InvitationAcceptanceService {
     });
     if (!role || !sender || !organization)
       throw new CollaborationError('INVALID_INVITATION');
+    requireOpenWorkspace(organization.suspendedAt);
     const inviter = roleAuthority(sender.role);
     if (
       !inviter.permissions.includes('members.invite') ||

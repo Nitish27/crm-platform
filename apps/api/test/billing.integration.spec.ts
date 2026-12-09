@@ -370,7 +370,51 @@ describe('workspace billing', () => {
       expect(
         await f.db.paymentEvent.count({ where: { organizationId: org } }),
       ).toBe(2);
+      config.PLATFORM_OPERATORS = [{ userId: f.users[2]!, role: 'ADMIN' }];
+      const platformPath = 'platform/workspaces/' + org;
+      const requestCount = apiRequests.length;
+      subscriptions = [
+        {
+          ...subscription,
+          id: 'sub_unrelated_fixture',
+          metadata: { workspaceId: f.organizations[1] },
+          status: 'past_due',
+        },
+        { ...subscription, status: 'active' },
+      ];
+      expect(
+        (
+          await f.mutate(
+            2,
+            platformPath + '/actions',
+            {
+              intent: 'REFRESH_SUBSCRIPTION',
+              reason: 'BILLING_SUPPORT',
+              revision: 0,
+            },
+            'post',
+          )
+        ).status,
+      ).toBe(200);
+      expect(
+        apiRequests.slice(requestCount).map(({ endpoint }) => endpoint),
+      ).toEqual(['/v1/subscriptions']);
+      await (
+        await f.agent(2)
+      )
+        .get('/api/v1/' + platformPath)
+        .expect(200)
+        .expect(({ body, text }) => {
+          expect(body.workspace).toMatchObject({
+            billingStatus: 'ACTIVE',
+            source: 'SUBSCRIPTION',
+            revision: 1,
+          });
+          expect(text).not.toContain(customer);
+          expect(text).not.toContain(subscription.id);
+        });
     } finally {
+      config.PLATFORM_OPERATORS = [];
       globalThis.fetch = previousFetch;
       clearStripeConfig();
     }

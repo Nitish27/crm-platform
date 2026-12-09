@@ -7,6 +7,10 @@ import {
 } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { APP_CONFIG, type AppConfig } from '../config/environment.js';
+import {
+  openWorkspace,
+  workspaceCanRun,
+} from '../organizations/workspace-state.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { decryptMail, encryptMail, type MailPayload } from './mail-crypto.js';
@@ -104,8 +108,16 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
   }
   private async deliver(): Promise<void> {
     const now = new Date();
+    const allowedWorkspace = {
+      OR: [
+        { organizationId: null },
+        { invitation: { organization: openWorkspace } },
+        { crmContact: { organization: openWorkspace } },
+      ],
+    };
     await this.database.client.mailDelivery.updateMany({
       where: {
+        ...allowedWorkspace,
         kind: 'crm-contact',
         sentAt: null,
         payload: { not: null },
@@ -116,6 +128,7 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
     });
     const jobs = await this.database.client.mailDelivery.findMany({
       where: {
+        ...allowedWorkspace,
         sentAt: null,
         payload: { not: null },
         attempts: { lt: 5 },
@@ -127,6 +140,7 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
     for (const job of jobs) {
       const claim = await this.database.client.mailDelivery.updateMany({
         where: {
+          ...allowedWorkspace,
           id: job.id,
           sentAt: null,
           attempts: job.attempts,
@@ -146,6 +160,20 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
         const eligible = payload
           ? await validContactDelivery(this.database.client, job, payload.to)
           : await validInvitationDelivery(this.database.client, job);
+        if (
+          job.organizationId &&
+          !(await workspaceCanRun(
+            this.database.client,
+            job.organizationId,
+            openWorkspace,
+          ))
+        ) {
+          await this.database.client.mailDelivery.updateMany({
+            where: { id: job.id, sentAt: null, attempts: job.attempts + 1 },
+            data: { attempts: job.attempts, nextAttemptAt: job.nextAttemptAt },
+          });
+          continue;
+        }
         if (!eligible) {
           await this.database.client.mailDelivery.updateMany({
             where: { id: job.id, attempts: job.attempts + 1 },

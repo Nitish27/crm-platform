@@ -13,6 +13,10 @@ import {
   verifiedWorkspaceMember,
   roleGrantsInclude,
 } from '../authorization/authorization.service.js';
+import {
+  openWorkspace,
+  workspaceCanRun,
+} from '../organizations/workspace-state.js';
 import { lockOrganization } from '../authorization/collaboration-transactions.js';
 import type { Prisma, WorkflowRun } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
@@ -63,7 +67,11 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
 
   private async process() {
     const jobs = await this.database.client.workflowRun.findMany({
-      where: { status: 'QUEUED', availableAt: { lte: new Date() } },
+      where: {
+        status: 'QUEUED',
+        availableAt: { lte: new Date() },
+        workflow: { organization: openWorkspace },
+      },
       orderBy: [{ availableAt: 'asc' }, { id: 'asc' }],
       include: { workflow: true },
       take: 10,
@@ -82,6 +90,8 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
       const userId = candidate.workflow.activatedByUser;
       if (userId) await lockAccount(db, userId);
       await lockOrganization(db, candidate.organizationId);
+      if (!(await workspaceCanRun(db, candidate.organizationId, openWorkspace)))
+        return;
       const job = await db.workflowRun.findFirst({
         where: {
           ...identity(candidate),
@@ -273,7 +283,11 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
           status: 'QUEUED',
           attempts: job.attempts,
           availableAt: job.availableAt,
-          workflow: { revision: job.workflowRevision, enabled: true },
+          workflow: {
+            revision: job.workflowRevision,
+            enabled: true,
+            organization: openWorkspace,
+          },
         },
         data: {
           attempts: { increment: 1 },

@@ -1,4 +1,38 @@
+import { platformRoleSchema } from '@crm/contracts';
 import { z } from 'zod';
+
+const operatorDirectory = z
+  .array(
+    z.strictObject({
+      userId: z.uuid().transform((id) => id.toLowerCase()),
+      role: platformRoleSchema,
+    }),
+  )
+  .max(50)
+  .refine(
+    (operators) =>
+      new Set(operators.map(({ userId }) => userId)).size === operators.length,
+  );
+
+const platformOperators = z
+  .string()
+  .max(6000)
+  .prefault('[]')
+  .transform((value, context) => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      parsed = null;
+    }
+    const result = operatorDirectory.safeParse(parsed);
+    if (result.success) return result.data;
+    context.addIssue({
+      code: 'custom',
+      message: 'Expected a JSON array of unique account IDs and platform roles',
+    });
+    return z.NEVER;
+  });
 
 const environmentSchema = z
   .object({
@@ -36,6 +70,7 @@ const environmentSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.email().default('accounts@crm.local'),
+    PLATFORM_OPERATORS: platformOperators,
     WEBHOOK_TARGETS: z.string().max(65_536).default('[]'),
     STRIPE_SECRET_KEY: z
       .string()

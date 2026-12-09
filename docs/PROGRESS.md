@@ -7,7 +7,7 @@ Updated 2026-12-02 (Asia/Kolkata).
 - Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.4** through Commercialization. The local branch is `feat/commercialization`, based on `feat/integrations-reporting`.
+- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration. The local branch is `feat/platform-administration`, based on `feat/commercialization`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -22,6 +22,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 3.5
+
+The platform console separates support and administrator accounts from workspace roles. It shows workspace and subscription summaries, queue counts, and recent operator actions. Administrators can suspend or restore workspaces, pause or resume scheduled reports and outgoing webhooks, extend active trials once by seven days, and refresh mapped Stripe subscriptions. Changes enforce an operations revision and record the operator and reason in the workspace audit history. [Platform administration](PLATFORM_ADMINISTRATION.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 43 unit and HTTP tests, and 131 integration tests passed. Integration coverage includes platform role isolation, session and CSRF checks, overlapping trial-extension attempts, data visibility, worker holds, and subscription reconciliation with a Stripe HTTP fixture.
+
+The upgrade preserved existing workspace, billing, CRM, mail, and workflow record counts. A repeat applied zero changes, and a fresh database applied all 22 migrations and verified the operations revision constraint and platform indexes. Development startup, the same-origin proxy, and all five Platform API operations passed smoke checks. The suspension and restore journey passed accessibility and layout checks on desktop and mobile. All 144 desktop and mobile browser cases passed in development. Ten focused production-preview cases passed across Platform administration, Billing, Integrations and Reporting, and Workflows.
 
 ## Milestone 3.4
 
@@ -121,14 +129,14 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- Direct mailbox and calendar synchronization, per-seat and metered invoicing, platform administration, and later product phases remain open.
+- Direct mailbox and calendar synchronization, per-seat and metered invoicing, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next milestone is **3.5 Platform administration**.
+4. The next roadmap phase is **Phase 4 — AI-native CRM**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

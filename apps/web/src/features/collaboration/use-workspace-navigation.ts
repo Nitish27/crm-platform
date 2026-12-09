@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2,
+  ServerCog,
   ContactRound,
   ListTodo,
   Search,
@@ -23,11 +24,13 @@ import {
 } from 'lucide-react';
 import { navigationItems } from '../../app/navigation';
 import { authSessionOptions } from '../auth/api';
+import { usePlatformRole } from '../platform/platform-api';
 import { useWorkspacePermissions } from './queries';
 
 export function useWorkspaceNavigation() {
   const auth = useQuery(authSessionOptions);
   const access = useWorkspacePermissions();
+  const platform = usePlatformRole();
   const account = auth.data?.user
     ? [
         {
@@ -179,5 +182,16 @@ export function useWorkspaceNavigation() {
         (access.permissions.includes('deals.read') &&
           access.permissions.includes('pipelines.read'))),
   );
-  return [...account, ...workspace, ...navigationItems];
+  const administration =
+    platform.isSuccess && platform.data.role
+      ? [
+          {
+            to: '/platform' as const,
+            title: 'Platform administration',
+            command: 'Go to platform administration',
+            icon: ServerCog,
+          },
+        ]
+      : [];
+  return [...account, ...administration, ...workspace, ...navigationItems];
 }

@@ -32,6 +32,7 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
       '/api/v1/organizations',
       '/api/v1/invitations',
       '/api/v1/settings',
+      '/api/v1/platform',
     ],
     (request: Request, response: Response, next: NextFunction) => {
       response.setHeader('Cache-Control', 'no-store');

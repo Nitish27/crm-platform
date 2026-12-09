@@ -23,6 +23,8 @@ import { createDefaultRoles } from '../authorization/default-roles.js';
 import { createStarterPipeline } from '../crm/pipeline-defaults.js';
 import { writeAudit } from '../audit/audit-writer.js';
 import { newTrialEnd } from '../billing/entitlements.js';
+import { requireOpenWorkspace } from './workspace-state.js';
+import { lockOrganization } from '../authorization/collaboration-transactions.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -46,18 +48,25 @@ export class OrganizationsService {
           )
         : null,
     ]);
-    if (context.activeOrganizationId && !active)
+    const selected = active && !active.organization.suspendedAt ? active : null;
+    if (context.activeOrganizationId && !selected)
       await this.database.client.session.updateMany({
         where: {
           id: context.id,
           userId: context.userId,
           activeOrganizationId: context.activeOrganizationId,
+          activeOrganization: {
+            OR: [
+              { suspendedAt: { not: null } },
+              { memberships: { none: { userId: context.userId } } },
+            ],
+          },
         },
         data: { activeOrganizationId: null },
       });
     return {
       ...directory,
-      activeOrganization: active ? presentOrganization(active) : null,
+      activeOrganization: selected ? presentOrganization(selected) : null,
     };
   }
 
@@ -99,6 +108,7 @@ export class OrganizationsService {
         if (previous) {
           if (previous.requestHash !== requestHash)
             throw new OrganizationError('REQUEST_CONFLICT');
+          await lockOrganization(tx, previous.organizationId);
           const member = await tx.organizationMembership.findFirst({
             where: {
               userId: context.userId,
@@ -107,6 +117,7 @@ export class OrganizationsService {
             include: { organization: true, role: true },
           });
           if (!member) throw new NotFoundException();
+          requireOpenWorkspace(member.organization.suspendedAt);
           await this.select(tx, context, member.organizationId);
           return { organization: presentOrganization(member) };
         }
@@ -165,11 +176,21 @@ export class OrganizationsService {
     return this.database.client.$transaction(async (tx) => {
       await lockAccount(tx, context.userId);
       await this.sessions.assertActive(tx, context);
+      const where = { userId: context.userId, organizationId };
+      if (
+        !(await tx.organizationMembership.findFirst({
+          where,
+          select: { id: true },
+        }))
+      )
+        throw new NotFoundException();
+      await lockOrganization(tx, organizationId);
       const member = await tx.organizationMembership.findFirst({
-        where: { userId: context.userId, organizationId },
+        where,
         include: { organization: true, role: true },
       });
       if (!member) throw new NotFoundException();
+      requireOpenWorkspace(member.organization.suspendedAt);
       await this.select(tx, context, organizationId);
       return { activeOrganization: presentOrganization(member) };
     });

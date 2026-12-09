@@ -15,10 +15,17 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import { hasPlanFeature } from '../billing/entitlements.js';
 import { executionGrants } from '../workflows/workflow-access.js';
+import {
+  webhooksWorkspace,
+  workspaceCanRun,
+} from '../organizations/workspace-state.js';
 import { deliverWebhook } from './webhook-http.js';
 import { WebhookTargets } from './webhook-targets.js';
 
 const MAX_ATTEMPTS = 5;
+const allowedWorkspace = {
+  run: { workflow: { organization: webhooksWorkspace } },
+};
 const payloadScope = { run: true } satisfies Prisma.WebhookDeliveryInclude;
 type Job = Prisma.WebhookDeliveryGetPayload<{ include: typeof payloadScope }>;
 
@@ -52,7 +59,11 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
   private async process() {
     const now = new Date();
     const jobs = await this.database.client.webhookDelivery.findMany({
-      where: { status: 'QUEUED', availableAt: { lte: now } },
+      where: {
+        ...allowedWorkspace,
+        status: 'QUEUED',
+        availableAt: { lte: now },
+      },
       orderBy: [{ availableAt: 'asc' }, { id: 'asc' }],
       take: 10,
       include: payloadScope,
@@ -62,6 +73,7 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
   private async send(job: Job, now: Date) {
     const db = this.database.client;
     const where = {
+      ...allowedWorkspace,
       id: job.id,
       organizationId: job.organizationId,
       status: 'QUEUED',
@@ -93,6 +105,17 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
     let status: string;
     try {
       const result = await this.deliver(job);
+      if (
+        result === 'HELD' ||
+        (result === null &&
+          !(await workspaceCanRun(db, job.organizationId, webhooksWorkspace)))
+      ) {
+        await db.webhookDelivery.updateMany({
+          where: leased,
+          data: { attempts: job.attempts, availableAt: job.availableAt },
+        });
+        return;
+      }
       status =
         result === null
           ? 'CANCELLED'
@@ -117,6 +140,8 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
   private async deliver(job: Job) {
     const db = this.database.client;
     const { organizationId } = job;
+    if (!(await workspaceCanRun(db, organizationId, webhooksWorkspace)))
+      return 'HELD' as const;
     if (!(await hasPlanFeature(db, organizationId, 'workflowWebhooks')))
       return null;
     const target = this.targets.get(organizationId, job.targetKey);
@@ -168,6 +193,8 @@ export class WebhookWorker implements OnModuleInit, OnModuleDestroy {
     const signature = createHmac('sha256', Buffer.from(target.secret, 'hex'))
       .update(timestamp + '.' + body)
       .digest('hex');
+    if (!(await workspaceCanRun(db, organizationId, webhooksWorkspace)))
+      return 'HELD' as const;
     return deliverWebhook(target, body, {
       'X-CRM-Delivery': job.id,
       'X-CRM-Timestamp': timestamp,

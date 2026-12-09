@@ -131,3 +131,7 @@ Owners, Admins, and Managers receive `workflows.read` and `workflows.manage`. Th
 The default roles receive `reports.read` and `integrations.read`. Owners, Admins, and Managers also receive `reports.manage`, `integrations.manage`, and `webhooks.use`. Dataset grants apply to live data and snapshots. Contact grants apply to linked meetings and email. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
 
 Owners and Admins receive `billing.read`. Owners also receive `billing.manage` for checkout, portal sessions, and subscription refresh. Workspace plan limits apply in addition to each operation’s role grants. [Billing](BILLING.md)
+
+## Platform operator roles
+
+The API configures platform `SUPPORT` and `ADMIN` roles by verified account UUID. Both can read bounded cross-workspace summaries. Only `ADMIN` can change workspace operations and perform the billing support actions. Every command rechecks the session and operator role inside the workspace transaction before enforcing its revision and writing audit history. Suspension gates workspace access independently of role grants and applies to invitation acceptance and background workers. [Platform administration](PLATFORM_ADMINISTRATION.md)

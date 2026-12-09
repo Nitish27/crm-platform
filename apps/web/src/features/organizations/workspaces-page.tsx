@@ -143,7 +143,10 @@ function DirectoryContent({ user }: { user: AccountUser }) {
                   <span className="workspace-role">
                     {organization.membership.role.name}
                   </span>
-                  {directory.data.activeOrganization?.id === organization.id ? (
+                  {organization.suspendedAt ? (
+                    <span className="workspace-role">Suspended</span>
+                  ) : directory.data.activeOrganization?.id ===
+                    organization.id ? (
                     <span className="workspace-selected">
                       <Check size={15} aria-hidden="true" />
                       Selected

@@ -28,7 +28,7 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **3.2 Workflow automation.** Visual builder, lead and deal triggers, one-time scheduling, conditions, delays, approvals, assignment and task actions, run history, and retries. [Workflow automation](WORKFLOW_AUTOMATION.md)
 - [x] **3.3 Integrations and reporting.** Templated SMTP delivery, meeting calendars with iCalendar export, signed workflow webhooks, pinned dashboards, conversion and team reporting, lead source and activity reports, scheduled snapshots, and CSV exports. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
 - [x] **3.4 Commercialization.** Free and Pro plans, trials, Stripe-hosted monthly and annual subscriptions, invoice history, entitlements, and usage limits. [Billing](BILLING.md)
-- [ ] **3.5 Platform administration.** Platform-level controls for workspaces, subscriptions, and operational oversight.
+- [x] **3.5 Platform administration.** Operator access, workspace inventory and suspension, queue oversight, report and webhook pauses, billing support, and audit history. [Platform administration](PLATFORM_ADMINISTRATION.md)
 
 ## Phase 4 — AI-native CRM
 

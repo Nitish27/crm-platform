@@ -40,6 +40,24 @@ export const router = createRouter({
     overviewRoute,
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/platform',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/platform/platform-page'),
+        'PlatformPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/platform/workspaces/$organizationId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/platform/platform-workspace'),
+        'PlatformWorkspacePage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/reports',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

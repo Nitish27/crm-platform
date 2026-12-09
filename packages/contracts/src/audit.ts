@@ -1,8 +1,49 @@
 import { z } from 'zod';
 import { roleKeySchema } from './authorization';
+import { platformReasonSchema } from './platform';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'platform.workspace_suspended': {
+    label: 'Workspace suspended',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.workspace_restored': {
+    label: 'Workspace restored',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.reports_paused': {
+    label: 'Scheduled reports paused',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.reports_resumed': {
+    label: 'Scheduled reports resumed',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.webhooks_paused': {
+    label: 'Webhook delivery paused',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.webhooks_resumed': {
+    label: 'Webhook delivery resumed',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.trial_extended': {
+    label: 'Trial extended by seven days',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
+  'platform.subscription_refreshed': {
+    label: 'Subscription refreshed',
+    scope: 'workspace',
+    resourceType: 'platform',
+  },
   'billing.checkout_started': {
     label: 'Subscription checkout started',
     scope: 'workspace',
@@ -391,6 +432,7 @@ export const auditFieldSchema = z.enum([
   'workspace-settings',
 ]);
 export const auditMetadataSchema = z.strictObject({
+  platformReason: platformReasonSchema.optional(),
   fields: z.array(auditFieldSchema).max(10).optional(),
   fromRole: roleKeySchema.optional(),
   toRole: roleKeySchema.optional(),
