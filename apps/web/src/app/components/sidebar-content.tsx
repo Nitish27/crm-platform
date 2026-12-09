@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { Blocks } from 'lucide-react';
 import { Tooltip } from '@crm/ui';
 import { useWorkspaceNavigation } from '../../features/collaboration/use-workspace-navigation';
 
@@ -52,15 +51,6 @@ export function SidebarContent({
           );
         })}
       </nav>
-      <div className="shell-foundation-note">
-        <span>
-          <Blocks size={18} aria-hidden="true" />
-        </span>
-        <div>
-          <strong>SaaS foundation</strong>
-          <p>Phase 1 · In development</p>
-        </div>
-      </div>
     </>
   );
 }

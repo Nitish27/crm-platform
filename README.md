@@ -2,7 +2,7 @@
 
 A new multi-tenant SaaS CRM for small businesses and B2B teams. `crm-platform` is a working name; brand and domain are undecided.
 
-**Current scope:** Phase 1 foundation, with repository/infrastructure, design system/shell, authentication, workspace tenancy/onboarding, roles/permissions, invitations, team management, personal/workspace settings, audit history and workspace home implemented. Phase 1 has passed local release validation. Core CRM records and AI features are planned for later phases. [Release validation](docs/RELEASE_VALIDATION.md)
+The SaaS foundation passed local release validation, including authentication, workspace onboarding, roles, teams, settings and audit. Core CRM now includes workspace contact and company directories. [Release validation](docs/RELEASE_VALIDATION.md) · [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 
@@ -24,7 +24,9 @@ Create an account at [Sign up](http://localhost:5174/sign-up), open its verifica
 
 Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the topbar menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
 
-Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners/Admins manage eligible people, Managers can manage teams, and Member/Viewer access is read-only. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
+Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners and Admins manage eligible people. Managers can manage teams. Members and Viewers can browse people and teams. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
+
+Open [Contacts](http://localhost:5174/contacts) and [Companies](http://localhost:5174/companies) to add and search workspace records. [CRM directory guide](docs/CRM_DIRECTORY.md)
 
 ## Screenshots
 

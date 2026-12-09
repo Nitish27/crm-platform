@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { CollaborationModule } from './collaboration/collaboration.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { CrmModule } from './crm/crm.module.js';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { SettingsModule } from './settings/settings.module.js';
     OrganizationsModule,
     CollaborationModule,
     SettingsModule,
+    CrmModule,
   ],
 })
 export class AppModule {}

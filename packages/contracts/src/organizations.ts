@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { authProblemSchema, authErrorCodeSchema } from './auth';
 import { collaborationErrorCodeSchema } from './authorization';
 import { settingsErrorCodeSchema } from './settings-errors';
+import { crmErrorCodeSchema } from './crm-errors';
 
 const reserved = new Set([
   'admin',
@@ -111,6 +112,7 @@ export const apiProblemSchema = authProblemSchema.extend({
     organizationErrorCodeSchema,
     collaborationErrorCodeSchema,
     settingsErrorCodeSchema,
+    crmErrorCodeSchema,
   ]),
 });
 export type ApiErrorCode = z.infer<typeof apiProblemSchema>['code'];

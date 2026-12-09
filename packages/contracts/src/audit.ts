@@ -3,6 +3,36 @@ import { roleKeySchema } from './authorization';
 import { organizationDirectoryQuerySchema } from './organizations';
 
 export const AUDIT_ACTIONS = {
+  'company.created': {
+    label: 'Company created',
+    scope: 'workspace',
+    resourceType: 'company',
+  },
+  'company.updated': {
+    label: 'Company updated',
+    scope: 'workspace',
+    resourceType: 'company',
+  },
+  'company.deleted': {
+    label: 'Company deleted',
+    scope: 'workspace',
+    resourceType: 'company',
+  },
+  'contact.created': {
+    label: 'Contact created',
+    scope: 'workspace',
+    resourceType: 'contact',
+  },
+  'contact.updated': {
+    label: 'Contact updated',
+    scope: 'workspace',
+    resourceType: 'contact',
+  },
+  'contact.deleted': {
+    label: 'Contact deleted',
+    scope: 'workspace',
+    resourceType: 'contact',
+  },
   'account.registered': {
     label: 'Account created',
     scope: 'account',

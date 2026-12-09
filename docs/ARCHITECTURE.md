@@ -22,7 +22,7 @@ flowchart LR
   Outbox --> Mailpit[Local Mailpit / configured SMTP]
 ```
 
-This is a modular monolith, with independent web and API builds. Email delivery runs as a small leased outbox consumer inside the API process. There is no separate worker service, Python, AI, billing, or CRM domain implementation. Add domain modules as their milestones begin.
+This is a modular monolith, with independent web and API builds. Email delivery runs as a small leased outbox consumer inside the API process. Contacts and Companies are the first Core CRM module.
 
 ## Foundation boundaries
 
@@ -79,3 +79,9 @@ See [ADR 0001](adr/0001-foundation.md). Raw Prisma access is not automatically t
 `AuditModule` provides scoped account/workspace readers and a safe presenter. Domain transactions call the closed `writeAudit` helper directly and await insertion; failure rolls back domain writes. Exclusive scope, snapshots and allowlisted metadata keep account and workspace history separate. Application history has no mutation endpoint, but privileged database tampering/retention require operational controls.
 
 The frontend adds cohesive `settings`, `notifications` and `audit` features. Settings signals refetch server state without discarding drafts. General holds an ephemeral draft above the existing same-scope remount boundary; original revisions remain part of draft values. Actual scope/grant changes discard obsolete drafts. Saved appearance defaults apply after account resolution while immediate theme/sidebar controls remain device-local. Home queries include current grant signatures. See [Settings and audit](SETTINGS_AUDIT.md).
+
+## CRM contacts and companies
+
+`CrmModule` handles contact and company directories and record mutations. Both tables own `organizationId`, and a contact's optional company relationship uses the compound organization/company foreign key. Current grants scope list, detail, filter, and relationship reads. Mutations use the existing account and organization locks, revision checks, and transactional audit writer with generic record labels.
+
+The browser CRM feature reuses workspace access, request cancellation, shared forms and paged directory controls. Read cache keys include the account, workspace and relevant read grants. Mutations invalidate current workspace CRM and audit queries. Ownership, duplicate management, leads and deals follow in later milestones. [CRM directory](CRM_DIRECTORY.md)

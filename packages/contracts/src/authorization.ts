@@ -23,9 +23,25 @@ export const PERMISSION_KEYS = [
   'teams.delete',
   'roles.read',
   'roles.manage',
+  'companies.read',
+  'companies.create',
+  'companies.update',
+  'companies.delete',
+  'contacts.read',
+  'contacts.create',
+  'contacts.update',
+  'contacts.delete',
 ] as const;
 export const permissionKeySchema = z.enum(PERMISSION_KEYS);
 export type PermissionKey = z.infer<typeof permissionKeySchema>;
+const crmEditorPermissions = [
+  'companies.read',
+  'companies.create',
+  'companies.update',
+  'contacts.read',
+  'contacts.create',
+  'contacts.update',
+] as const;
 export const DEFAULT_ROLE_PERMISSIONS: Record<
   RoleKey,
   readonly PermissionKey[]
@@ -40,9 +56,21 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<
     'teams.update',
     'teams.delete',
     'roles.read',
+    ...crmEditorPermissions,
   ],
-  MEMBER: ['organization.read', 'members.read', 'teams.read'],
-  VIEWER: ['organization.read', 'members.read', 'teams.read'],
+  MEMBER: [
+    'organization.read',
+    'members.read',
+    'teams.read',
+    ...crmEditorPermissions,
+  ],
+  VIEWER: [
+    'organization.read',
+    'members.read',
+    'teams.read',
+    'companies.read',
+    'contacts.read',
+  ],
 };
 export const roleSummarySchema = z.strictObject({
   id: z.uuid(),

@@ -78,6 +78,44 @@ model Organization {
   auditLogs      AuditLog[]
   activeSessions Session[]
   creationRecord OrganizationCreation?
+  companies      Company[]
+  contacts       Contact[]
+}
+
+model Company {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String       @db.VarChar(120)
+  industry       String       @default("") @db.VarChar(100)
+  website        String       @default("") @db.VarChar(300)
+  revision       Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contacts       Contact[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
+}
+
+model Contact {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  companyId      String?      @db.Uuid
+  firstName      String       @db.VarChar(100)
+  lastName       String       @default("") @db.VarChar(100)
+  email          String       @default("") @db.VarChar(254)
+  phone          String       @default("") @db.VarChar(50)
+  title          String       @default("") @db.VarChar(120)
+  revision       Int          @default(0)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  company        Company?     @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt, id])
+  @@index([organizationId, companyId, createdAt, id])
 }
 
 model OrganizationMembership {

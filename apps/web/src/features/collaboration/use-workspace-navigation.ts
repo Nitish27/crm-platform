@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   Building2,
+  ContactRound,
+  BriefcaseBusiness,
   LayoutGrid,
   Network,
   ShieldCheck,
@@ -32,6 +34,20 @@ export function useWorkspaceNavigation() {
       ]
     : [];
   const workspace = [
+    {
+      permission: 'contacts.read' as const,
+      to: '/contacts' as const,
+      title: 'Contacts',
+      command: 'Go to contacts',
+      icon: ContactRound,
+    },
+    {
+      permission: 'companies.read' as const,
+      to: '/companies' as const,
+      title: 'Companies',
+      command: 'Go to companies',
+      icon: BriefcaseBusiness,
+    },
     {
       permission: 'organization.read' as const,
       to: '/settings/workspace' as const,
