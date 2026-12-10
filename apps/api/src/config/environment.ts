@@ -1,5 +1,6 @@
 import { platformRoleSchema } from '@crm/contracts';
 import { z } from 'zod';
+import { mcpEnvironment } from './mcp-environment.js';
 
 const operatorDirectory = z
   .array(
@@ -90,6 +91,7 @@ const environmentSchema = z
     SMTP_PASSWORD: z.string().optional(),
     SMTP_FROM: z.email().default('accounts@crm.local'),
     PLATFORM_OPERATORS: platformOperators,
+    ...mcpEnvironment,
     WEBHOOK_TARGETS: z.string().max(65_536).default('[]'),
     OPENAI_API_KEY: z
       .string()

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   PayloadTooLargeException,
+  RequestMethod,
   type INestApplication,
 } from '@nestjs/common';
 import {
@@ -15,9 +16,12 @@ import type { Request, Response, NextFunction } from 'express';
 import type { AppConfig } from '../config/environment.js';
 import { ProblemFilter } from './problem.filter.js';
 import { AuthCookies } from '../auth/auth-cookies.js';
+import { mcpMetadataPath } from '../mcp/mcp-oauth.js';
 
 export function configureApp(app: INestApplication, config: AppConfig): void {
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', {
+    exclude: [{ path: mcpMetadataPath, method: RequestMethod.GET }],
+  });
   app.use(helmet({ referrerPolicy: { policy: 'no-referrer' } }));
   app.use(cookieParser());
   app.use(
@@ -27,6 +31,12 @@ export function configureApp(app: INestApplication, config: AppConfig): void {
       limit: '256kb',
       inflate: false,
     }),
+  );
+  const parseMcp = express.json({ limit: '32kb', inflate: false });
+  app.use(
+    '/api/v1/mcp',
+    (request: Request, response: Response, next: NextFunction) =>
+      parseMcp(request, response, next),
   );
   const cookies = new AuthCookies(config);
   app.use(

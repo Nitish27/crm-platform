@@ -1,0 +1,7 @@
+.mcp-identifier {
+  overflow-wrap: anywhere;
+}
+
+.mcp-grant-identifiers dd {
+  margin-inline-start: 0;
+}

@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-08 (Asia/Kolkata).
+Updated 2026-12-10 (Asia/Kolkata).
 
 ## Current state
 
@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.10** on `feat/agentic-ai-architecture`, based on `feat/intelligent-workflow-automation`. Milestone 4.4 is published at `96942a9`.
+- Phase **4 — AI-native CRM** through milestone **4.10** is merged into `main`. Milestone **4.11** is on `feat/mcp-integrations`, based on `main`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.11
+
+Compatible AI apps can discover and call workspace-scoped CRM search and reporting tools over MCP. Workspace owners approve and revoke OAuth identities under Settings. The CRM assistant also provides a read-only support ticket search through one configured, workspace-approved endpoint. The API checks the current CRM grants and audits tool activity. [MCP integrations](MCP_INTEGRATIONS.md)
+
+Prisma validation, lint, formatting, type checking, production builds, 45 unit and HTTP tests, and all 177 integration tests passed. The additive migration applied to the dedicated test database. All eight MCP routes appeared in local OpenAPI. Focused and full browser suites passed in development and production preview across desktop and mobile. The full development suite passed all 168 cases on their first attempt. The preview suite had 167 first-attempt passes and one mobile design-system contrast check that passed on retry and again in isolation.
+
+OAuth introspection and MCP client and server exchanges were verified using local test fixtures. Live validation remains open for a configured OAuth provider and support endpoint.
 
 ## Milestone 4.10
 
@@ -215,7 +223,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.11 MCP Integrations**, pending explicit authorization.
+4. Further Phase 4 scope follows the [roadmap](ROADMAP.md) and requires explicit authorization.
 
 ## Git publication — 2026-12-01
 

@@ -20,6 +20,7 @@ import {
   type CollaborationContext,
 } from '../collaboration/collaboration-access';
 import { DirectoryRecordLink } from '../directory/record-link';
+import { SupportTicketSearch } from '../mcp/support-ticket-search';
 import { ReportTable } from '../reports/report-result';
 import { askAssistant, assistantAccessOptions } from './assistant-api';
 import '../reports/reports.css';
@@ -62,6 +63,7 @@ function Assistant({ context }: { context: CollaborationContext }) {
             'Ask a workspace owner about enabling the assistant.'}
         </StatusMessage>
       )}
+      <SupportTicketSearch context={context} />
     </div>
   );
 }
