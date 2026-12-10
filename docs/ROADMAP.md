@@ -42,7 +42,7 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **4.8 Deal Risk Analysis.** Live risk levels and supporting evidence on open deals, with optional AI prioritization. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
 - [x] **4.9 Intelligent Workflow Automation.** Plain-language CRM workflow drafts, permission-scoped triggers and actions, and review in the existing builder. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
 - [x] **4.10 Agentic AI Architecture.** Workspace-scoped planning and bounded read-only tools, with record and report evidence in the CRM assistant. [CRM assistant](CRM_ASSISTANT.md)
-- [ ] **4.11 MCP Integrations.**
+- [x] **4.11 MCP Integrations.** OAuth-protected CRM search and reporting, workspace connection approval and revocation, and an approved support ticket lookup in the CRM assistant. [MCP integrations](MCP_INTEGRATIONS.md)
 
 Subsequent scope includes controlled tool execution, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, and observability.
 

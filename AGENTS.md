@@ -2,7 +2,7 @@
 
 Read `docs/MASTER_SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/PROGRESS.md` before changes.
 
-- Phases 1–3 are complete locally. Milestones 4.1–4.10 are authorized. Later milestones and phases require explicit approval.
+- Phases 1–3 are complete locally. Milestones 4.1–4.11 are authorized. Later milestones and phases require explicit approval.
 - Preserve React + Vite, NestJS, Prisma, PostgreSQL, and server-managed sessions.
 - Work inside this project; sibling projects are unrelated.
 - Use `organizationId` as the tenant key. Authenticate membership before accessing tenant data, scope database operations, and preserve compound foreign keys.

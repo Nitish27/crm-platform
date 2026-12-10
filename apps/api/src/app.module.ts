@@ -14,6 +14,7 @@ import { WorkflowModule } from './workflows/workflow.module.js';
 import { ReportingModule } from './reporting/reporting.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { PlatformModule } from './platform/platform.module.js';
+import { McpModule } from './mcp/mcp.module.js';
 import { CrmAssistantModule } from './assistant/crm-assistant.module.js';
 
 @Module({
@@ -64,6 +65,7 @@ import { CrmAssistantModule } from './assistant/crm-assistant.module.js';
     CrmModule,
     DirectoryModule,
     CrmAssistantModule,
+    McpModule,
     WorkflowModule,
     ReportingModule,
     BillingModule,

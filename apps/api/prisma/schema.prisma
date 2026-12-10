@@ -150,6 +150,7 @@ model Organization {
   recordActivities   RecordActivity[]
   directoryFields    DirectoryField[]
   directoryViews     DirectorySavedView[]
+  mcpSupport         McpSupportApproval?
 
   @@index([createdAt, id])
 }
@@ -571,6 +572,7 @@ model OrganizationMembership {
   assignedActivities RecordActivity[]
 
   directoryViews DirectorySavedView[]
+  mcpGrants      McpGrant[]
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])
@@ -802,4 +804,26 @@ model AuditLog {
   @@index([actorUserId])
   @@index([accountUserId, createdAt(sort: Desc), id])
   @@index([organizationId, action, createdAt(sort: Desc), id])
+}
+
+model McpGrant {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @db.Uuid
+  membershipId   String                 @db.Uuid
+  userId         String                 @db.Uuid
+  issuer         String                 @db.VarChar(512)
+  clientId       String                 @db.VarChar(200)
+  subject        String                 @db.VarChar(200)
+  label          String                 @db.VarChar(80)
+  createdAt      DateTime               @default(now()) @db.Timestamptz(3)
+  member         OrganizationMembership @relation(fields: [organizationId, membershipId, userId], references: [organizationId, id, userId], onDelete: Cascade)
+
+  @@unique([organizationId, issuer, clientId, subject])
+  @@index([organizationId, membershipId, userId])
+}
+
+model McpSupportApproval {
+  organizationId String       @id @db.Uuid
+  binding        String       @db.VarChar(64)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }

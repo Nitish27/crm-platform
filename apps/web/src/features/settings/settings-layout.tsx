@@ -41,6 +41,11 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
       permission: 'billing.read' as const,
     },
     {
+      to: '/settings/mcp' as const,
+      title: 'MCP integrations',
+      permission: 'roles.manage' as const,
+    },
+    {
       to: '/settings/audit' as const,
       title: 'Audit history',
       permission: 'audit.read' as const,

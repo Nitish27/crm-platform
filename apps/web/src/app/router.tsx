@@ -279,6 +279,15 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/settings/mcp',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/mcp/mcp-settings-page'),
+        'McpSettingsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/settings/billing',
       validateSearch: (value: Record<string, unknown>) =>
         value.checkout === 'returned' ? { checkout: 'returned' as const } : {},

@@ -141,3 +141,9 @@ Sales reports group deal counts and decimal amounts by stage in a consistent wor
 ## Agentic AI architecture
 
 `CrmAssistantModule` has a structured planner and two read-only tool handlers. The planner receives a question and the available kinds. The API validates the plan and rechecks all source grants together. It executes each call in order through the Directory repository or the report calculator, then returns bounded evidence cards with record links and report periods. The workspace audit event meters each planning attempt. [CRM assistant](CRM_ASSISTANT.md)
+
+## MCP integrations
+
+`McpModule` serves stateless Streamable HTTP with external OAuth token introspection. Each bearer token is bound to a workspace resource URL. An approved issuer, client, and subject grant identifies a verified CRM membership through a compound foreign key. The server rechecks the grant under the account and workspace locks before invoking the existing assistant tools.
+
+The outbound client calls a configured support tool after checking current workspace approval and the user's CRM session and grants. It releases database locks before contacting the connector and rechecks access before returning results. Connection settings and tool usage appear in workspace audit history. [MCP integrations](MCP_INTEGRATIONS.md)

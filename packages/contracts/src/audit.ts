@@ -69,6 +69,36 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'report',
   },
+  'mcp.connection_approved': {
+    label: 'MCP connection approved',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'mcp.connection_revoked': {
+    label: 'MCP connection revoked',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'mcp.crm_lookup': {
+    label: 'CRM data retrieved through MCP',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'mcp.support_enabled': {
+    label: 'MCP support connector enabled',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'mcp.support_disabled': {
+    label: 'MCP support connector disabled',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
+  'mcp.support_lookup': {
+    label: 'MCP support lookup requested',
+    scope: 'workspace',
+    resourceType: 'integration',
+  },
   'integration.template_saved': {
     label: 'Email template saved',
     scope: 'workspace',

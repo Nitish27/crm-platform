@@ -19,3 +19,5 @@ The model plans the lookups from your question and the available record and repo
 3. Restart the API and open Directory in the enabled workspace. Use the existing database schema.
 
 The workspace can make 20 assistant requests per rolling hour and 200 per UTC month. Its audit event records who requested the assistant and when.
+
+The **Support tickets** section appears when a workspace owner has approved the configured MCP support connector. Search terms entered there go to the connector and matching tickets appear directly in the assistant. [MCP integrations](MCP_INTEGRATIONS.md)
