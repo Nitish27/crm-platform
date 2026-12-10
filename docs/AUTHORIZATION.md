@@ -167,3 +167,7 @@ Availability and generation require `reports.read` in the addressed workspace. G
 ## Deal risk analysis
 
 Risk reads and AI prioritization require `deals.read` and `pipelines.read`. Overdue task evidence requires `activities.read`. The API reapplies these grants before returning the prioritized evidence and records the attempt in the workspace audit history. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
+
+## Intelligent workflow automation
+
+AI workflow drafting requires `workflows.read`, `workflows.manage`, and the current permissions for the chosen trigger and actions. The API derives allowed choices before the provider call and rechecks the required grants before returning the draft. The standard workspace checks apply on save, activation, and execution. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)

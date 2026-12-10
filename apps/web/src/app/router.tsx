@@ -113,6 +113,8 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/workflows/new',
+      validateSearch: (value: Record<string, unknown>) =>
+        value.mode === 'ai' ? { mode: 'ai' as const } : {},
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
         () => import('../features/workflows/workflows-page'),

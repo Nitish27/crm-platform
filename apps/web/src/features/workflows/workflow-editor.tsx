@@ -31,16 +31,18 @@ type DealStage = NonNullable<
 export function WorkflowEditor({
   context,
   original,
+  draft,
   onSave,
   onCancel,
 }: {
   context: CollaborationContext;
   original?: WorkflowView;
+  draft?: WorkflowInput | undefined;
   onSave: (workflow: WorkflowView) => void;
   onCancel: () => void;
 }) {
-  const initial = original?.definition;
-  const [name, setName] = useState(original?.name ?? '');
+  const initial = (original ?? draft)?.definition;
+  const [name, setName] = useState((original ?? draft)?.name ?? '');
   const [kind, setKind] = useState<WorkflowTrigger['kind']>(
     initial?.trigger.kind ?? 'LEAD_CREATED',
   );

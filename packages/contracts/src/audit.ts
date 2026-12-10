@@ -114,6 +114,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'integration',
   },
+  'workflow.draft_requested': {
+    label: 'AI workflow draft requested',
+    scope: 'workspace',
+    resourceType: 'workflow',
+  },
   'workflow.created': {
     label: 'Workflow created',
     scope: 'workspace',

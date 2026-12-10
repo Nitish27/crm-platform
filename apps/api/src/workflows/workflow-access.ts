@@ -1,22 +1,41 @@
-import { type PermissionKey, type WorkflowDefinition } from '@crm/contracts';
+import {
+  type PermissionKey,
+  type WorkflowDefinition,
+  type WorkflowTrigger,
+} from '@crm/contracts';
 import { writeAudit } from '../audit/audit-writer.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
+export const WORKFLOW_EDITOR_GRANTS = [
+  'workflows.read',
+  'workflows.manage',
+] as const;
+export const WORKFLOW_TRIGGER_GRANTS = {
+  LEAD_CREATED: ['leads.read'],
+  LEAD_STATUS_CHANGED: ['leads.read'],
+  DEAL_MOVED: ['deals.read', 'pipelines.read'],
+  SCHEDULED: ['leads.read'],
+} as const satisfies Record<WorkflowTrigger['kind'], readonly PermissionKey[]>;
+export const WORKFLOW_ACTION_GRANTS = {
+  CREATE_TASK: ['activities.read', 'activities.write', 'crm.assign'],
+  ASSIGN_LEAD: ['leads.update', 'crm.assign', 'members.read'],
+  SEND_WEBHOOK: ['webhooks.use'],
+} as const satisfies Record<
+  WorkflowDefinition['actions'][number]['kind'],
+  readonly PermissionKey[]
+>;
+
 export function executionGrants(
   definition: WorkflowDefinition,
 ): PermissionKey[] {
-  const grants: PermissionKey[] = ['workflows.read', 'workflows.manage'];
-  if (definition.trigger.kind === 'DEAL_MOVED')
-    grants.push('deals.read', 'pipelines.read');
-  else grants.push('leads.read');
-  if (definition.actions.some(({ kind }) => kind === 'CREATE_TASK'))
-    grants.push('activities.read', 'activities.write', 'crm.assign');
-  if (definition.actions.some(({ kind }) => kind === 'ASSIGN_LEAD'))
-    grants.push('leads.update', 'crm.assign', 'members.read');
-  if (definition.actions.some(({ kind }) => kind === 'SEND_WEBHOOK'))
-    grants.push('webhooks.use');
-  return [...new Set(grants)];
+  return [
+    ...new Set([
+      ...WORKFLOW_EDITOR_GRANTS,
+      ...WORKFLOW_TRIGGER_GRANTS[definition.trigger.kind],
+      ...definition.actions.flatMap(({ kind }) => WORKFLOW_ACTION_GRANTS[kind]),
+    ]),
+  ];
 }
 
 export function workflowAudit(

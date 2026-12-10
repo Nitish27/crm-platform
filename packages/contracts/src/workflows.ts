@@ -73,6 +73,16 @@ export const workflowInputSchema = z.strictObject({
   name: plain(120),
   definition: workflowDefinitionSchema,
 });
+export const MAX_WORKFLOW_QUESTION_LENGTH = 500;
+export const aiWorkflowRequestSchema = z.strictObject({
+  query: plain(MAX_WORKFLOW_QUESTION_LENGTH),
+});
+export const aiWorkflowAccessSchema = z.strictObject({
+  available: z.boolean(),
+});
+export const aiWorkflowDraftSchema = z.strictObject({
+  draft: workflowInputSchema,
+});
 export const workflowUpdateSchema = workflowInputSchema.extend(
   crmRevisionInputSchema.shape,
 );

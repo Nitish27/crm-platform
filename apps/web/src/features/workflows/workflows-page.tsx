@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearch,
+} from '@tanstack/react-router';
 import {
   WORKFLOW_TRIGGER_LABELS,
   DEAL_STAGE_LABELS,
   LEAD_STATUS_LABELS,
   type WorkflowView,
+  type WorkflowInput,
 } from '@crm/contracts';
 import { Button, StatusMessage, toast } from '@crm/ui';
 import { PageHeader } from '../../app/components/page-header';
@@ -19,8 +25,10 @@ import { membersOptions } from '../collaboration/queries';
 import { refreshAfterConflict, refreshCrm } from '../crm/queries';
 import { useRegionalFormat } from '../settings/use-regional-format';
 import { WorkflowEditor } from './workflow-editor';
+import { AiWorkflowForm } from './ai-workflow-form';
 import { WorkflowRuns } from './workflow-runs';
 import {
+  aiWorkflowAccessOptions,
   setWorkflowState,
   workflowDetailOptions,
   workflowOptions,
@@ -38,6 +46,10 @@ export function WorkflowsPage() {
 function WorkflowList({ context }: { context: CollaborationContext }) {
   const result = useQuery(workflowOptions(context));
   const canManage = context.access.permissions.includes('workflows.manage');
+  const ai = useQuery({
+    ...aiWorkflowAccessOptions(context),
+    enabled: canManage,
+  });
   return (
     <div className="collaboration-page workflow-page">
       <PageHeader
@@ -45,9 +57,18 @@ function WorkflowList({ context }: { context: CollaborationContext }) {
         description="Automate assignments and follow-up tasks in this workspace."
         actions={
           canManage && (
-            <Button asChild>
-              <Link to="/workflows/new">Create workflow</Link>
-            </Button>
+            <>
+              {ai.data?.available && (
+                <Button variant="secondary" asChild>
+                  <Link to="/workflows/new" search={{ mode: 'ai' }}>
+                    Draft with AI
+                  </Link>
+                </Button>
+              )}
+              <Button asChild>
+                <Link to="/workflows/new">Create workflow</Link>
+              </Button>
+            </>
           )
         }
       />
@@ -95,28 +116,83 @@ function WorkflowList({ context }: { context: CollaborationContext }) {
 }
 
 export function NewWorkflowPage() {
-  const navigate = useNavigate();
+  const { mode } = useSearch({ from: '/workflows/new' });
   return (
     <CollaborationAccess permission="workflows.manage">
       {(context) => (
-        <div className="collaboration-page workflow-page">
-          <PageHeader
-            title="New workflow"
-            description="Choose a trigger and the actions it should run."
-          />
-          <WorkflowEditor
-            context={context}
-            onSave={({ id }) =>
-              void navigate({
-                to: '/workflows/$workflowId',
-                params: { workflowId: id },
-              })
-            }
-            onCancel={() => void navigate({ to: '/workflows' })}
-          />
-        </div>
+        <NewWorkflow
+          key={mode ?? 'manual'}
+          context={context}
+          ai={mode === 'ai'}
+        />
       )}
     </CollaborationAccess>
+  );
+}
+
+function NewWorkflow({
+  context,
+  ai,
+}: {
+  context: CollaborationContext;
+  ai: boolean;
+}) {
+  const navigate = useNavigate();
+  const [draft, setDraft] = useState<WorkflowInput>();
+  const access = useQuery({ ...aiWorkflowAccessOptions(context), enabled: ai });
+  useEffect(() => {
+    if (draft) document.querySelector<HTMLElement>('#main h1')?.focus();
+  }, [draft]);
+  return (
+    <div className="collaboration-page workflow-page">
+      <PageHeader
+        title={
+          draft
+            ? 'Review workflow draft'
+            : ai
+              ? 'Draft a workflow with AI'
+              : 'New workflow'
+        }
+        description={
+          draft
+            ? 'Review the generated settings. Saving creates a paused workflow.'
+            : ai
+              ? 'Describe a CRM event and the follow-up it should trigger.'
+              : 'Choose a trigger and the actions it should run.'
+        }
+      />
+      {!ai || draft ? (
+        <WorkflowEditor
+          context={context}
+          draft={draft}
+          onSave={({ id }) =>
+            void navigate({
+              to: '/workflows/$workflowId',
+              params: { workflowId: id },
+            })
+          }
+          onCancel={() => void navigate({ to: '/workflows' })}
+        />
+      ) : access.isPending ? (
+        <PageSkeleton />
+      ) : access.data?.available ? (
+        <AiWorkflowForm context={context} onDraft={setDraft} />
+      ) : (
+        <StatusMessage
+          title="AI drafting unavailable"
+          action={
+            <Button asChild>
+              <Link to="/workflows/new" search={{}}>
+                Create manually
+              </Link>
+            </Button>
+          }
+        >
+          {access.error?.message ??
+            'Use the workflow editor to choose a trigger and actions.'}
+        </StatusMessage>
+      )}
+    </div>
   );
 }
 
