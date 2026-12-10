@@ -76,6 +76,15 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/assistant',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/assistant/assistant-page'),
+        'AssistantPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/directory',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

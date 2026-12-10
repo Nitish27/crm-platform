@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { Button, Label, StatusMessage } from '@crm/ui';
 import {
   DIRECTORY_KINDS,
@@ -8,6 +9,7 @@ import {
   type DirectoryKind,
 } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
+import { assistantAccessOptions } from '../assistant/assistant-api';
 import {
   CollaborationAccess,
   type CollaborationContext,
@@ -32,6 +34,7 @@ export function DirectoryPage() {
 }
 
 function DirectoryContent({ context }: { context: CollaborationContext }) {
+  const assistant = useQuery(assistantAccessOptions(context));
   const kinds = DIRECTORY_KINDS.filter(
     (kind) =>
       context.access.permissions.includes(`${recordPaths[kind]}.read`) &&
@@ -45,6 +48,13 @@ function DirectoryContent({ context }: { context: CollaborationContext }) {
       <PageHeader
         title="Directory"
         description={`Find and organize CRM records in ${context.organizationName}.`}
+        actions={
+          assistant.data?.available && (
+            <Button variant="secondary" asChild>
+              <Link to="/assistant">Ask AI assistant</Link>
+            </Button>
+          )
+        }
       />
       {kinds.length ? (
         <>

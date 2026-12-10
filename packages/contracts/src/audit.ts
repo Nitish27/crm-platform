@@ -164,6 +164,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'directory',
   },
+  'directory.assistant_requested': {
+    label: 'CRM assistant requested',
+    scope: 'workspace',
+    resourceType: 'directory',
+  },
   'directory.field_created': {
     label: 'Directory field added',
     scope: 'workspace',

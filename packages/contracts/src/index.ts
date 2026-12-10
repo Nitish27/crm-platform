@@ -41,6 +41,7 @@ export * from './deal-risk';
 export * from './natural-search';
 export * from './workflows';
 export * from './reporting';
+export * from './crm-assistant';
 export * from './integrations';
 export * from './billing';
 export * from './platform';

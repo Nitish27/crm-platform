@@ -8,7 +8,7 @@ Updated 2026-12-08 (Asia/Kolkata).
 - Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
 - Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
-- Phase **4 — AI-native CRM** includes milestones **4.1–4.9** on `feat/intelligent-workflow-automation`, based on `feat/deal-risk-analysis`. Milestone 4.4 is published at `96942a9`.
+- Phase **4 — AI-native CRM** includes milestones **4.1–4.10** on `feat/agentic-ai-architecture`, based on `feat/intelligent-workflow-automation`. Milestone 4.4 is published at `96942a9`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -23,6 +23,14 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Milestone 4.10
+
+The CRM assistant can plan and run up to three read-only lookups in one workspace request. It uses the Directory and Reports permission checks and shows links and report tables from the actual query results. The planner receives the question and the available kinds. [CRM assistant](CRM_ASSISTANT.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 173 integration tests passed. Integration coverage exercised workspace isolation, combined record and report evidence, result bounds, invalid and unauthorized plans, metering, and permission changes during planning. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 164 desktop and mobile browser regression cases passed. Eight focused development and eight production-preview browser cases also passed, covering a rejected request, compound lookup results, keyboard access, narrow layouts, and opening a matched record. The assistant route, API proxy, both OpenAPI operations, and environment configuration passed smoke checks.
 
 ## Milestone 4.9
 
@@ -207,7 +215,7 @@ Review corrections include runtime scope XOR, useful audit filter feedback, fail
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
 2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
 3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
-4. The next roadmap milestone is **4.10 Agentic AI Architecture**, pending explicit authorization.
+4. The next roadmap milestone is **4.11 MCP Integrations**, pending explicit authorization.
 
 ## Git publication — 2026-12-01
 

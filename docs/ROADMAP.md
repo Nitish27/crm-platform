@@ -41,9 +41,10 @@ Phase 1 acceptance requires a user to register, verify, sign in, create a worksp
 - [x] **4.7 AI-Generated Reports.** Plain-language report drafts with live workspace data and the existing save, dashboard, schedule, and CSV workflow. [AI-generated reports](AI_GENERATED_REPORTS.md)
 - [x] **4.8 Deal Risk Analysis.** Live risk levels and supporting evidence on open deals, with optional AI prioritization. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
 - [x] **4.9 Intelligent Workflow Automation.** Plain-language CRM workflow drafts, permission-scoped triggers and actions, and review in the existing builder. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
-- [ ] **4.10 Agentic AI Architecture.**
+- [x] **4.10 Agentic AI Architecture.** Workspace-scoped planning and bounded read-only tools, with record and report evidence in the CRM assistant. [CRM assistant](CRM_ASSISTANT.md)
+- [ ] **4.11 MCP Integrations.**
 
-Subsequent scope includes controlled agents and MCP, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, and observability.
+Subsequent scope includes controlled tool execution, human approval, tenant-aware retrieval, prompt-injection defenses, metering, evaluation, and observability.
 
 ## Phase 5 — Enterprise and ecosystem
 
