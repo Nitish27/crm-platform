@@ -229,6 +229,11 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'activity',
   },
+  'deal.risk_prioritization_requested': {
+    label: 'Deal risk prioritization requested',
+    scope: 'workspace',
+    resourceType: 'deal',
+  },
   'deal.created': {
     label: 'Deal created',
     scope: 'workspace',

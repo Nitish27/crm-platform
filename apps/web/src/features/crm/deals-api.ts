@@ -1,6 +1,8 @@
 import {
   dealListSchema,
   dealResultSchema,
+  dealRiskResponseSchema,
+  prioritizedDealRiskSchema,
   pipelineListSchema,
   pipelineResultSchema,
   successSchema,
@@ -36,6 +38,35 @@ export const dealOptions = (scope: CollaborationContext, id: string) =>
       readApi(dealPath(scope, id), dealResultSchema, signal),
     retry: false,
   });
+export const dealRiskOptions = (
+  scope: CollaborationContext,
+  id: string,
+  revision: number,
+) =>
+  queryOptions({
+    queryKey: [
+      ...crmReadKey(scope),
+      'deal-risk',
+      scope.access.membershipId,
+      scope.access.permissions.includes('activities.read'),
+      id,
+      revision,
+    ],
+    queryFn: ({ signal }) =>
+      readApi(dealPath(scope, id) + '/risk', dealRiskResponseSchema, signal),
+    retry: false,
+  });
+export const prioritizeDealRisk = (
+  scope: Scope,
+  id: string,
+  revision: number,
+) =>
+  authenticatedMutation(
+    dealPath(scope, id) + '/risk',
+    { revision },
+    prioritizedDealRiskSchema,
+  );
+
 export const stageDealsOptions = (
   scope: CollaborationContext,
   pipelineId: string,

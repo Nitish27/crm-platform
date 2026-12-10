@@ -15,7 +15,9 @@ import { invalidCursor } from './crm-records.js';
 import { dealLocation, dealResult, presentDeals } from './deals.presenter.js';
 import { ownerPredicate } from './record-owners.js';
 
-const readable = (context: TenantContext): Prisma.DealWhereInput => ({
+export const readableDeal = (
+  context: TenantContext,
+): Prisma.DealWhereInput => ({
   organizationId: context.organizationId,
   AND: [
     { organization: scopedOrganization(context, 'deals.read') },
@@ -36,7 +38,7 @@ export class DealsRepository {
     await this.authorization.require(context, 'pipelines.read');
     const db = this.database.client;
     const where: Prisma.DealWhereInput = {
-      ...readable(context),
+      ...readableDeal(context),
       ...ownerPredicate(context, query.owner),
       ...(query.pipelineId ? { pipelineId: query.pipelineId } : {}),
       ...(query.stageId ? { stageId: query.stageId } : {}),
@@ -70,7 +72,7 @@ export class DealsRepository {
     await this.authorization.require(context, 'pipelines.read');
     const db = this.database.client;
     const row = await db.deal.findFirst({
-      where: { ...readable(context), id },
+      where: { ...readableDeal(context), id },
       include: dealLocation,
     });
     if (!row) throw new NotFoundException();

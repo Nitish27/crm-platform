@@ -10,6 +10,7 @@ import {
 } from '../collaboration/collaboration-access';
 import { DealForm } from './deal-form';
 import { DealMoveDialog } from './deal-move-dialog';
+import { DealRisk } from './deal-risk';
 import { dealOptions, pipelinesOptions } from './deals-api';
 import { closeDate, dealValue } from './deal-format';
 import { DetailError, RecordDetails } from './record-details';
@@ -143,6 +144,14 @@ function DealDetails({
           </div>
         )}
       </dl>
+      {deal.stage.kind === 'OPEN' && (
+        <DealRisk
+          key={deal.revision}
+          context={context}
+          id={deal.id}
+          revision={deal.revision}
+        />
+      )}
       {editing && (
         <DealForm
           context={context}

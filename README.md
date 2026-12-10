@@ -58,6 +58,8 @@ Open **Directory → Ask in plain language** to find records with a question, re
 
 Open **Reports → Generate with AI** to turn a question into an editable report with a live preview. [AI-generated reports guide](docs/AI_GENERATED_REPORTS.md)
 
+Open an active deal to review its **Deal risk** level, contributing factors, and suggested follow-ups. [Deal risk analysis guide](docs/DEAL_RISK_ANALYSIS.md)
+
 ## Screenshots
 
 The local app running with a sample workspace and teams.

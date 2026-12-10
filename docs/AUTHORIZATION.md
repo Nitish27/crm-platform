@@ -163,3 +163,7 @@ Availability and searches require `directory.read` in the addressed workspace. S
 ## AI-generated reports
 
 Availability and generation require `reports.read` in the addressed workspace. Generation requires opt-in and the selected dataset’s source grants. The API checks those grants again before computing the report. Saving, pinning, and configuring scheduled snapshots use the existing `reports.manage` grant and plan limits. [AI-generated reports](AI_GENERATED_REPORTS.md)
+
+## Deal risk analysis
+
+Risk reads and AI prioritization require `deals.read` and `pipelines.read`. Overdue task evidence requires `activities.read`. The API reapplies these grants before returning the prioritized evidence and records the attempt in the workspace audit history. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)

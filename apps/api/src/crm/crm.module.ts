@@ -20,6 +20,7 @@ import { RecordAssignmentController } from './record-assignment.controller.js';
 import { RecordAssignmentService } from './record-assignment.service.js';
 
 import { DealsController } from './deals.controller.js';
+import { DealRiskService } from './deal-risk.service.js';
 import { DealsService } from './deals.service.js';
 import { DealsRepository } from './deals.repository.js';
 import { PipelinesController } from './pipelines.controller.js';
@@ -65,6 +66,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     RecordAssignmentService,
     DealsRepository,
     DealsService,
+    DealRiskService,
     PipelinesService,
     SalesService,
     SalesRecommendationsService,

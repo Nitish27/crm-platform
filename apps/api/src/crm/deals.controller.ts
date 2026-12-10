@@ -21,8 +21,10 @@ import {
   dealUpdateSchema,
   dealQuerySchema,
   crmRevisionInputSchema,
+  dealRiskResponseSchema,
+  prioritizedDealRiskSchema,
 } from '@crm/contracts';
-import { SessionGuard } from '../auth/session.guard.js';
+import { PassiveSession, SessionGuard } from '../auth/session.guard.js';
 import { validateInput } from '../auth/auth-validation.js';
 import {
   TenantGuard,
@@ -40,6 +42,7 @@ import {
 } from '../collaboration/collaboration-openapi.js';
 import { DealsRepository } from './deals.repository.js';
 import { DealsService } from './deals.service.js';
+import { DealRiskService } from './deal-risk.service.js';
 
 @ApiTags('CRM deals')
 @ApiCookieAuth()
@@ -49,6 +52,7 @@ export class DealsController {
   constructor(
     @Inject(DealsRepository) private readonly repository: DealsRepository,
     @Inject(DealsService) private readonly service: DealsService,
+    @Inject(DealRiskService) private readonly risk: DealRiskService,
   ) {}
   @Get()
   @ApiQuery({ name: 'owner', required: false, enum: ['mine', 'unassigned'] })
@@ -69,6 +73,35 @@ export class DealsController {
     return this.repository.detail(
       tenantContext(request),
       validateInput(z.uuid(), id),
+    );
+  }
+
+  @Get(':id/risk')
+  @PassiveSession()
+  @RequirePermission('deals.read')
+  @CollaborationRead('Assess current deal risk', dealRiskResponseSchema)
+  assessment(@Req() request: TenantRequest, @Param('id') id: string) {
+    return this.risk.read(tenantContext(request), validateInput(z.uuid(), id));
+  }
+
+  @Post(':id/risk')
+  @RequirePermission('deals.read')
+  @CollaborationMutation(
+    'Prioritize current deal risk factors',
+    crmRevisionInputSchema,
+    201,
+    prioritizedDealRiskSchema,
+  )
+  prioritize(
+    @Req() request: TenantRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    const { revision } = validateInput(crmRevisionInputSchema, body);
+    return this.risk.prioritize(
+      collaborationScope(request),
+      validateInput(z.uuid(), id),
+      revision,
     );
   }
   @Post()
