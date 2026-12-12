@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Input, Label } from '@crm/ui';
+import {
+  Button,
+  CheckboxField,
+  DialogClose,
+  SelectField,
+  TextareaField,
+  TextField,
+} from '@crm/ui';
 import {
   directoryFieldInputSchema,
   directoryFieldUpdateSchema,
@@ -93,54 +100,43 @@ export function FieldDialog({
           action.mutate(parsed.data, { onSuccess: close });
         }}
       >
-        <div className="crm-filter-field">
-          <Label htmlFor="field-name">Field name</Label>
-          <Input
-            id="field-name"
-            maxLength={80}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
+        <TextField
+          label="Field name"
+          id="field-name"
+          maxLength={80}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
         {original ? (
-          <label>
-            <input
-              type="checkbox"
-              checked={archived}
-              onChange={(event) => setArchived(event.target.checked)}
-            />{' '}
-            Archived
-          </label>
+          <CheckboxField
+            label="Archived"
+            checked={archived}
+            onCheckedChange={setArchived}
+          />
         ) : (
           <>
-            <div className="crm-filter-field">
-              <Label htmlFor="field-type">Field type</Label>
-              <select
-                id="field-type"
-                className="workspace-select"
-                value={type}
-                onChange={(event) =>
-                  setType(fieldTypeSchema.parse(event.target.value))
-                }
-              >
-                {fieldTypeSchema.options.map((option) => (
-                  <option key={option} value={option}>
-                    {option[0]?.toUpperCase() + option.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              label="Field type"
+              id="field-type"
+              value={type}
+              onChange={(event) =>
+                setType(fieldTypeSchema.parse(event.target.value))
+              }
+            >
+              {fieldTypeSchema.options.map((option) => (
+                <option key={option} value={option}>
+                  {option[0]?.toUpperCase() + option.slice(1)}
+                </option>
+              ))}
+            </SelectField>
             {type === 'select' && (
-              <div className="crm-filter-field">
-                <Label htmlFor="field-choices">Choices (one per line)</Label>
-                <textarea
-                  id="field-choices"
-                  className="ui-input activity-textarea"
-                  maxLength={1620}
-                  value={choices}
-                  onChange={(event) => setChoices(event.target.value)}
-                />
-              </div>
+              <TextareaField
+                label="Choices (one per line)"
+                id="field-choices"
+                maxLength={1620}
+                value={choices}
+                onChange={(event) => setChoices(event.target.value)}
+              />
             )}
           </>
         )}

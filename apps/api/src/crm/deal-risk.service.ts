@@ -4,7 +4,6 @@ import {
   salesSignalSchema,
   type DealRiskAssessment,
   type PermissionKey,
-  type SalesSignal,
 } from '@crm/contracts';
 import { z } from 'zod';
 import { requireGenerationBudget } from '../ai/generation-limit.js';
@@ -27,17 +26,10 @@ import {
   collectDealSignals,
   dealSignalDates,
   overdueDealTask,
+  signalWeights,
 } from './deal-signals.js';
 import { readableDeal } from './deals.repository.js';
 
-const weights = {
-  PAST_CLOSE_DATE: 3,
-  OVERDUE_TASK: 2,
-  STALE: 2,
-  MISSING_CLOSE_DATE: 1,
-  MISSING_AMOUNT: 1,
-  UNASSIGNED: 1,
-} satisfies Record<SalesSignal, number>;
 const action = 'deal.risk_prioritization_requested';
 const orderSchema = z.strictObject({
   signals: z
@@ -225,8 +217,11 @@ export class DealRiskService {
     const signals = collectDealSignals(
       { ...deal, recordActivities: includesTasks ? deal.recordActivities : [] },
       dates,
-    ).sort((a, b) => weights[b] - weights[a]);
-    const score = signals.reduce((total, signal) => total + weights[signal], 0);
+    ).sort((a, b) => signalWeights[b] - signalWeights[a]);
+    const score = signals.reduce(
+      (total, signal) => total + signalWeights[signal],
+      0,
+    );
     return {
       revision: deal.revision,
       asOf: dates.today.toISOString().slice(0, 10),

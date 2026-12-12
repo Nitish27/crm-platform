@@ -7,10 +7,6 @@
   border: 0;
 }
 
-.integration-fields input[type='datetime-local'] {
-  max-width: 100%;
-}
-
 .integration-list {
   margin-top: 12px;
 }

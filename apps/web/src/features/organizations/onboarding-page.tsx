@@ -19,6 +19,7 @@ import { AuthApiError, authSessionOptions } from '../auth/api';
 import { WorkspaceAccess } from './workspace-access';
 import { OnboardingDetails } from './onboarding-details';
 import { OnboardingReview } from './onboarding-review';
+import { currentZoneName } from '../settings/time-zones';
 import { createOrganization } from './api';
 import { changeWorkspace } from './queries';
 
@@ -32,7 +33,9 @@ function WorkspaceWizard({ userId }: { userId: string }) {
   const navigate = useNavigate();
   const [details, setDetails] = useState<OrganizationDetails | null>(null);
   const [requestKey] = useState(() => crypto.randomUUID());
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zone = currentZoneName(
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
   const form = useForm<
     z.input<typeof organizationDetailsSchema>,
     unknown,

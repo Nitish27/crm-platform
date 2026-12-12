@@ -82,13 +82,14 @@ test('settings, home and history retain keyboard focus, contrast and contained r
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    // "New" arrives with the member's grants, and the switcher makes room for it.
+    const create = await page
+      .getByRole('button', { name: 'New', exact: true })
+      .boundingBox();
     const switcher = await page
-      .getByRole('button', { name: 'Switch workspace', exact: true })
+      .getByRole('button', { name: /^Switch workspace/ })
       .boundingBox();
-    const command = await page
-      .getByRole('button', { name: 'Open command menu', exact: true })
-      .boundingBox();
-    expect(switcher!.x + switcher!.width).toBeLessThanOrEqual(command!.x);
+    expect(switcher!.x + switcher!.width).toBeLessThanOrEqual(create!.x);
     if (path.endsWith('/audit')) {
       const region = page.getByRole('region', {
         name: 'Activity events',

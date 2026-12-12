@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('creates, links, finds, edits and removes CRM records through real workspace screens', async ({
   page,
@@ -27,9 +28,12 @@ test('creates, links, finds, edits and removes CRM records through real workspac
   await contactForm.getByLabel('First name').fill('Morgan');
   await contactForm.getByLabel('Last name').fill('Lee');
   await contactForm.getByLabel('Email address').fill('morgan@example.test');
-  await contactForm
-    .getByRole('button', { name: 'Select Northstar Studio', exact: true })
-    .click();
+  await chooseOption(
+    page,
+    contactForm,
+    'Company (optional)',
+    'Northstar Studio',
+  );
   await contactForm
     .getByRole('button', { name: 'Add contact', exact: true })
     .click();
@@ -73,12 +77,14 @@ test('creates, links, finds, edits and removes CRM records through real workspac
     .click();
   await page.getByRole('link', { name: 'View contacts', exact: true }).click();
   await page.getByRole('button', { name: 'Add contact', exact: true }).click();
-  await expect(
-    contactForm.getByText('Northstar Studio', { exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    contactForm.getByRole('button', { name: 'Unlink company' }),
-  ).toBeVisible();
+  const company = contactForm.getByRole('combobox', {
+    name: 'Company (optional)',
+  });
+  await expect(company).toHaveText('Northstar Studio');
+  await company.click();
+  await expect(page.getByRole('option', { name: 'No company' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(contactForm).toBeVisible();
   await contactForm
     .getByRole('button', { name: 'Cancel', exact: true })
     .click();

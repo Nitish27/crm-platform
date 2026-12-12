@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Label, StatusMessage } from '@crm/ui';
+import { Button, SelectField, StatusMessage } from '@crm/ui';
 import {
   ACTIVITY_LABELS,
   activityKindSchema,
@@ -46,7 +46,7 @@ export function ActivitiesPage() {
       {(context) => (
         <div className="collaboration-page crm-page">
           <PageHeader
-            title="Activities"
+            title="Activity"
             description={`Browse activity on CRM records in ${context.organizationName}.`}
           />
           <ActivityFeed context={context} />
@@ -62,7 +62,7 @@ export function MyTasksPage() {
       {(context) => (
         <div className="collaboration-page crm-page">
           <PageHeader
-            title="My Tasks"
+            title="Tasks"
             description={`Review your assigned follow-ups in ${context.organizationName}.`}
           />
           <ActivityFeed context={context} mine />
@@ -168,7 +168,7 @@ function ActivityFeed({
       taskState: mine ? taskState : undefined,
     }),
   );
-  const title = mine ? 'My Tasks' : record ? 'Activity timeline' : 'Activities';
+  const title = mine ? 'Tasks' : record ? 'Activity timeline' : 'Activities';
 
   return (
     <>
@@ -179,45 +179,39 @@ function ActivityFeed({
       />
       <div className="crm-directory-filters">
         {mine ? (
-          <div className="crm-filter-field">
-            <Label htmlFor="task-state">Task status</Label>
-            <select
-              id="task-state"
-              className="workspace-select"
-              value={taskState}
-              onChange={(event) => {
-                state.first();
-                setTaskState(taskStateSchema.parse(event.target.value));
-              }}
-            >
-              {taskStateSchema.options.map((value) => (
-                <option value={value} key={value}>
-                  {taskLabels[value]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Task status"
+            id="task-state"
+            value={taskState}
+            onChange={(event) => {
+              state.first();
+              setTaskState(taskStateSchema.parse(event.target.value));
+            }}
+          >
+            {taskStateSchema.options.map((value) => (
+              <option value={value} key={value}>
+                {taskLabels[value]}
+              </option>
+            ))}
+          </SelectField>
         ) : (
-          <div className="crm-filter-field">
-            <Label htmlFor="activity-kind">Activity type</Label>
-            <select
-              id="activity-kind"
-              className="workspace-select"
-              value={kind ?? ''}
-              onChange={(event) => {
-                const next = activityKindSchema.safeParse(event.target.value);
-                state.first();
-                setKind(next.success ? next.data : undefined);
-              }}
-            >
-              <option value="">All activities</option>
-              {activityKindSchema.options.map((value) => (
-                <option value={value} key={value}>
-                  {ACTIVITY_LABELS[value]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Activity type"
+            id="activity-kind"
+            value={kind ?? ''}
+            onChange={(event) => {
+              const next = activityKindSchema.safeParse(event.target.value);
+              state.first();
+              setKind(next.success ? next.data : undefined);
+            }}
+          >
+            <option value="">All activities</option>
+            {activityKindSchema.options.map((value) => (
+              <option value={value} key={value}>
+                {ACTIVITY_LABELS[value]}
+              </option>
+            ))}
+          </SelectField>
         )}
       </div>
       {result.isPending ? (

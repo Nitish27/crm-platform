@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@crm/ui';
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../app/components/page-header';
+import { SettingsLayout } from '../settings/settings-layout';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
   CollaborationAccess,
@@ -19,9 +20,13 @@ import { TeamMembers } from './team-members';
 export function TeamDetailsPage() {
   const { teamId } = useParams({ from: '/teams/$teamId' });
   return (
-    <CollaborationAccess permission="teams.read">
-      {(context) => <TeamContent key={teamId} context={context} id={teamId} />}
-    </CollaborationAccess>
+    <SettingsLayout>
+      <CollaborationAccess permission="teams.read">
+        {(context) => (
+          <TeamContent key={teamId} context={context} id={teamId} />
+        )}
+      </CollaborationAccess>
+    </SettingsLayout>
   );
 }
 function TeamContent({

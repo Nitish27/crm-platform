@@ -15,6 +15,7 @@ import type { CollaborationContext } from '../collaboration/collaboration-access
 import { createContact, updateContact } from './api';
 import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
+import { splitName, type NewRecordProps } from './new-record';
 import { CompanyPicker, type CompanyChoice } from './company-picker';
 
 export function ContactForm({
@@ -22,13 +23,17 @@ export function ContactForm({
   contact,
   initialCompany,
   close,
+  initialName,
+  returnFocus,
+  onAdded,
 }: {
   context: CollaborationContext;
   contact?: ContactView;
   initialCompany?: CompanyChoice | undefined;
   close: () => void;
-}) {
+} & NewRecordProps) {
   const client = useQueryClient();
+  const typed = splitName(initialName);
   const [revision] = useState(contact?.revision);
   const [company, setCompany] = useState<CompanyChoice | null>(
     contact?.company ?? initialCompany ?? null,
@@ -48,8 +53,8 @@ export function ContactForm({
   >({
     resolver: zodResolver(contactInputSchema),
     defaultValues: {
-      firstName: contact?.firstName ?? '',
-      lastName: contact?.lastName ?? '',
+      firstName: contact?.firstName ?? typed.firstName,
+      lastName: contact?.lastName ?? typed.lastName,
       email: contact?.email ?? '',
       phone: contact?.phone ?? '',
       title: contact?.title ?? '',
@@ -72,9 +77,11 @@ export function ContactForm({
   });
   const submit = form.handleSubmit((input) =>
     action.mutate(input, {
-      onSuccess: () => {
+      onSuccess: (result) => {
         close();
-        toast.success(contact ? 'Contact updated' : 'Contact added');
+        if (contact) toast.success('Contact updated');
+        else if (onAdded) onAdded(result.contact.id);
+        else toast.success('Contact added');
       },
     }),
   );
@@ -85,7 +92,9 @@ export function ContactForm({
       description="Save contact information for this workspace."
       close={close}
       pending={action.isPending}
-      returnFocus={contact ? 'crm-edit-contact' : 'crm-add-contact'}
+      returnFocus={
+        returnFocus ?? (contact ? 'crm-edit-contact' : 'crm-add-contact')
+      }
     >
       <form className="auth-form" noValidate onSubmit={submit}>
         {fields.map(({ key, label, max, type }) => (

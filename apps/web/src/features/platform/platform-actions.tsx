@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Label, toast } from '@crm/ui';
+import { Button, SelectField, toast } from '@crm/ui';
 import {
   PLATFORM_REASON_LABELS,
   platformReasonSchema,
@@ -157,27 +157,25 @@ function ConfirmAction({
           if (reason && !stale && !mutation.isPending) mutation.mutate(reason);
         }}
       >
-        <div className="platform-field">
-          <Label htmlFor="platform-reason">Reason</Label>
-          <select
-            className="ui-input"
-            id="platform-reason"
-            value={reason}
-            required
-            disabled={mutation.isPending}
-            onChange={(event) => {
-              const result = platformReasonSchema.safeParse(event.target.value);
-              setReason(result.success ? result.data : '');
-            }}
-          >
-            <option value="">Choose a reason</option>
-            {platformReasonSchema.options.map((value) => (
-              <option key={value} value={value}>
-                {PLATFORM_REASON_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          label="Reason"
+          className="platform-field"
+          id="platform-reason"
+          value={reason}
+          required
+          disabled={mutation.isPending}
+          onChange={(event) => {
+            const result = platformReasonSchema.safeParse(event.target.value);
+            setReason(result.success ? result.data : '');
+          }}
+        >
+          <option value="">Choose a reason</option>
+          {platformReasonSchema.options.map((value) => (
+            <option key={value} value={value}>
+              {PLATFORM_REASON_LABELS[value]}
+            </option>
+          ))}
+        </SelectField>
         {stale && (
           <p role="status">
             The workspace changed. Close this dialog and review the updated

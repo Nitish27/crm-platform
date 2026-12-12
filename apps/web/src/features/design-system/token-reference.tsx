@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, EmptyState, Input, Label } from '@crm/ui';
+import { Button, EmptyState, TextField } from '@crm/ui';
 import { GuideSection } from './guide-section';
 
 const tokens = [
@@ -40,16 +40,15 @@ export function TokenReference() {
       title="A shared visual language"
       description="Semantic colors adapt to your appearance choice. Use the token, rather than a fixed color."
     >
-      <div className="token-filter">
-        <Label htmlFor="token-filter">Filter tokens</Label>
-        <Input
-          ref={input}
-          id="token-filter"
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          placeholder="Try accent, surface, or chart…"
-        />
-      </div>
+      <TextField
+        label="Filter tokens"
+        className="token-filter"
+        ref={input}
+        id="token-filter"
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+        placeholder="Try accent, surface, or chart…"
+      />
       {matches.length ? (
         <ul className="token-grid">
           {matches.map((token) => (

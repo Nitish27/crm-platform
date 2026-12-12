@@ -8,6 +8,7 @@ import {
   type PipelineView,
 } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
+import { SettingsLayout } from '../settings/settings-layout';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import { AuthFeedback } from '../auth/auth-feedback';
 import {
@@ -22,9 +23,11 @@ import { refreshAfterConflict, refreshCrm } from './queries';
 
 export function PipelinesPage() {
   return (
-    <CollaborationAccess permission="pipelines.read">
-      {(context) => <PipelinesContent context={context} />}
-    </CollaborationAccess>
+    <SettingsLayout>
+      <CollaborationAccess permission="pipelines.read">
+        {(context) => <PipelinesContent context={context} />}
+      </CollaborationAccess>
+    </SettingsLayout>
   );
 }
 

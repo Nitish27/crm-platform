@@ -75,7 +75,7 @@ Authentication and invitee signup tests use actual registration, verification an
 
 ## UI development
 
-Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. The signed-in shell adds workspace home/directory and permitted `/members`, `/teams`, `/teams/:teamId` and `/roles` destinations. Use Cmd+K or Ctrl+K for navigation/theme commands. Desktop navigation supports a compact mode; mobile uses a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
+Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. Signing in opens Home at `/workspace`; `/` redirects there. People, teams, roles and pipelines are under Settings and keep their own paths. Use Cmd+K or Ctrl+K to search pages and records or create a record. Desktop navigation supports a compact mode; phones use a bottom bar and a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
 
 Authentication pages are `/sign-in`, `/sign-up`, `/verify-email`, `/forgot-password`, and `/reset-password`. `/settings/security` requires verified sign-in and is reachable through the account menu. Use local Mailpit to follow real links; no demo credentials are seeded. Account UI reuses the shared tokens/layout and React Hook Form/Zod contracts. [Authentication](AUTHENTICATION.md) covers endpoints, expiry, CSRF, and mail operations.
 

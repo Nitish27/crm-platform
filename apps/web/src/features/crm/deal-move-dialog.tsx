@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Label, toast } from '@crm/ui';
+import { Button, DialogClose, SelectField, toast } from '@crm/ui';
 import type { DealView, PipelineView } from '@crm/contracts';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -60,47 +60,41 @@ export function DealMoveDialog({
           });
         }}
       >
-        <div className="crm-filter-field">
-          <Label htmlFor="deal-move-pipeline">Pipeline</Label>
-          <select
-            id="deal-move-pipeline"
-            className="workspace-select"
-            value={pipelineId}
-            disabled={action.isPending}
-            onChange={(event) => {
-              setPipeline(event.target.value);
-              setStage('');
-            }}
-          >
-            <option value="" disabled>
-              Select a pipeline
+        <SelectField
+          label="Pipeline"
+          id="deal-move-pipeline"
+          value={pipelineId}
+          disabled={action.isPending}
+          onChange={(event) => {
+            setPipeline(event.target.value);
+            setStage('');
+          }}
+        >
+          <option value="" disabled>
+            Select a pipeline
+          </option>
+          {pipelines.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.name}
             </option>
-            {pipelines.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="crm-filter-field">
-          <Label htmlFor="deal-move-stage">Destination stage</Label>
-          <select
-            id="deal-move-stage"
-            className="workspace-select"
-            value={stageAvailable ? stageId : ''}
-            onChange={(event) => setStage(event.target.value)}
-            disabled={action.isPending || !pipeline}
-          >
-            <option value="" disabled>
-              Select a stage
+          ))}
+        </SelectField>
+        <SelectField
+          label="Destination stage"
+          id="deal-move-stage"
+          value={stageAvailable ? stageId : ''}
+          onChange={(event) => setStage(event.target.value)}
+          disabled={action.isPending || !pipeline}
+        >
+          <option value="" disabled>
+            Select a stage
+          </option>
+          {pipeline?.stages.map((stage) => (
+            <option key={stage.id} value={stage.id}>
+              {stage.name}
             </option>
-            {pipeline?.stages.map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          ))}
+        </SelectField>
         <AuthFeedback error={action.error} />
         <div className="dialog-actions">
           <DialogClose asChild>

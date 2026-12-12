@@ -10,7 +10,13 @@ import {
   type AiEmailDraftInput,
   type QueueDraftEmail,
 } from '@crm/contracts';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import {
+  Button,
+  SelectField,
+  StatusMessage,
+  TextareaField,
+  toast,
+} from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { CrmDialog } from '../crm/crm-dialog';
@@ -161,55 +167,46 @@ export function AiEmailComposer({
               </p>
             )}
             <AuthFeedback error={contact.error} />
-            <div className="report-field">
-              <Label htmlFor="ai-email-purpose">Purpose</Label>
-              <select
-                id="ai-email-purpose"
-                className="ui-input"
-                value={purpose}
-                onChange={(event) =>
-                  setPurpose(
-                    aiEmailPurposeSchema.parse(event.currentTarget.value),
-                  )
-                }
-              >
-                {aiEmailPurposeSchema.options.map((value) => (
-                  <option key={value} value={value}>
-                    {AI_EMAIL_PURPOSE_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="report-field">
-              <Label htmlFor="ai-email-tone">Tone</Label>
-              <select
-                id="ai-email-tone"
-                className="ui-input"
-                value={tone}
-                onChange={(event) =>
-                  setTone(aiEmailToneSchema.parse(event.currentTarget.value))
-                }
-              >
-                {aiEmailToneSchema.options.map((value) => (
-                  <option key={value} value={value}>
-                    {AI_EMAIL_TONE_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="report-field">
-              <Label htmlFor="ai-email-brief">Drafting brief</Label>
-              <textarea
-                id="ai-email-brief"
-                className="ui-input"
-                required
-                minLength={8}
-                maxLength={1200}
-                rows={4}
-                value={brief}
-                onChange={(event) => setBrief(event.currentTarget.value)}
-              />
-            </div>
+            <SelectField
+              label="Purpose"
+              id="ai-email-purpose"
+              value={purpose}
+              onChange={(event) =>
+                setPurpose(
+                  aiEmailPurposeSchema.parse(event.currentTarget.value),
+                )
+              }
+            >
+              {aiEmailPurposeSchema.options.map((value) => (
+                <option key={value} value={value}>
+                  {AI_EMAIL_PURPOSE_LABELS[value]}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField
+              label="Tone"
+              id="ai-email-tone"
+              value={tone}
+              onChange={(event) =>
+                setTone(aiEmailToneSchema.parse(event.currentTarget.value))
+              }
+            >
+              {aiEmailToneSchema.options.map((value) => (
+                <option key={value} value={value}>
+                  {AI_EMAIL_TONE_LABELS[value]}
+                </option>
+              ))}
+            </SelectField>
+            <TextareaField
+              label="Drafting brief"
+              id="ai-email-brief"
+              required
+              minLength={8}
+              maxLength={1200}
+              rows={4}
+              value={brief}
+              onChange={(event) => setBrief(event.currentTarget.value)}
+            />
           </fieldset>
           <AuthFeedback error={generate.error} />
           {validation && (

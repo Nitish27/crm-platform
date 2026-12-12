@@ -1,6 +1,6 @@
 # Directory extensions
 
-Open **Directory** from the sidebar or command palette. **All records** searches the leads, contacts, companies, and deals you can read. Results show the first five matches per record type. Choose a type to see its paged table, sort by name or creation time, and filter by owner, exact tag, or typed custom field.
+Open **All records** from the sidebar or search. It searches the leads, contacts, companies, and deals you can read. Results show the first five matches per record type. Choose a type to see its paged table, sort by name or creation time, and filter by owner, exact tag, or typed custom field.
 
 ## Custom fields and views
 

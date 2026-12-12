@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-10 (Asia/Kolkata).
+Updated 2026-12-12 (Asia/Kolkata).
 
 ## Current state
 
@@ -23,6 +23,36 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## App shell redesign, part 2: navigation, search and Home
+
+Built on `feat/app-shell`, not merged. The sidebar groups destinations by task, and workspace administration moved into Settings. Phones have a bottom shortcut bar. Search finds pages and records and can start a new record. **New** opens the existing record forms from any page. Home shows due tasks, deals that need attention, today's meetings, sales against target, and setup progress. `GET /organizations/{organizationId}/today` supplies the first three, and task lists can be sorted by due date. There is no database migration. See [Design system](DESIGN_SYSTEM.md) and [Architecture](ARCHITECTURE.md).
+
+A review then fixed five problems, each with a regression test that failed first:
+
+- A record form opened from **New** lost its text when one background access check failed. It now survives a temporary failure and closes when access is refused or the workspace changes. Failed access checks still hide pages and navigation ([Authorization](AUTHORIZATION.md)).
+- Home dropped its content and any open deal edit when a background refresh failed. It now keeps the last data and says it could not be refreshed. A temporary failure to refresh the workspace list no longer replaces the open page, on any workspace page.
+- Workflow pickers showed "Current selection" instead of the chosen name, and "Invalid UUID" when empty.
+- The workspace menu closed by itself if it was opened while a page was loading.
+- Confirmation messages covered the bottom shortcut bar on phones and tablets.
+
+On 2026-12-12 these passed against local PostgreSQL, Redis and Mailpit: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` (31 API and 58 web), `pnpm test:integration` (182), `pnpm build`, and `pnpm test:e2e` (174 desktop and mobile cases). `pnpm test:e2e:preview` passed 173 of 174. The other case, an appearance save during an account switch on mobile, stalled while loading and then passed 40 of 40 repeats. The stall comes from older code: `AuthSynchronization` clears queries the page has just started when the session first resolves. It is not fixed.
+
+Earlier, in Chromium with generated API responses, 20 routes at desktop and phone widths and the shell flows (search, quick create, completing and undoing a task, fixing a deal, setup, workspace menu, dark theme, signed out, limited role, unavailable workspace) had no script errors, page overflow or axe WCAG A/AA violations.
+
+Open from the review: late search results can move the Enter target to a different item; Home uses the workspace day for deal signals while deal risk and recommendations use UTC; Home lists at most ten meetings without saying there are more; the sidebar task count loads the whole Today response; and the calendar's **Today** button uses the browser's day in UTC fields.
+
+Not verified: Safari, Firefox and screen readers.
+
+## App shell redesign, part 1: shared components
+
+On `feat/app-shell`, not merged. Every select, text area, checkbox, date field, table, status label and person row in the web app now comes from `@crm/ui`, and ESLint rejects hand-built versions. The package gained Field and its `*Field` variants, Select, Combobox, DatePicker, Checkbox, Popover, Table, Tabs, Badge, Avatar and Person. `react-day-picker` was added for the calendar, which loads on demand. The company, contact, lead and member pickers and the time zone lists share one searchable dropdown. See [Design system](DESIGN_SYSTEM.md).
+
+Formatting, lint, type checking, production builds and 28 web unit tests passed. Twenty routes were rendered at desktop and phone widths in Chromium with generated API responses, along with the main forms: no page overflow, script errors or axe WCAG A/AA violations. The API did not change.
+
+The integration and Playwright suites first ran with part 2, above, including the five browser specs updated for the new pickers (`crm`, `deals`, `settings`, `integrations-reporting`, `ai-email`).
+
+Safari and Firefox were not checked; select lists fall back to the native menu there.
 
 ## Milestone 4.11
 

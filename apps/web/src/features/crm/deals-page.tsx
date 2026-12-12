@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import { Button, SelectField, StatusMessage, toast } from '@crm/ui';
 import type { CrmOwnerFilter, DealView, PipelineView } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
@@ -136,21 +136,18 @@ function DealBoard({
         }
       />
       <div className="crm-directory-filters">
-        <div className="crm-filter-field">
-          <Label htmlFor="deal-board-pipeline">Pipeline</Label>
-          <select
-            className="workspace-select"
-            id="deal-board-pipeline"
-            value={pipeline.id}
-            onChange={(event) => select(event.target.value)}
-          >
-            {pipelines.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          label="Pipeline"
+          id="deal-board-pipeline"
+          value={pipeline.id}
+          onChange={(event) => select(event.target.value)}
+        >
+          {pipelines.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.name}
+            </option>
+          ))}
+        </SelectField>
         <OwnerFilter value={owner} change={setOwner} />
       </div>
       <DirectorySearch id="search-deals" label="Search deals" state={search} />

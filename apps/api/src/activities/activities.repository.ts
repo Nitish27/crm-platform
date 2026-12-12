@@ -12,26 +12,29 @@ import {
   parentKey,
   requireActivityParent,
 } from './activity-scope.js';
+import { workspaceDay } from './workspace-day.js';
 
-async function workspaceToday(
-  db: Prisma.TransactionClient,
-  organizationId: string,
-) {
-  const settings = await db.organizationSetting.findUnique({
-    where: { organizationId },
-    select: { timeZone: true },
-  });
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: settings?.timeZone ?? 'UTC',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((entry) => entry.type === type)?.value;
-  return new Date(
-    `${part('year')}-${part('month')}-${part('day')}T00:00:00.000Z`,
-  );
+type Position = { id: string; createdAt: Date; dueDate: Date | null };
+
+/** Rows after the cursor in the same order the list is sorted. */
+function afterActivity(
+  cursor: Position | null,
+  sort: ActivityQuery['sort'],
+): Prisma.RecordActivityWhereInput {
+  if (!cursor) return {};
+  const { id, createdAt, dueDate } = cursor;
+  if (sort === 'newest')
+    return {
+      OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
+    };
+  if (!dueDate) return { dueDate: null, id: { gt: id } };
+  return {
+    OR: [
+      { dueDate: { gt: dueDate } },
+      { dueDate, id: { gt: id } },
+      { dueDate: null },
+    ],
+  };
 }
 
 @Injectable()
@@ -61,7 +64,11 @@ export class ActivitiesRepository {
           ? { completedAt: null }
           : {}),
       ...(query.taskState === 'overdue'
-        ? { dueDate: { lt: await workspaceToday(db, context.organizationId) } }
+        ? {
+            dueDate: {
+              lt: (await workspaceDay(db, context.organizationId)).date,
+            },
+          }
         : {}),
       ...(query.q
         ? {
@@ -79,24 +86,19 @@ export class ActivitiesRepository {
     const cursor = query.cursor
       ? await db.recordActivity.findFirst({
           where: { ...where, id: query.cursor },
-          select: { id: true, createdAt: true },
+          select: { id: true, createdAt: true, dueDate: true },
         })
       : null;
     if (query.cursor && !cursor) throw invalidCursor();
-    const after = cursor
-      ? ({
-          OR: [
-            { createdAt: { lt: cursor.createdAt } },
-            { createdAt: cursor.createdAt, id: { lt: cursor.id } },
-          ],
-        } satisfies Prisma.RecordActivityWhereInput)
-      : {};
     const [total, rows] = await Promise.all([
       db.recordActivity.count({ where }),
       db.recordActivity.findMany({
-        where: { AND: [where, after] },
+        where: { AND: [where, afterActivity(cursor, query.sort)] },
         include: activityDisplay,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        orderBy:
+          query.sort === 'due'
+            ? [{ dueDate: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }]
+            : [{ createdAt: 'desc' }, { id: 'desc' }],
         take: query.limit + 1,
       }),
     ]);

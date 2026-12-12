@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, StatusMessage } from '@crm/ui';
 import { ArrowUpRight, Plus, UsersRound } from 'lucide-react';
 import { PageHeader } from '../../app/components/page-header';
+import { SettingsLayout } from '../settings/settings-layout';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
   CollaborationAccess,
@@ -20,9 +21,11 @@ import { TeamFormDialog } from './team-form-dialog';
 
 export function TeamsPage() {
   return (
-    <CollaborationAccess permission="teams.read">
-      {(context) => <TeamsContent context={context} />}
-    </CollaborationAccess>
+    <SettingsLayout>
+      <CollaborationAccess permission="teams.read">
+        {(context) => <TeamsContent context={context} />}
+      </CollaborationAccess>
+    </SettingsLayout>
   );
 }
 function TeamsContent({ context }: { context: CollaborationContext }) {

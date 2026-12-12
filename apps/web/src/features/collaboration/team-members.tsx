@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Badge,
+  Button,
+  Person,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import type { CollaborationContext } from './collaboration-access';
 import { teamMembersOptions } from './queries';
 import {
@@ -63,34 +76,26 @@ export function TeamMembers({
               Add existing workspace members or try another search.
             </StatusMessage>
           ) : (
-            <div
-              className="collaboration-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Team members table"
-            >
-              <table className="collaboration-table">
-                <caption className="sr-only">
-                  Team members and workspace roles
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Member</th>
-                    <th scope="col">Workspace role</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <TableContainer label="Team members table">
+              <Table>
+                <TableCaption>Team members and workspace roles</TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Member</TableHead>
+                    <TableHead>Workspace role</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {members.data.members.map((member) => (
-                    <tr key={member.membershipId}>
-                      <td>
-                        <strong>{member.name}</strong>
-                        <span>{member.email}</span>
-                      </td>
-                      <td>
-                        <span className="workspace-role">{member.role}</span>
-                      </td>
-                      <td>
+                    <TableRow key={member.membershipId}>
+                      <TableCell>
+                        <Person name={member.name} detail={member.email} />
+                      </TableCell>
+                      <TableCell>
+                        <Badge>{member.role}</Badge>
+                      </TableCell>
+                      <TableCell>
                         {context.access.permissions.includes('teams.update') ? (
                           <Button
                             variant="secondary"
@@ -102,12 +107,12 @@ export function TeamMembers({
                         ) : (
                           <span className="collaboration-muted">Read only</span>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </TableContainer>
           )}
           <DirectoryPaging
             state={state}

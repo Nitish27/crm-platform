@@ -1,6 +1,6 @@
 import { MAX_WORKFLOW_ACTIONS } from '@crm/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Label } from '@crm/ui';
+import { Button, SelectField } from '@crm/ui';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { WorkflowMemberPicker } from './workflow-picker';
@@ -50,45 +50,42 @@ export function WorkflowActions({
             );
           return (
             <li className="workflow-action" key={id}>
-              <div className="workflow-field">
-                <Label htmlFor={field + '-kind'}>Action {index + 1}</Label>
-                <select
-                  id={field + '-kind'}
-                  className="ui-input"
-                  value={action.kind}
-                  onChange={(event) => {
-                    switch (event.currentTarget.value) {
-                      case 'ASSIGN_LEAD':
-                        update({ kind: 'ASSIGN_LEAD', membershipId: '' });
-                        break;
-                      case 'SEND_WEBHOOK':
-                        update({
-                          kind: 'SEND_WEBHOOK',
-                          targetKey: targets[0]?.key ?? '',
-                        });
-                        break;
-                      default:
-                        update(taskAction());
-                    }
-                  }}
+              <SelectField
+                label={<>Action {index + 1}</>}
+                id={field + '-kind'}
+                value={action.kind}
+                onChange={(event) => {
+                  switch (event.currentTarget.value) {
+                    case 'ASSIGN_LEAD':
+                      update({ kind: 'ASSIGN_LEAD', membershipId: '' });
+                      break;
+                    case 'SEND_WEBHOOK':
+                      update({
+                        kind: 'SEND_WEBHOOK',
+                        targetKey: targets[0]?.key ?? '',
+                      });
+                      break;
+                    default:
+                      update(taskAction());
+                  }
+                }}
+              >
+                <option value="CREATE_TASK">Create follow-up task</option>
+                <option
+                  value="ASSIGN_LEAD"
+                  disabled={
+                    !canAssign || (assigned && action.kind !== 'ASSIGN_LEAD')
+                  }
                 >
-                  <option value="CREATE_TASK">Create follow-up task</option>
-                  <option
-                    value="ASSIGN_LEAD"
-                    disabled={
-                      !canAssign || (assigned && action.kind !== 'ASSIGN_LEAD')
-                    }
-                  >
-                    Assign lead
-                  </option>
-                  <option
-                    value="SEND_WEBHOOK"
-                    disabled={!targets.length && action.kind !== 'SEND_WEBHOOK'}
-                  >
-                    Send webhook
-                  </option>
-                </select>
-              </div>
+                  Assign lead
+                </option>
+                <option
+                  value="SEND_WEBHOOK"
+                  disabled={!targets.length && action.kind !== 'SEND_WEBHOOK'}
+                >
+                  Send webhook
+                </option>
+              </SelectField>
               {action.kind === 'ASSIGN_LEAD' ? (
                 <WorkflowMemberPicker
                   context={context}
@@ -99,36 +96,31 @@ export function WorkflowActions({
                   }
                 />
               ) : action.kind === 'SEND_WEBHOOK' ? (
-                <div className="workflow-field">
-                  <Label htmlFor={field + '-webhook'}>
-                    Webhook destination
-                  </Label>
-                  <select
-                    id={field + '-webhook'}
-                    className="ui-input"
-                    required
-                    value={action.targetKey}
-                    onChange={(event) =>
-                      update({
-                        ...action,
-                        targetKey: event.currentTarget.value,
-                      })
-                    }
-                  >
-                    <option value="">Choose a destination</option>
-                    {action.targetKey &&
-                      !targets.some(({ key }) => key === action.targetKey) && (
-                        <option value={action.targetKey}>
-                          Destination unavailable
-                        </option>
-                      )}
-                    {targets.map(({ key, label }) => (
-                      <option key={key} value={key}>
-                        {label}
+                <SelectField
+                  label="Webhook destination"
+                  id={field + '-webhook'}
+                  required
+                  value={action.targetKey}
+                  onChange={(event) =>
+                    update({
+                      ...action,
+                      targetKey: event.currentTarget.value,
+                    })
+                  }
+                >
+                  <option value="">Choose a destination</option>
+                  {action.targetKey &&
+                    !targets.some(({ key }) => key === action.targetKey) && (
+                      <option value={action.targetKey}>
+                        Destination unavailable
                       </option>
-                    ))}
-                  </select>
-                </div>
+                    )}
+                  {targets.map(({ key, label }) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </SelectField>
               ) : (
                 <div className="workflow-grid">
                   <AuthField

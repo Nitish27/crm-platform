@@ -96,57 +96,8 @@
   flex: 1;
   min-width: 0;
 }
-.collaboration-table-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.collaboration-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-  text-align: left;
-}
-.collaboration-table th {
-  background: var(--muted-surface);
-  color: var(--secondary-foreground);
-  font-weight: 550;
-  font-size: 0.75rem;
-  padding: 13px 16px;
-  white-space: nowrap;
-}
-.collaboration-table td {
-  padding: 18px 16px;
-  border-top: 1px solid var(--border);
-  vertical-align: middle;
-}
-.collaboration-table td > strong {
+.member-teams {
   display: block;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-  min-width: 180px;
-  max-width: 340px;
-}
-.collaboration-table td > span:not(.workspace-role):not(.collaboration-status) {
-  display: block;
-  color: var(--muted);
-  margin-top: 5px;
-  overflow-wrap: anywhere;
-}
-.collaboration-table td > small {
-  display: block;
-  color: var(--muted);
-  margin-top: 7px;
-  font-size: 0.7rem;
-  line-height: 1.5;
-}
-.collaboration-you {
-  display: inline-block;
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 0.7rem;
-  margin-left: 8px;
 }
 .collaboration-row-actions {
   display: flex;
@@ -162,23 +113,6 @@
 }
 .collaboration-footnote {
   margin-top: 24px;
-}
-.collaboration-status {
-  display: inline-flex;
-  padding: 4px 9px;
-  background: var(--success-subtle);
-  color: var(--success);
-  border-radius: 20px;
-  font-size: 0.7rem;
-}
-.collaboration-status[data-status='PENDING'] {
-  background: var(--info-subtle);
-  color: var(--info);
-}
-.collaboration-status[data-status='EXPIRED'],
-.collaboration-status[data-status='REVOKED'] {
-  background: var(--muted-surface);
-  color: var(--secondary-foreground);
 }
 .collaboration-warning {
   padding: 13px 15px;
@@ -309,19 +243,6 @@
   font-size: 0.7rem;
   margin-top: 4px;
 }
-.collaboration-textarea {
-  display: block;
-  width: 100%;
-  resize: vertical;
-  min-height: 95px;
-  padding: 12px;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--foreground);
-  font: inherit;
-  font-size: 0.875rem;
-}
 @media (max-width: 700px) {
   .collaboration-section {
     padding: 18px;
@@ -335,14 +256,7 @@
   .collaboration-role-grid {
     grid-template-columns: 1fr;
   }
-  .collaboration-table {
-    min-width: 660px;
-  }
   .collaboration-row-actions {
     flex-wrap: nowrap;
-  }
-  .collaboration-table td,
-  .collaboration-table th {
-    padding: 14px 12px;
   }
 }

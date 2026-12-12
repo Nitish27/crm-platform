@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('reviews and sends edited AI draft text to the selected contact', async ({
   page,
@@ -57,7 +58,7 @@ test('reviews and sends edited AI draft text to the selected contact', async ({
   const composer = page.getByRole('dialog', {
     name: 'Draft contact email with AI',
   });
-  await composer.getByRole('button', { name: /Jamie Hayes/ }).click();
+  await chooseOption(page, composer, 'Recipient', 'Jamie Hayes');
   await composer.getByLabel('Purpose', { exact: true }).selectOption('MEETING');
   await composer.getByLabel('Tone', { exact: true }).selectOption('FRIENDLY');
   await composer

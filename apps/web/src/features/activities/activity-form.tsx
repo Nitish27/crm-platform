@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Label } from '@crm/ui';
+import { Button, DateField, DialogClose, TextareaField } from '@crm/ui';
 import {
   ACTIVITY_LABELS,
   activityInputSchema,
@@ -16,6 +16,7 @@ import type { CollaborationContext } from '../collaboration/collaboration-access
 import { CrmDialog } from '../crm/crm-dialog';
 import { refreshAfterConflict, refreshCrm } from '../crm/queries';
 import { createActivity, updateActivity } from './api';
+import { RecordPicker } from './record-picker';
 
 type EditableKind = 'NOTE' | 'TASK' | 'TAG';
 
@@ -27,20 +28,26 @@ export function ActivityForm({
   initial,
   close,
   returnFocus,
+  onAdded,
 }: {
   context: CollaborationContext;
-  record: ActivityRecord;
+  /** Leave out to let the person choose the record. */
+  record?: ActivityRecord;
   kind: EditableKind;
   activity?: ActivityView | undefined;
   initial?: { title: string; body: string };
   close: () => void;
   returnFocus: string;
+  /** Runs after a new activity is saved. */
+  onAdded?: (record: ActivityRecord) => void;
 }) {
   const client = useQueryClient();
   const [revision] = useState(activity?.revision);
   const [title, setTitle] = useState(activity?.title ?? initial?.title ?? '');
   const [body, setBody] = useState(activity?.body ?? initial?.body ?? '');
   const [dueDate, setDueDate] = useState(activity?.dueDate ?? '');
+  const [chosen, setChosen] = useState<ActivityRecord | null>(null);
+  const target = record ?? chosen;
   const [validation, setValidation] = useState('');
   const action = useMutation({
     mutationFn: (input: ActivityInput | ActivityUpdate) =>
@@ -77,9 +84,13 @@ export function ActivityForm({
             ...(kind !== 'TAG' ? { body } : {}),
             ...(kind === 'TASK' ? { dueDate: dueDate || null } : {}),
           };
+          if (!target) {
+            setValidation('Choose the record this task is about.');
+            return;
+          }
           const result =
             revision === undefined
-              ? activityInputSchema.safeParse({ ...fields, record })
+              ? activityInputSchema.safeParse({ ...fields, record: target })
               : activityUpdateSchema.safeParse({ ...fields, revision });
           if (!result.success) {
             setValidation(
@@ -88,7 +99,12 @@ export function ActivityForm({
             return;
           }
           setValidation('');
-          action.mutate(result.data, { onSuccess: close });
+          action.mutate(result.data, {
+            onSuccess: () => {
+              close();
+              if (!activity) onAdded?.(target);
+            },
+          });
         }}
       >
         <AuthField
@@ -98,27 +114,22 @@ export function ActivityForm({
           maxLength={kind === 'TAG' ? 40 : 140}
           onChange={(event) => setTitle(event.target.value)}
         />
+        {!record && <RecordPicker context={context} onChange={setChosen} />}
         {kind !== 'TAG' && (
-          <div className="crm-filter-field">
-            <Label htmlFor="activity-body">
-              {kind === 'NOTE' ? 'Note' : 'Details (optional)'}
-            </Label>
-            <textarea
-              id="activity-body"
-              className="ui-input activity-textarea"
-              value={body}
-              maxLength={8000}
-              rows={4}
-              onChange={(event) => setBody(event.target.value)}
-            />
-          </div>
+          <TextareaField
+            label={kind === 'NOTE' ? 'Note' : 'Details (optional)'}
+            id="activity-body"
+            value={body}
+            maxLength={8000}
+            rows={4}
+            onChange={(event) => setBody(event.target.value)}
+          />
         )}
         {kind === 'TASK' && (
           <>
-            <AuthField
+            <DateField
               id="activity-due"
               label="Due date"
-              type="date"
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
             />

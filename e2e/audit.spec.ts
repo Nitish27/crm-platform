@@ -71,13 +71,14 @@ test('workspace home derives people, activity and optional setup progress from r
   page,
 }) => {
   const { organizationId } = await ownerWorkspace(page);
-  await expect(
-    page.getByRole('heading', { name: 'Your setup', exact: true }),
-  ).toBeVisible();
+  const openSteps = () =>
+    page.getByRole('button', { name: 'All steps', exact: true }).click();
+  await openSteps();
   const step = page.getByRole('listitem').filter({ hasText: 'Make it yours' });
   await step.getByRole('button', { name: 'Skip step', exact: true }).click();
   await expect(step.getByText('Skipped', { exact: true })).toBeVisible();
   await page.reload();
+  await openSteps();
   await expect(step.getByText('Skipped', { exact: true })).toBeVisible();
   await step.getByRole('button', { name: 'Restore step', exact: true }).click();
   await expect(
@@ -90,7 +91,7 @@ test('workspace home derives people, activity and optional setup progress from r
   await expect(
     page.getByRole('heading', { name: 'Recent activity', exact: true }),
   ).toBeVisible();
-  await expect(page.getByText('Home signals', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Home signals/)).toBeVisible();
   await expect(
     page.getByText('Alex Morgan', { exact: true }).first(),
   ).toBeVisible();
@@ -102,5 +103,6 @@ test('workspace home derives people, activity and optional setup progress from r
     page.getByRole('status').filter({ hasText: 'Preferences saved' }),
   ).toBeVisible();
   await page.goto('/workspace');
+  await openSteps();
   await expect(step.getByText('Complete', { exact: true })).toBeVisible();
 });

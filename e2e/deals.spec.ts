@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('configures a pipeline, creates a valued deal, and moves it through the board', async ({
   page,
@@ -41,8 +42,8 @@ test('configures a pipeline, creates a valued deal, and moves it through the boa
   await add.getByLabel('Currency').selectOption('INR');
   await add.getByLabel('Expected close date').fill('2027-01-12');
   await add.getByText('Contact and company links', { exact: true }).click();
-  await add.getByRole('button', { name: 'Select Northstar Studio' }).click();
-  await add.getByRole('button', { name: 'Morgan Lee', exact: true }).click();
+  await chooseOption(page, add, 'Company (optional)', 'Northstar Studio');
+  await chooseOption(page, add, 'Contact (optional)', 'Morgan Lee');
   await add.getByRole('button', { name: 'Add deal' }).click();
   await expect(add).toBeHidden();
 

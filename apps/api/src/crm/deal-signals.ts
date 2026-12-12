@@ -3,6 +3,15 @@ import { scopedOrganization } from '../authorization/authorization.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
+export const signalWeights = {
+  PAST_CLOSE_DATE: 3,
+  OVERDUE_TASK: 2,
+  STALE: 2,
+  MISSING_CLOSE_DATE: 1,
+  MISSING_AMOUNT: 1,
+  UNASSIGNED: 1,
+} satisfies Record<SalesSignal, number>;
+
 export function dealSignalDates(now = new Date()) {
   const today = new Date(now.toISOString().slice(0, 10));
   const stale = new Date(today);

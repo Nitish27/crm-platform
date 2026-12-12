@@ -73,11 +73,6 @@
   margin-top: 12px;
 }
 
-.billing-cycle {
-  display: grid;
-  gap: 6px;
-}
-
 .billing-comparison ul {
   margin: 0;
   padding-inline-start: 1.25rem;

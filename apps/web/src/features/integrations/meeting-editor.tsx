@@ -5,7 +5,13 @@ import {
   type MeetingInput,
   type MeetingView,
 } from '@crm/contracts';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import {
+  Button,
+  DateField,
+  StatusMessage,
+  TextareaField,
+  toast,
+} from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -86,35 +92,32 @@ export function MeetingEditor({
             value={title}
             onChange={(event) => setTitle(event.currentTarget.value)}
           />
-          <AuthField
+          <DateField
             id="meeting-start"
             label="Starts at (UTC)"
-            type="datetime-local"
+            time
             step="any"
             required
             value={start}
             onChange={(event) => setStart(event.currentTarget.value)}
           />
-          <AuthField
+          <DateField
             id="meeting-end"
             label="Ends at (UTC)"
-            type="datetime-local"
+            time
             step="any"
             required
             value={end}
             onChange={(event) => setEnd(event.currentTarget.value)}
           />
-          <div className="report-field">
-            <Label htmlFor="meeting-description">Description</Label>
-            <textarea
-              id="meeting-description"
-              className="ui-input"
-              maxLength={4000}
-              rows={3}
-              value={description}
-              onChange={(event) => setDescription(event.currentTarget.value)}
-            />
-          </div>
+          <TextareaField
+            label="Description"
+            id="meeting-description"
+            maxLength={4000}
+            rows={3}
+            value={description}
+            onChange={(event) => setDescription(event.currentTarget.value)}
+          />
           {context.access.permissions.includes('contacts.read') && (
             <DealContactPicker
               context={context}

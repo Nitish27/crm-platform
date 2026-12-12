@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Label, toast } from '@crm/ui';
+import { Button, DialogClose, SelectField, toast } from '@crm/ui';
 import type { LeadConvert, LeadView } from '@crm/contracts';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -57,31 +57,26 @@ export function LeadConversion({
           });
         }}
       >
-        <div className="crm-filter-field">
-          <Label htmlFor="crm-conversion-company">
-            Company for new contact
-          </Label>
-          <select
-            id="crm-conversion-company"
-            className="workspace-select"
-            value={mode}
-            disabled={action.isPending}
-            onChange={(event) => {
-              const value = event.target.value;
-              if (value === 'none' || value === 'new' || value === 'existing')
-                setMode(value);
-            }}
-          >
-            <option value="none">No company</option>
-            {context.access.permissions.includes('companies.read') && (
-              <option value="existing">Link to an existing company</option>
+        <SelectField
+          label="Company for new contact"
+          id="crm-conversion-company"
+          value={mode}
+          disabled={action.isPending}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (value === 'none' || value === 'new' || value === 'existing')
+              setMode(value);
+          }}
+        >
+          <option value="none">No company</option>
+          {context.access.permissions.includes('companies.read') && (
+            <option value="existing">Link to an existing company</option>
+          )}
+          {companyName &&
+            context.access.permissions.includes('companies.create') && (
+              <option value="new">Create company from lead</option>
             )}
-            {companyName &&
-              context.access.permissions.includes('companies.create') && (
-                <option value="new">Create company from lead</option>
-              )}
-          </select>
-        </div>
+        </SelectField>
         {mode === 'new' && <p>New company: {companyName}</p>}
         {mode === 'existing' && (
           <CompanyPicker

@@ -56,6 +56,9 @@ export const activityOptions = (
       if (filters.kind) params.set('kind', filters.kind);
       if (filters.taskState) params.set('taskState', filters.taskState);
       if (filters.mine) params.set('mine', 'true');
+      // Open work reads best in the order it falls due.
+      if (filters.mine && filters.taskState !== 'completed')
+        params.set('sort', 'due');
       return readApi(
         root(scope) + '?' + params.toString(),
         activityListSchema,

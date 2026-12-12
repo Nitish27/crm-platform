@@ -11,7 +11,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  Label,
+  TextareaField,
   toast,
 } from '@crm/ui';
 import { AuthField } from '../auth/auth-field';
@@ -88,26 +88,13 @@ export function TeamFormDialog({
             {...form.register('name')}
             error={form.formState.errors.name?.message}
           />
-          <div className="auth-field">
-            <Label htmlFor="team-description">Description</Label>
-            <textarea
-              id="team-description"
-              className="collaboration-textarea"
-              maxLength={500}
-              {...form.register('description')}
-              aria-invalid={Boolean(form.formState.errors.description)}
-              aria-describedby={
-                form.formState.errors.description
-                  ? 'team-description-error'
-                  : undefined
-              }
-            />
-            {form.formState.errors.description && (
-              <p className="auth-field-error" id="team-description-error">
-                {form.formState.errors.description.message}
-              </p>
-            )}
-          </div>
+          <TextareaField
+            id="team-description"
+            label="Description"
+            maxLength={500}
+            {...form.register('description')}
+            error={form.formState.errors.description?.message}
+          />
           <AuthFeedback error={action.error} />
           <div className="dialog-actions">
             <DialogClose asChild>

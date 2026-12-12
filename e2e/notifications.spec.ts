@@ -4,7 +4,7 @@ import {
   inviteThroughUi,
   ownerWorkspace,
 } from './collaboration-helpers';
-import { emailLink } from './auth-helpers';
+import { currentWorkspace, emailLink } from './auth-helpers';
 
 test('real team alerts are recipient-owned, acknowledgeable and stop after opting out', async ({
   page,
@@ -34,10 +34,7 @@ test('real team alerts are recipient-owned, acknowledgeable and stop after optin
       .getByRole('button', { name: 'Accept invitation', exact: true })
       .click();
     await expect(
-      recipient.getByRole('heading', {
-        name: 'Evergreen workspace',
-        exact: true,
-      }),
+      currentWorkspace(recipient, 'Evergreen workspace'),
     ).toBeVisible();
     const members = await (
       await page.request.get(

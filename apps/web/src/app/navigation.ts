@@ -1,25 +1,16 @@
-import { Blocks, LayoutGrid, Palette } from 'lucide-react';
-
-export const navigationItems = [
-  {
-    to: '/' as const,
-    title: 'Overview',
-    command: 'Go to overview',
-    icon: LayoutGrid,
-  },
-  {
-    to: '/settings/appearance' as const,
-    title: 'Appearance',
-    command: 'Go to appearance',
-    icon: Palette,
-  },
-  {
-    to: '/design-system' as const,
-    title: 'Interface kit',
-    command: 'Go to interface kit',
-    icon: Blocks,
-  },
+/** Pages that live inside Settings but keep their own addresses. */
+const settingsPaths = [
+  '/settings',
+  '/members',
+  '/teams',
+  '/roles',
+  '/pipelines',
 ];
+
+export const inSection = (pathname: string, section: string) =>
+  pathname === section || pathname.startsWith(section + '/');
+export const isSettingsPath = (pathname: string) =>
+  settingsPaths.some((path) => inSection(pathname, path));
 
 export function getPageTitle(pathname: string) {
   if (pathname.startsWith('/workflows/') && pathname !== '/workflows/new')
@@ -30,7 +21,11 @@ export function getPageTitle(pathname: string) {
   if (pathname.startsWith('/deals/')) return 'Deal details';
   if (pathname.startsWith('/leads/')) return 'Lead details';
   if (pathname.startsWith('/contacts/')) return 'Contact details';
-  const accountTitles: Record<string, string> = {
+  const titles: Record<string, string> = {
+    '/': 'Overview',
+    '/design-system': 'Interface kit',
+    '/settings/appearance': 'Appearance',
+    '/settings/mcp': 'MCP integrations',
     '/sign-in': 'Sign in',
     '/sign-up': 'Create account',
     '/verify-email': 'Verify email',
@@ -43,7 +38,7 @@ export function getPageTitle(pathname: string) {
     '/settings/billing': 'Billing',
     '/settings/activity': 'My activity',
     '/settings/audit': 'Audit history',
-    '/workspace': 'Workspace home',
+    '/workspace': 'Home',
     '/platform': 'Platform administration',
     '/workspaces': 'All workspaces',
     '/workspaces/new': 'New workspace',
@@ -57,19 +52,15 @@ export function getPageTitle(pathname: string) {
     '/reports': 'Reports',
     '/integrations': 'Integrations',
     '/workflows/new': 'New workflow',
-    '/directory': 'Directory',
+    '/directory': 'All records',
     '/assistant': 'CRM assistant',
-    '/activities': 'Activities',
-    '/tasks': 'My Tasks',
+    '/activities': 'Activity',
+    '/tasks': 'Tasks',
     '/pipelines': 'Pipelines',
     '/companies': 'Companies',
     '/teams': 'Teams',
     '/roles': 'Roles',
     '/accept-invitation': 'Accept invitation',
   };
-  return (
-    accountTitles[pathname] ??
-    navigationItems.find((item) => item.to === pathname)?.title ??
-    'Page not found'
-  );
+  return titles[pathname] ?? 'Page not found';
 }

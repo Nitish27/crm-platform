@@ -6,7 +6,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { z } from 'zod';
-import { FoundationPage } from '../features/foundation/foundation-page';
+import { OverviewPage } from './components/overview-page';
 import { RootLayout } from './layouts/root-layout';
 import { queryClient } from './query-client';
 import { authSessionOptions } from '../features/auth/api';
@@ -26,7 +26,7 @@ const rootRoute = createRootRoute({
 const overviewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: FoundationPage,
+  component: OverviewPage,
 });
 async function requireAccount() {
   const session = await queryClient.fetchQuery({
@@ -355,8 +355,8 @@ export const router = createRouter({
       path: '/workspace',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
-        () => import('../features/organizations/workspace-page'),
-        'WorkspacePage',
+        () => import('../features/home/home-page'),
+        'HomePage',
       ),
     }),
     createRoute({

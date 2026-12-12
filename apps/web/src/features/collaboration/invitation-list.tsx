@@ -1,7 +1,19 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { InvitationView } from '@crm/contracts';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Badge,
+  Button,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import type { CollaborationContext } from './collaboration-access';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import { invitationsOptions } from './queries';
@@ -18,6 +30,12 @@ const labels = {
   ACCEPTED: 'Accepted',
   REVOKED: 'Revoked',
 };
+const tones = {
+  PENDING: 'info',
+  EXPIRED: 'neutral',
+  ACCEPTED: 'success',
+  REVOKED: 'neutral',
+} as const;
 export function InvitationList({ context }: { context: CollaborationContext }) {
   const state = useDirectoryState();
   const rows = useQuery(
@@ -63,48 +81,40 @@ export function InvitationList({ context }: { context: CollaborationContext }) {
               Invite a colleague when you’re ready to work together.
             </StatusMessage>
           ) : (
-            <div
-              className="collaboration-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Workspace invitations table"
-            >
-              <table className="collaboration-table">
-                <caption className="sr-only">
+            <TableContainer label="Workspace invitations table">
+              <Table>
+                <TableCaption>
                   Workspace invitations and available actions
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Email / role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Expires</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+                </TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email / role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Expires</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {rows.data.invitations.map((invitation) => (
-                    <tr key={invitation.id}>
-                      <td>
+                    <TableRow key={invitation.id}>
+                      <TableCell>
                         <strong>{invitation.email}</strong>
-                        <span>
+                        <small>
                           {invitation.role.name} · Invited by{' '}
                           {invitation.inviterName}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className="collaboration-status"
-                          data-status={invitation.status}
-                        >
+                        </small>
+                      </TableCell>
+                      <TableCell>
+                        <Badge tone={tones[invitation.status]}>
                           {labels[invitation.status]}
-                        </span>
-                      </td>
-                      <td>
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
                         {new Intl.DateTimeFormat('en', {
                           dateStyle: 'medium',
                         }).format(new Date(invitation.expiresAt))}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <div className="collaboration-row-actions">
                           {invitation.canResend && (
                             <Button
@@ -134,12 +144,12 @@ export function InvitationList({ context }: { context: CollaborationContext }) {
                             </span>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </TableContainer>
           )}
           <DirectoryPaging
             state={state}

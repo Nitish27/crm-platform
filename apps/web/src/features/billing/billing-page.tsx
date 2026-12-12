@@ -7,7 +7,7 @@ import {
   type BillingStatus,
   type BillingView,
 } from '@crm/contracts';
-import { Button, Label, StatusMessage } from '@crm/ui';
+import { Button, SelectField, StatusMessage } from '@crm/ui';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import { AuthFeedback } from '../auth/auth-feedback';
@@ -171,21 +171,19 @@ function BillingPlan({
       )}
       {canManage && ready && billing.canCheckout && (
         <div className="billing-actions">
-          <div className="billing-cycle">
-            <Label htmlFor="billing-cycle">Pro billing cycle</Label>
-            <select
-              className="ui-input"
-              id="billing-cycle"
-              value={cycle}
-              disabled={Boolean(billing.pendingCheckout) || action.isPending}
-              onChange={(event) =>
-                setChoice(event.currentTarget.value as BillingCycle)
-              }
-            >
-              <option value="MONTHLY">Monthly</option>
-              <option value="ANNUAL">Annual</option>
-            </select>
-          </div>
+          <SelectField
+            label="Pro billing cycle"
+            className="billing-cycle"
+            id="billing-cycle"
+            value={cycle}
+            disabled={Boolean(billing.pendingCheckout) || action.isPending}
+            onChange={(event) =>
+              setChoice(event.currentTarget.value as BillingCycle)
+            }
+          >
+            <option value="MONTHLY">Monthly</option>
+            <option value="ANNUAL">Annual</option>
+          </SelectField>
           <Button
             disabled={action.isPending || refresh.isPending}
             onClick={() => launch('checkout')}

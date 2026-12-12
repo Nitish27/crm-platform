@@ -1,7 +1,5 @@
-import { useEffect } from 'react';
-import { Menu } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
 import {
-  Button,
   Dialog,
   DialogDescription,
   DialogTitle,
@@ -11,7 +9,8 @@ import {
 import { useShellStore } from '../stores/shell-store';
 import { SidebarContent } from './sidebar-content';
 
-export function MobileNavigation() {
+/** The full navigation on small screens. `children` is the button that opens it. */
+export function MobileNavigation({ children }: { children: ReactNode }) {
   const open = useShellStore((state) => state.mobileOpen);
   const setOpen = useShellStore((state) => state.setMobileOpen);
   useEffect(() => {
@@ -25,16 +24,7 @@ export function MobileNavigation() {
   }, [setOpen]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="mobile-navigation-trigger"
-          aria-label="Open navigation"
-        >
-          <Menu size={20} aria-hidden="true" />
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <SheetContent
         onCloseAutoFocus={(event) => {
           const state = useShellStore.getState();
@@ -48,6 +38,7 @@ export function MobileNavigation() {
         </DialogDescription>
         <SidebarContent
           navId="mobile-navigation"
+          switcher={false}
           onNavigate={() => useShellStore.getState().closeForNavigation()}
         />
       </SheetContent>

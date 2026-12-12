@@ -84,6 +84,7 @@ export class ActivitiesController {
     enum: taskStateSchema.options,
   })
   @ApiQuery({ name: 'mine', required: false, enum: ['true'] })
+  @ApiQuery({ name: 'sort', required: false, enum: ['newest', 'due'] })
   list(@Req() request: TenantRequest, @Query() query: unknown) {
     return this.repository.list(
       tenantContext(request),

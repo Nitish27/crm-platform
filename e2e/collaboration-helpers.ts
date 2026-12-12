@@ -1,7 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { accountEmail, signIn, testPassword } from './auth-helpers';
+import {
+  currentWorkspace,
+  accountEmail,
+  signIn,
+  testPassword,
+} from './auth-helpers';
 
 export function createCollaborationAccount(id?: string) {
   const email = accountEmail();
@@ -50,9 +55,7 @@ export async function ownerWorkspace(page: Page) {
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Evergreen workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Evergreen workspace')).toBeVisible();
   const directory = (await (
     await page.request.get('/api/v1/organizations')
   ).json()) as { activeOrganization: { id: string } };

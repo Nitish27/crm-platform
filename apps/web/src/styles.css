@@ -67,6 +67,10 @@ button:disabled {
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* Headings receive focus after navigation for screen readers, not as a control. */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
 .skip-link {
   position: fixed;
   left: 16px;

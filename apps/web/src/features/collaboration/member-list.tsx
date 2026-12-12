@@ -1,7 +1,20 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { MemberView } from '@crm/contracts';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Badge,
+  Button,
+  Person,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import type { CollaborationContext } from './collaboration-access';
 import { membersOptions } from './queries';
@@ -56,54 +69,52 @@ export function MemberList({ context }: { context: CollaborationContext }) {
               Try another name or email address.
             </StatusMessage>
           ) : (
-            <div
-              className="collaboration-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Workspace members table"
-            >
-              <table className="collaboration-table">
-                <caption className="sr-only">
+            <TableContainer label="Workspace members table">
+              <Table>
+                <TableCaption>
                   Workspace members, roles and available actions
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Member</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+                </TableCaption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Member</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {rows.data.members.map((member) => (
-                    <tr key={member.id}>
-                      <td>
-                        <strong>
-                          {member.user.name}
+                    <TableRow key={member.id}>
+                      <TableCell>
+                        <Person
+                          name={member.user.name}
+                          detail={
+                            <>
+                              <span>{member.user.email}</span>
+                              {member.teams.length > 0 && (
+                                <span className="member-teams">
+                                  {member.teams
+                                    .slice(0, 3)
+                                    .map((team) => team.name)
+                                    .join(' · ')}
+                                </span>
+                              )}
+                            </>
+                          }
+                        >
                           {member.id === context.access.membershipId && (
-                            <span className="collaboration-you">You</span>
+                            <Badge tone="accent">You</Badge>
                           )}
-                        </strong>
-                        <span>{member.user.email}</span>
-                        {member.teams.length > 0 && (
-                          <small>
-                            {member.teams
-                              .slice(0, 3)
-                              .map((team) => team.name)
-                              .join(' · ')}
-                          </small>
-                        )}
-                      </td>
-                      <td>
-                        <span className="workspace-role">
-                          {member.role.name}
-                        </span>
+                        </Person>
+                      </TableCell>
+                      <TableCell>
+                        <Badge>{member.role.name}</Badge>
                         {member.lastOwner && <small>Last owner</small>}
-                      </td>
-                      <td>
-                        <span className="collaboration-status">Active</span>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
+                        <Badge tone="success">Active</Badge>
+                      </TableCell>
+                      <TableCell>
                         <div className="collaboration-row-actions">
                           {member.canChangeRole && (
                             <Button
@@ -135,12 +146,12 @@ export function MemberList({ context }: { context: CollaborationContext }) {
                             </span>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
+            </TableContainer>
           )}
           <DirectoryPaging
             state={state}

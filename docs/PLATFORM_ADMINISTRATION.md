@@ -1,6 +1,6 @@
 # Platform administration
 
-Visit `/platform` or open **Platform administration** from the sidebar or command menu. The console shows workspace and subscription counts, a searchable workspace inventory, background operations, and recent operator actions. Search by name or slug and filter by workspace status. Open a workspace to review its billing state, resource counts, operational controls, and audit events.
+Visit `/platform` or open **Platform administration** from the workspace menu or search. The console shows workspace and subscription counts, a searchable workspace inventory, background operations, and recent operator actions. Search by name or slug and filter by workspace status. Open a workspace to review its billing state, resource counts, operational controls, and audit events.
 
 ## Grant operator access
 

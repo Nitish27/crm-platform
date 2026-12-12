@@ -29,6 +29,9 @@ import { SalesController } from './sales.controller.js';
 import { SalesRecommendationsService } from './sales-recommendations.service.js';
 import { SalesService } from './sales.service.js';
 
+import { TodayController } from './today.controller.js';
+import { TodayService } from './today.service.js';
+
 import { ActivitiesController } from '../activities/activities.controller.js';
 import { ActivitiesRepository } from '../activities/activities.repository.js';
 import { ActivitiesService } from '../activities/activities.service.js';
@@ -51,6 +54,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     DealsController,
     PipelinesController,
     SalesController,
+    TodayController,
     ActivitiesController,
     ConversationSummariesController,
   ],
@@ -70,6 +74,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     PipelinesService,
     SalesService,
     SalesRecommendationsService,
+    TodayService,
     ActivitiesRepository,
     ActivitiesService,
     ConversationSummariesService,

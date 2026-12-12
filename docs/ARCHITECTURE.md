@@ -30,9 +30,13 @@ The API owns environment validation, request IDs, structured logs, safe errors, 
 
 The web consumes relative `/api` URLs with same-origin cookies. Vite proxies local requests to the API. Authentication validates the exact configured web Origin and session-bound CSRF proof. Production must route the SPA/API through a shared HTTPS origin and validate proxy/cookie behavior; no broad proxy trust is enabled.
 
+## Workspace home
+
+`GET /api/v1/organizations/{organizationId}/today` returns the signed-in member's due tasks, their deals that need attention, and today's meetings in one bounded response. A section is `null` when the member lacks its read permission. "Today" uses the workspace time zone. Deal signals come from the same rules as [deal risk](DEAL_RISK_ANALYSIS.md), with no AI call. The read is passive, so refreshing it does not extend an idle session.
+
 ## Browser application
 
-`app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, and command dialog. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.
+`app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, phone shortcut bar, search dialog, and quick create. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.
 
 Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. Appearance and the interface kit load through TanStack lazy route components; the command palette loads when opened. Stable React, Radix, and TanStack dependencies have separate production chunks with module execution order preserved. Production preview has the same local `/api` proxy as development, and the entire browser suite runs against both builds.
 

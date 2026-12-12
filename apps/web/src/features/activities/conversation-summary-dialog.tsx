@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import { Button, StatusMessage, TextareaField, toast } from '@crm/ui';
 import {
   CONVERSATION_SOURCE_LIMIT,
   conversationSummaryApprovalSchema,
@@ -125,21 +125,18 @@ export function ConversationSummaryDialog({
               setDraft({ ...draft, title: event.currentTarget.value })
             }
           />
-          <div className="crm-filter-field">
-            <Label htmlFor="conversation-summary-body">Summary note</Label>
-            <textarea
-              id="conversation-summary-body"
-              className="ui-input activity-textarea"
-              rows={9}
-              maxLength={8000}
-              required
-              disabled={pending}
-              value={draft.body}
-              onChange={(event) =>
-                setDraft({ ...draft, body: event.currentTarget.value })
-              }
-            />
-          </div>
+          <TextareaField
+            label="Summary note"
+            id="conversation-summary-body"
+            rows={9}
+            maxLength={8000}
+            required
+            disabled={pending}
+            value={draft.body}
+            onChange={(event) =>
+              setDraft({ ...draft, body: event.currentTarget.value })
+            }
+          />
           <AuthFeedback error={save.error} />
           {validation && (
             <StatusMessage tone="error" title="Check the note">
@@ -184,22 +181,17 @@ export function ConversationSummaryDialog({
             generate.mutate(source.data);
           }}
         >
-          <div className="crm-filter-field">
-            <Label htmlFor="conversation-summary-source">
-              Conversation text
-            </Label>
-            <textarea
-              id="conversation-summary-source"
-              className="ui-input activity-textarea"
-              rows={9}
-              minLength={30}
-              maxLength={CONVERSATION_SOURCE_LIMIT}
-              value={conversation}
-              required
-              disabled={pending}
-              onChange={(event) => setConversation(event.currentTarget.value)}
-            />
-          </div>
+          <TextareaField
+            label="Conversation text"
+            id="conversation-summary-source"
+            rows={9}
+            minLength={30}
+            maxLength={CONVERSATION_SOURCE_LIMIT}
+            value={conversation}
+            required
+            disabled={pending}
+            onChange={(event) => setConversation(event.currentTarget.value)}
+          />
           <AuthFeedback error={generate.error} />
           {validation && (
             <StatusMessage tone="error" title="Check the conversation">

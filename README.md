@@ -18,11 +18,11 @@ pnpm db:generate && pnpm db:migrate && pnpm dev
 
 Open <http://localhost:5174>. API liveness: <http://127.0.0.1:4100/api/v1/health/live>. Local API reference: <http://127.0.0.1:4100/api/docs>. Mailpit: <http://localhost:58025>.
 
-Available pages: [Overview](http://localhost:5174/), [Appearance](http://localhost:5174/settings/appearance), and [Interface kit](http://localhost:5174/design-system). Use **Cmd+K / Ctrl+K** to find a page or appearance action. Theme and sidebar choices persist on this device.
+Available pages: [Overview](http://localhost:5174/), [Appearance](http://localhost:5174/settings/appearance), and [Interface kit](http://localhost:5174/design-system). Use **Cmd+K / Ctrl+K** to find a page or record, or to create one. Theme and sidebar choices persist on this device.
 
 Create an account at [Sign up](http://localhost:5174/sign-up), open its verification email in [local Mailpit](http://localhost:58025), confirm the link, then [sign in](http://localhost:5174/sign-in). [Account security](http://localhost:5174/settings/security) lists real sessions and supports revocation. Verification/resend and password recovery are integrated; there is no seeded demo password. [Authentication guide](docs/AUTHENTICATION.md).
 
-Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the topbar menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
+Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the sidebar workspace menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners and Admins manage eligible people. Managers can manage teams. Members and Viewers can browse people and teams. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
 

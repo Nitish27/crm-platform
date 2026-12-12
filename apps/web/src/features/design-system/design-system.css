@@ -32,6 +32,13 @@
   color: var(--muted);
   line-height: 1.7;
 }
+.form-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 20px 24px;
+  align-items: start;
+  margin-bottom: 24px;
+}
 .token-filter {
   max-width: 360px;
   margin-bottom: 24px;

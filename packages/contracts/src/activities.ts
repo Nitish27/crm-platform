@@ -93,13 +93,16 @@ export const activityQuerySchema = organizationDirectoryQuerySchema
     kind: activityKindSchema.optional(),
     taskState: taskStateSchema.optional(),
     mine: z.literal('true').optional(),
+    sort: z.enum(['newest', 'due']).default('newest'),
   })
   .refine((query) => Boolean(query.recordKind) === Boolean(query.recordId), {
     path: ['recordId'],
     message: 'Choose a record type and ID together.',
   })
   .refine(
-    (query) => !(query.taskState || query.mine) || query.kind === 'TASK',
+    (query) =>
+      !(query.taskState || query.mine || query.sort === 'due') ||
+      query.kind === 'TASK',
     {
       path: ['kind'],
       message: 'Task filters require the task activity type.',

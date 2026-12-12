@@ -1,6 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReportResult, SavedReport } from '@crm/contracts';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Button,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { reportOptions } from './reports-api';
 
@@ -25,29 +35,22 @@ export function ReportTable({
       {rows.length === 0 ? (
         <p>No records match this period.</p>
       ) : (
-        <div
-          className="collaboration-table-scroll"
-          tabIndex={0}
-          role="region"
-          aria-label={result.dimension + ' report'}
-        >
-          <table className="collaboration-table report-table">
-            <thead>
-              <tr>
-                <th scope="col">{result.dimension}</th>
+        <TableContainer label={result.dimension + ' report'}>
+          <Table className="report-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>{result.dimension}</TableHead>
                 {result.metrics.map((metric) => (
-                  <th key={metric} scope="col">
-                    {metric}
-                  </th>
+                  <TableHead key={metric}>{metric}</TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row, index) => (
-                <tr key={index}>
-                  <th scope="row">{row.label}</th>
+                <TableRow key={index}>
+                  <TableHead scope="row">{row.label}</TableHead>
                   {row.values.map((value, column) => (
-                    <td key={column}>
+                    <TableCell key={column}>
                       <span className="report-value">
                         {value.toLocaleString()}
                       </span>
@@ -58,13 +61,13 @@ export function ReportTable({
                           }}
                         />
                       </span>
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
       {result.truncated && (
         <p className="report-note">

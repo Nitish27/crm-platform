@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Label } from '@crm/ui';
+import { SelectField } from '@crm/ui';
 import type { PlatformDirectoryQuery } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
@@ -100,22 +100,20 @@ function WorkspaceDirectory({ operator }: { operator: Operator }) {
           label="Search by workspace name or slug"
           state={state}
         />
-        <div className="platform-field">
-          <Label htmlFor="platform-state">Workspace status</Label>
-          <select
-            className="ui-input"
-            id="platform-state"
-            value={filter}
-            onChange={(event) => {
-              setFilter(event.target.value as PlatformDirectoryQuery['state']);
-              state.first();
-            }}
-          >
-            <option value="all">All workspaces</option>
-            <option value="active">Active</option>
-            <option value="suspended">Suspended</option>
-          </select>
-        </div>
+        <SelectField
+          label="Workspace status"
+          className="platform-field"
+          id="platform-state"
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value as PlatformDirectoryQuery['state']);
+            state.first();
+          }}
+        >
+          <option value="all">All workspaces</option>
+          <option value="active">Active</option>
+          <option value="suspended">Suspended</option>
+        </SelectField>
       </div>
       {directory.isPending ? (
         <PageSkeleton />

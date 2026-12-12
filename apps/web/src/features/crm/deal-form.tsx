@@ -10,30 +10,39 @@ import {
   type PipelineView,
 } from '@crm/contracts';
 import type { z } from 'zod';
-import { Button, DialogClose, Label, toast } from '@crm/ui';
+import { Button, DateField, DialogClose, SelectField, toast } from '@crm/ui';
 import { AuthField } from '../auth/auth-field';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { CrmDialog } from './crm-dialog';
+import { type NewRecordProps } from './new-record';
 import { CompanyPicker } from './company-picker';
 import { DealContactPicker } from './deal-contact-picker';
+import { firstOpenStage } from './deal-format';
 import { createDeal, editDeal } from './deals-api';
 import { refreshAfterConflict, refreshCrm } from './queries';
 
 export function DealForm({
   context,
-  pipeline,
+  pipeline: initialPipeline,
+  pipelines = [],
   stageId,
   deal,
   close,
+  initialName,
+  returnFocus,
+  onAdded,
 }: {
   context: CollaborationContext;
   pipeline: Pick<PipelineView, 'id' | 'name' | 'stages'>;
+  /** Offers a pipeline choice for a new deal when there is more than one. */
+  pipelines?: PipelineView[];
   stageId: string;
   deal?: DealView;
   close: () => void;
-}) {
+} & NewRecordProps) {
   const client = useQueryClient();
+  const [pipeline, setPipeline] = useState(initialPipeline);
   const [revision] = useState(deal?.revision);
   const [company, setCompany] = useState(deal?.company ?? null);
   const [contact, setContact] = useState(deal?.contact ?? null);
@@ -42,7 +51,7 @@ export function DealForm({
   const form = useForm<z.input<typeof dealInputSchema>, unknown, DealInput>({
     resolver: zodResolver(dealInputSchema),
     defaultValues: {
-      name: deal?.name ?? '',
+      name: deal?.name ?? initialName ?? '',
       amount: deal?.amount ?? null,
       currency: deal?.currency ?? 'USD',
       expectedCloseDate: deal?.expectedCloseDate ?? null,
@@ -82,16 +91,18 @@ export function DealForm({
       }
       pending={action.isPending}
       close={close}
-      returnFocus={deal ? 'crm-edit-deal' : 'crm-add-deal'}
+      returnFocus={returnFocus ?? (deal ? 'crm-edit-deal' : 'crm-add-deal')}
     >
       <form
         className="auth-form"
         noValidate
         onSubmit={form.handleSubmit((input) =>
           action.mutate(input, {
-            onSuccess: () => {
+            onSuccess: (result) => {
               close();
-              toast.success(deal ? 'Deal updated' : 'Deal added');
+              if (deal) toast.success('Deal updated');
+              else if (onAdded) onAdded(result.deal.id);
+              else toast.success('Deal added');
             },
           }),
         )}
@@ -103,21 +114,41 @@ export function DealForm({
           {...form.register('name')}
           error={form.formState.errors.name?.message}
         />
+        {!deal && pipelines.length > 1 && (
+          <SelectField
+            label="Pipeline"
+            id="deal-pipeline"
+            value={pipeline.id}
+            onChange={(event) => {
+              const next = pipelines.find(
+                ({ id }) => id === event.target.value,
+              );
+              if (!next) return;
+              setPipeline(next);
+              form.setValue('pipelineId', next.id);
+              form.setValue('stageId', firstOpenStage(next));
+            }}
+          >
+            {pipelines.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
+        )}
         {!deal && (
-          <div className="crm-filter-field">
-            <Label htmlFor="deal-stage">Stage</Label>
-            <select
-              id="deal-stage"
-              className="workspace-select"
-              {...form.register('stageId')}
-            >
-              {pipeline.stages.map((stage) => (
-                <option key={stage.id} value={stage.id}>
-                  {stage.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            key={pipeline.id}
+            label="Stage"
+            id="deal-stage"
+            {...form.register('stageId')}
+          >
+            {pipeline.stages.map((stage) => (
+              <option key={stage.id} value={stage.id}>
+                {stage.name}
+              </option>
+            ))}
+          </SelectField>
         )}
         <div className="deal-form-row">
           <AuthField
@@ -130,23 +161,19 @@ export function DealForm({
             })}
             error={form.formState.errors.amount?.message}
           />
-          <div className="crm-filter-field">
-            <Label htmlFor="deal-currency">Currency</Label>
-            <select
-              id="deal-currency"
-              className="workspace-select"
-              {...form.register('currency')}
-            >
-              {DEAL_CURRENCIES.map((currency) => (
-                <option key={currency}>{currency}</option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Currency"
+            id="deal-currency"
+            {...form.register('currency')}
+          >
+            {DEAL_CURRENCIES.map((currency) => (
+              <option key={currency}>{currency}</option>
+            ))}
+          </SelectField>
         </div>
-        <AuthField
+        <DateField
           id="deal-close"
           label="Expected close date"
-          type="date"
           {...form.register('expectedCloseDate', {
             setValueAs: (value: string) => value || null,
           })}

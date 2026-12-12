@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { Button, DialogClose } from '@crm/ui';
 import { saveFile } from '../../app/download';
 import { ACTIVITY_LABELS, type ActivityView } from '@crm/contracts';
@@ -9,38 +8,10 @@ import type { CollaborationContext } from '../collaboration/collaboration-access
 import { CrmDialog } from '../crm/crm-dialog';
 import { closeDate as calendarDate } from '../crm/deal-format';
 import { refreshAfterConflict, refreshCrm } from '../crm/queries';
+import { DirectoryRecordLink } from '../directory/record-link';
 import { ActivityForm } from './activity-form';
 import { TaskAssigneeDialog } from './task-assignee-dialog';
 import { deleteActivity, downloadActivity, updateActivity } from './api';
-
-function RecordLink({ record }: { record: ActivityView['record'] }) {
-  switch (record.kind) {
-    case 'lead':
-      return (
-        <Link to="/leads/$leadId" params={{ leadId: record.id }}>
-          {record.name}
-        </Link>
-      );
-    case 'company':
-      return (
-        <Link to="/companies/$companyId" params={{ companyId: record.id }}>
-          {record.name}
-        </Link>
-      );
-    case 'contact':
-      return (
-        <Link to="/contacts/$contactId" params={{ contactId: record.id }}>
-          {record.name}
-        </Link>
-      );
-    case 'deal':
-      return (
-        <Link to="/deals/$dealId" params={{ dealId: record.id }}>
-          {record.name}
-        </Link>
-      );
-  }
-}
 
 export function ActivityItem({
   context,
@@ -91,7 +62,7 @@ export function ActivityItem({
         {showRecord ? <h2>{activity.title}</h2> : <h3>{activity.title}</h3>}
         {showRecord && (
           <p className="activity-record">
-            <RecordLink record={activity.record} />
+            <DirectoryRecordLink record={activity.record} />
           </p>
         )}
       </header>

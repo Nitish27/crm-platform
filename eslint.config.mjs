@@ -36,6 +36,25 @@ export default [
     },
   },
   {
+    files: ['apps/web/src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^(select|textarea|table|thead|tbody|tr|th|td)$/]',
+          message:
+            'Use the shared fields and tables from @crm/ui. Add a missing one there first.',
+        },
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^(input|Input|TextField|AuthField)$/] > JSXAttribute[name.name="type"][value.value=/^(checkbox|date|datetime-local)$/]',
+          message: 'Use CheckboxField, Checkbox or DateField from @crm/ui.',
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/api/**/*.spec.ts'],
     languageOptions: { globals: globals.jest },
   },

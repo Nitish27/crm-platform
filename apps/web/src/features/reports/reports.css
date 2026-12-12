@@ -1,6 +1,5 @@
 .report-page,
 .report-panel,
-.report-field,
 .report-table th {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -50,16 +49,6 @@
   margin: 0;
 }
 
-.report-field {
-  display: grid;
-  gap: 6px;
-}
-
-.report-field :is(select, input) {
-  max-width: 100%;
-  min-width: 0;
-}
-
 .report-actions,
 .report-between {
   display: flex;
@@ -70,18 +59,6 @@
 
 .report-between {
   justify-content: space-between;
-}
-
-.report-check {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.report-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
 }
 
 .report-note {

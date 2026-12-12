@@ -56,8 +56,6 @@
 }
 
 .platform-field {
-  display: grid;
-  gap: 6px;
   flex: 1 1 10rem;
   min-width: 0;
 }
@@ -87,17 +85,4 @@
   gap: 4px;
   flex: 1 1 11rem;
   min-width: 0;
-}
-
-.platform-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.platform-table td,
-.platform-table th {
-  text-align: start;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--border);
 }

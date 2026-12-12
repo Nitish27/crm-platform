@@ -6,7 +6,13 @@ import {
   type EmailTemplate,
   type EmailTemplateInput,
 } from '@crm/contracts';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import {
+  Button,
+  SelectField,
+  StatusMessage,
+  TextareaField,
+  toast,
+} from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -91,20 +97,17 @@ export function TemplateEditor({
             setForm({ ...form, subject: event.currentTarget.value })
           }
         />
-        <div className="report-field">
-          <Label htmlFor="template-body">Message body</Label>
-          <textarea
-            id="template-body"
-            className="ui-input"
-            required
-            maxLength={8000}
-            rows={6}
-            value={form.body}
-            onChange={(event) =>
-              setForm({ ...form, body: event.currentTarget.value })
-            }
-          />
-        </div>
+        <TextareaField
+          label="Message body"
+          id="template-body"
+          required
+          maxLength={8000}
+          rows={6}
+          value={form.body}
+          onChange={(event) =>
+            setForm({ ...form, body: event.currentTarget.value })
+          }
+        />
         {validation && (
           <StatusMessage tone="error" title="Check the template">
             {validation}
@@ -193,24 +196,21 @@ export function EmailComposer({
               setRequestKey(crypto.randomUUID());
             }}
           />
-          <div className="report-field">
-            <Label htmlFor="email-template-choice">Email template</Label>
-            <select
-              id="email-template-choice"
-              className="ui-input"
-              value={templateId}
-              onChange={(event) => {
-                setTemplateId(event.currentTarget.value);
-                setRequestKey(crypto.randomUUID());
-              }}
-            >
-              {templates.map((item) => (
-                <option value={item.id} key={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Email template"
+            id="email-template-choice"
+            value={templateId}
+            onChange={(event) => {
+              setTemplateId(event.currentTarget.value);
+              setRequestKey(crypto.randomUUID());
+            }}
+          >
+            {templates.map((item) => (
+              <option value={item.id} key={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </SelectField>
           {record && values && template && (
             <section
               className="report-panel email-preview"
