@@ -24,6 +24,12 @@ Milestone 1.6 adds:
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
 
+## Browser suite timeout fix
+
+On 2026-12-13 one of two CI runs on `b3a7748` failed `pnpm test:e2e` in the viewer invitation journey (`e2e/collaboration.spec.ts`), which used the default 30-second limit. It now allows 90 seconds; no application code changed.
+
+Run locally: the full development browser suite before the change, without retries and under CPU load (180 passed); the journey under heavier load, which timed out at 30 seconds on desktop and mobile before the change and passed on both in about 34 seconds after it. The production-preview suite was not rerun.
+
 ## Sales dashboard on Home
 
 On `feat/app-shell`. Home is now a sales dashboard with four views: Overview, Team, My work and Workspace. It replaces the Home described in part 2 below.

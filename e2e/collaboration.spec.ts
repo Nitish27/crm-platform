@@ -12,6 +12,8 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
   request,
   browser,
 }) => {
+  // Two accounts, two emails and about fifteen page loads exceed the 30s default on slow CI.
+  test.setTimeout(90000);
   const { organizationId } = await ownerWorkspace(page);
   const context = await browser.newContext({
     baseURL: 'http://localhost:5174',
