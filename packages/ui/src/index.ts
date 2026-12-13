@@ -42,8 +42,21 @@ export {
   DialogContent,
   SheetContent,
 } from './components/dialog';
+export { InfoTip } from './components/info-tip';
 export { Tooltip, TooltipProvider } from './components/tooltip';
 export { RadioGroup, RadioGroupItem, Switch } from './components/selection';
+export { Segmented } from './components/segmented';
+export {
+  TimeChart,
+  type TimePoint,
+  type TimeSeries,
+} from './components/chart/time-chart';
+export { Sparkline } from './components/chart/sparkline';
+export { BarList, type BarListItem } from './components/chart/bar-list';
+export {
+  ProgressBar,
+  type ProgressPart,
+} from './components/chart/progress-bar';
 export { Skeleton, StatusMessage, EmptyState } from './components/feedback';
 export { Command } from 'cmdk';
 export {

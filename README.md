@@ -22,7 +22,11 @@ Available pages: [Overview](http://localhost:5174/), [Appearance](http://localho
 
 Create an account at [Sign up](http://localhost:5174/sign-up), open its verification email in [local Mailpit](http://localhost:58025), confirm the link, then [sign in](http://localhost:5174/sign-in). [Account security](http://localhost:5174/settings/security) lists real sessions and supports revocation. Verification/resend and password recovery are integrated; there is no seeded demo password. [Authentication guide](docs/AUTHENTICATION.md).
 
+To review the interface with realistic data, run `pnpm db:seed:demo` after you verify your account. [Demo workspace guide](docs/DEVELOPMENT.md#demo-workspace)
+
 Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the sidebar workspace menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
+
+**Home** shows sales results for a chosen period, deals that need attention and your own priorities. Filter it, open the records behind a number, or select **Customize** to arrange your own layout. [Dashboard design](docs/DASHBOARD_DESIGN.md) · [Metric definitions](docs/METRIC_DEFINITIONS.md)
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners and Admins manage eligible people. Managers can manage teams. Members and Viewers can browse people and teams. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
 
@@ -66,11 +70,13 @@ Open **Directory → Ask AI assistant** to combine workspace record lookups and 
 
 ## Screenshots
 
-The local app running with a sample workspace and teams.
+The local app running with sample workspaces. The names and numbers are not real.
 
 ### Workspace home
 
-![Workspace home showing the setup checklist, recent activity, and people in Northstar Studio](docs/screenshots/workspace-home.png)
+![Sales overview of the Brightwave Software demo workspace, with key numbers, won deals against target, a forecast, deals that need attention and the member's priorities](docs/screenshots/workspace-home.png)
+
+![Team performance in dark mode, with a table of results for each member above the won deals chart](docs/screenshots/workspace-home-team.png)
 
 ### Teams
 
@@ -123,6 +129,7 @@ Use [Profile](http://localhost:5174/settings/profile), [Preferences](http://loca
 - [Full supplied specification](docs/MASTER_SPEC.md)
 - [Product](docs/PRODUCT.md) · [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md)
 - [Design system](docs/DESIGN_SYSTEM.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md)
+- [Dashboard design](docs/DASHBOARD_DESIGN.md) · [Dashboard architecture](docs/DASHBOARD_ARCHITECTURE.md) · [Metric definitions](docs/METRIC_DEFINITIONS.md)
 - [Foundation decision](docs/adr/0001-foundation.md) · [Shell decision](docs/adr/0002-application-shell.md) · [Authentication decision](docs/adr/0003-authentication.md)
 - [Settings/audit decision](docs/adr/0006-settings-audit.md) · [Settings/audit guide](docs/SETTINGS_AUDIT.md) · [Milestone 1.6 handoff](.planning/plans/01-06-SUMMARY.md)
 - [Tenancy decision](docs/adr/0004-tenancy-onboarding.md) · [Authorization decision](docs/adr/0005-authorization-collaboration.md) · [Milestone 1.5 handoff](.planning/plans/01-05-SUMMARY.md)

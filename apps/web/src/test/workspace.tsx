@@ -14,13 +14,14 @@ import type {
   AuthSession,
   OrganizationDirectory,
   PermissionKey,
-  SalesReport,
+  DealView,
   Today,
   WorkspaceAccess,
   WorkspaceHome,
 } from '@crm/contracts';
 import { TooltipProvider } from '@crm/ui';
 import { queryClient } from '../app/query-client';
+import { dashboardFixtures } from './dashboard-fixtures';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 export const userId = id(1);
@@ -82,6 +83,7 @@ const home: WorkspaceHome = {
   organizationId,
   memberCount: 1,
   teamCount: 0,
+  pendingInvitationCount: null,
   people: [],
   checklist: [
     {
@@ -96,59 +98,39 @@ const home: WorkspaceHome = {
   activityAvailable: false,
   activity: [],
 };
+const deal: DealView = {
+  id: id(5),
+  name: 'Renewal',
+  amount: null,
+  currency: 'USD',
+  expectedCloseDate: '2027-01-01',
+  closedAt: null,
+  pipeline: { id: id(6), name: 'Sales' },
+  stage: {
+    id: id(7),
+    name: 'Open',
+    kind: 'OPEN',
+    position: 0,
+    probability: 10,
+  },
+  contact: null,
+  company: null,
+  owner: null,
+  revision: 0,
+  createdAt: at,
+  updatedAt: at,
+};
 const today: Today = {
   date: '2026-12-14',
-  tasks: null,
+  tasks: { overdueCount: 0, todayCount: 0, items: [] },
   meetings: null,
   deals: {
     total: 1,
     currency: 'USD',
-    items: [
-      {
-        signal: 'MISSING_AMOUNT',
-        deal: {
-          id: id(5),
-          name: 'Renewal',
-          amount: null,
-          currency: 'USD',
-          expectedCloseDate: '2027-01-01',
-          closedAt: null,
-          pipeline: { id: id(6), name: 'Sales' },
-          stage: {
-            id: id(7),
-            name: 'Open',
-            kind: 'OPEN',
-            position: 0,
-            probability: 10,
-          },
-          contact: null,
-          company: null,
-          owner: null,
-          revision: 0,
-          createdAt: at,
-          updatedAt: at,
-        },
-      },
-    ],
+    items: [{ signal: 'MISSING_AMOUNT', deal }],
   },
 };
-const sales: SalesReport = {
-  month: '2026-12',
-  currency: 'USD',
-  wonAmount: '900.00',
-  wonCount: 1,
-  lostCount: 0,
-  wonWithoutAmount: 0,
-  winRate: 100,
-  openAmount: '0.00',
-  forecastAmount: '0.00',
-  openCount: 0,
-  openWithoutAmount: 0,
-  undatedOpenCount: 0,
-  undatedClosedCount: 0,
-  target: null,
-  stages: [],
-};
+export const dashboard = dashboardFixtures(deal);
 const note: ActivityView = {
   id: id(9),
   kind: 'NOTE',
@@ -173,8 +155,14 @@ export const endpoints = {
   access: `${root}/access`,
   home: `${root}/home`,
   today: `${root}/today`,
-  sales: `${root}/sales/report?month=2026-12&currency=USD`,
   activities: `${root}/activities?q=&limit=20`,
+  options: `${root}/dashboard/options`,
+  preferences: `${root}/dashboard/preferences`,
+  summary: `${root}/dashboard/summary`,
+  pipeline: `${root}/dashboard/pipeline`,
+  forecast: `${root}/dashboard/forecast`,
+  attention: `${root}/dashboard/attention`,
+  records: `${root}/dashboard/records`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -190,16 +178,27 @@ const bodies: Record<Endpoint, unknown> = {
   access,
   home,
   today,
-  sales,
+  ...dashboard,
   activities: { total: 1, nextCursor: null, activities: [note] },
 };
 
-type Answer = () => Response | Promise<Response>;
+type Answer = (method: string) => Response | Promise<Response>;
 const overrides = new Map<Endpoint, Answer>();
+/** Every request since the workspace started, newest last. */
+export const requests: { url: string; method: string; body: unknown }[] = [];
+
+/** Answers one endpoint with another body until `restore` is called. */
+export function answer(endpoint: Endpoint, body: unknown) {
+  overrides.set(endpoint, () => Response.json(body));
+}
 
 /** Makes one endpoint fail with a status until `restore` is called. */
-export function fail(endpoint: Endpoint, status: number) {
-  overrides.set(endpoint, () => new Response('{}', { status }));
+export function fail(endpoint: Endpoint, status: number, only?: 'PUT') {
+  overrides.set(endpoint, (method) =>
+    only && only !== method
+      ? Response.json(bodies[endpoint])
+      : new Response('{}', { status }),
+  );
 }
 /** Holds one endpoint open until the returned function runs. */
 export function hold(endpoint: Endpoint) {
@@ -220,6 +219,7 @@ export function restore(endpoint: Endpoint) {
 /** Signs in to a workspace whose API answers normally unless told otherwise. */
 export function startWorkspace() {
   overrides.clear();
+  requests.length = 0;
   queryClient.clear();
   // jsdom lacks these layout APIs.
   vi.stubGlobal(
@@ -237,12 +237,19 @@ export function startWorkspace() {
   }));
   Element.prototype.scrollIntoView = () => {};
   window.scrollTo = () => {};
-  vi.stubGlobal('fetch', async (url: string) => {
-    const endpoint = (Object.keys(endpoints) as Endpoint[]).find(
-      (key) => endpoints[key] === url,
-    );
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    requests.push({
+      url,
+      method,
+      body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+    });
+    const names = Object.keys(endpoints) as Endpoint[];
+    const endpoint =
+      names.find((key) => endpoints[key] === url) ??
+      names.find((key) => endpoints[key] === url.split('?')[0]);
     if (!endpoint) return new Response('{}', { status: 503 });
-    return overrides.get(endpoint)?.() ?? Response.json(bodies[endpoint]);
+    return overrides.get(endpoint)?.(method) ?? Response.json(bodies[endpoint]);
   });
 }
 
@@ -254,7 +261,11 @@ export const poll = () =>
     await new Promise((resolve) => setTimeout(resolve));
   });
 
-export function renderAt(shell: () => ReactNode, page: () => ReactNode) {
+export function renderAt(
+  shell: () => ReactNode,
+  page: () => ReactNode,
+  path = '/workspace',
+) {
   const rootRoute = createRootRoute({ component: shell });
   const router = createRouter({
     routeTree: rootRoute.addChildren([
@@ -264,7 +275,7 @@ export function renderAt(shell: () => ReactNode, page: () => ReactNode) {
         component: page,
       }),
     ]),
-    history: createMemoryHistory({ initialEntries: ['/workspace'] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
   });
   render(
     <QueryClientProvider client={queryClient}>
@@ -273,4 +284,5 @@ export function renderAt(shell: () => ReactNode, page: () => ReactNode) {
       </TooltipProvider>
     </QueryClientProvider>,
   );
+  return router;
 }

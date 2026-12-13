@@ -44,7 +44,7 @@ The directory orders by membership `createdAt` then `id`, with an index beginnin
 
 ## Browser flow and cache isolation
 
-After sign-in, `/workspace` sends accounts without memberships to `/onboarding`. If memberships exist but selection is missing, it sends them to `/workspaces`. `/workspaces/new` creates another workspace. The directory searches/pages actual memberships; workspace home shows the actual name, identifier, role, member count, time zone, creation date, and initial completed checks. Sales metrics/activity are not fabricated.
+After sign-in, `/workspace` sends accounts without memberships to `/onboarding`. If memberships exist but selection is missing, it sends them to `/workspaces`. `/workspaces/new` creates another workspace. The directory searches/pages actual memberships; workspace home shows the member's real sales numbers and work, or first steps when the workspace has no leads or deals yet. [Dashboard design](DASHBOARD_DESIGN.md)
 
 The sidebar workspace menu and directory perform real switches. Account navigation still reaches security/session controls. Both creation steps use the existing branded layout, shared controls, validation, progress and heading focus. The menu uses Radix portals and nonmodal keyboard navigation, Escape/focus restoration, and contrast-safe highlighted labels.
 

@@ -87,7 +87,7 @@ test('workspace home derives people, activity and optional setup progress from r
   await browserMutation(page, `organizations/${organizationId}/teams`, {
     name: 'Home signals',
   });
-  await page.reload();
+  await page.goto('/workspace?view=workspace');
   await expect(
     page.getByRole('heading', { name: 'Recent activity', exact: true }),
   ).toBeVisible();

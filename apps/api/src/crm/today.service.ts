@@ -22,6 +22,7 @@ import type { TenantContext } from '../organizations/organizations.repository.js
 import {
   collectDealSignals,
   dealSignalDates,
+  dealSignalFilters,
   overdueDealTask,
   signalWeights,
 } from './deal-signals.js';
@@ -117,16 +118,7 @@ export class TodayService {
             { ownerMembershipId: null },
           ],
         },
-        {
-          OR: [
-            { expectedCloseDate: { lt: dates.today } },
-            { expectedCloseDate: null },
-            { amount: null },
-            { ownerMembershipId: null },
-            { updatedAt: { lte: dates.stale } },
-            { recordActivities: { some: overdueTask } },
-          ],
-        },
+        { OR: Object.values(dealSignalFilters(context, dates)) },
       ],
     };
     const [recent, total, rows] = await Promise.all([

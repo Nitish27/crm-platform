@@ -6,7 +6,7 @@ import {
   useWorkspaceNavigation,
   type NavigationItem,
 } from '../../features/collaboration/use-workspace-navigation';
-import { todayOptions } from '../../features/home/home-api';
+import { todayOptions } from '../../features/dashboard/today-api';
 import { WorkspaceSwitcher } from '../../features/organizations/workspace-switcher';
 import { inSection, isSettingsPath } from '../navigation';
 

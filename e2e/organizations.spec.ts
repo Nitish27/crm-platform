@@ -217,7 +217,7 @@ test('tenant read errors hide the workspace data and logout clears entry access'
     page.getByRole('heading', { name: 'Workspace unavailable', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Your tasks', exact: true }),
+    page.getByRole('heading', { name: 'My priorities', exact: true }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();

@@ -6,6 +6,7 @@ import { GuideSection } from './guide-section';
 import { TokenReference } from './token-reference';
 import { FormExamples } from './form-examples';
 import { DataExamples } from './data-examples';
+import { ChartExamples } from './chart-examples';
 import { InteractionExamples } from './interaction-examples';
 import { FeedbackExamples } from './feedback-examples';
 
@@ -24,6 +25,7 @@ export function DesignSystemPage() {
       />
       <FormExamples />
       <DataExamples />
+      <ChartExamples />
       <InteractionExamples />
       <TokenReference />
       <FeedbackExamples />

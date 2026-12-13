@@ -126,9 +126,14 @@ function SearchResults() {
         useShellStore.getState().setCommandOpen(false);
       },
     }));
-  const sections = [
-    // "New contact …" asks for one thing, so it comes before any record.
-    ...(request ? [{ heading: 'Create', results: creates }] : []),
+  const pageSection = {
+    heading: 'Go to',
+    results: pages.filter(({ label }) => matchesWords(`go to ${label}`, query)),
+  };
+  const createSection = { heading: 'Create', results: creates };
+  // Records arrive late, so they go below what is already listed, and what
+  // belongs below them waits. Otherwise they would move the result Enter opens.
+  const recordSections = [
     {
       heading: 'Records',
       results: records.map((record): Result => ({
@@ -141,14 +146,14 @@ function SearchResults() {
         run: () => go(() => navigate(recordTarget(record))),
       })),
     },
-    {
-      heading: 'Go to',
-      results: pages.filter(({ label }) =>
-        matchesWords(`go to ${label}`, query),
-      ),
-    },
-    ...(request ? [] : [{ heading: 'Create', results: creates }]),
+    ...(request ? [] : [createSection]),
     { heading: 'Appearance', results: appearance },
+  ];
+  const sections = [
+    // "New contact …" asks for one thing, so it comes before anything else.
+    ...(request ? [createSection] : []),
+    pageSection,
+    ...(searching ? [] : recordSections),
   ].filter(({ results }) => results.length);
 
   // Keep the first result ready for Enter until the person moves the selection.
@@ -158,6 +163,9 @@ function SearchResults() {
     choice?.query === query && ids.includes(choice.id)
       ? choice.id
       : (ids[0] ?? '');
+  // Hold it by id, so refreshed records cannot put another result in its place.
+  if (active && (choice?.query !== query || choice.id !== active))
+    setChoice({ query, id: active });
   const [moving, setMoving] = useState(false);
   return (
     <Command

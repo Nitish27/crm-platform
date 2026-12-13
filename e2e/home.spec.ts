@@ -9,7 +9,7 @@ test('Home starts the day: create from search, finish a task and fix a deal', as
   await page.goto('/');
   await expect(page).toHaveURL('/workspace');
   await expect(
-    page.getByRole('heading', { name: /^Good \w+, Alex$/ }),
+    page.getByRole('heading', { name: 'Sales overview', exact: true }),
   ).toBeVisible();
 
   await page.keyboard.press('Control+k');
@@ -58,7 +58,7 @@ test('Home starts the day: create from search, finish a task and fix a deal', as
   expect(created.status()).toBe(201);
   await page.reload();
   const row = page
-    .getByRole('listitem')
+    .getByRole('row')
     .filter({ hasText: 'Website retainer' })
     .filter({ hasText: 'Close date passed' });
   await row.getByRole('button', { name: /^Update date/ }).click();
@@ -86,14 +86,15 @@ test('Home starts the day: create from search, finish a task and fix a deal', as
   ).toBe(true);
 });
 
-for (const [device, viewport] of [
-  ['a phone', { width: 390, height: 664 }],
-  ['a tablet', { width: 820, height: 1180 }],
-] as const)
-  test(`a confirmation leaves the shortcuts usable on ${device}`, async ({
-    page,
-  }) => {
-    await ownerWorkspace(page);
+test('a confirmation leaves the shortcuts usable on a phone and a tablet', async ({
+  page,
+}) => {
+  await ownerWorkspace(page);
+  for (const viewport of [
+    { width: 390, height: 664 },
+    { width: 820, height: 1180 },
+  ]) {
+    await page.goto('/workspace');
     await page.setViewportSize(viewport);
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Contact', exact: true }).click();
@@ -112,4 +113,5 @@ for (const [device, viewport] of [
       .getByRole('navigation', { name: 'Shortcuts', exact: true })
       .boundingBox())!;
     expect(message.y + message.height).toBeLessThanOrEqual(shortcuts.y);
-  });
+  }
+});

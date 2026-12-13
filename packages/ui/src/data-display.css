@@ -6,6 +6,22 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
+/* Inside a panel the rows run to its edges and line up with its title. */
+.ui-table-container[data-flush='true'] {
+  margin-inline: calc(var(--table-inset, 20px) * -1);
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+}
+.ui-table-container[data-flush='true'] :is(.ui-table-head, .ui-table-cell) {
+  padding-inline: 10px;
+}
+.ui-table-container[data-flush='true'] tr > :first-child {
+  padding-left: var(--table-inset, 20px);
+}
+.ui-table-container[data-flush='true'] tr > :last-child {
+  padding-right: var(--table-inset, 20px);
+}
 .ui-table {
   width: 100%;
   border-collapse: collapse;
@@ -107,6 +123,71 @@
 }
 .ui-tab-panel {
   padding-top: 20px;
+}
+
+.ui-info {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.ui-info:hover {
+  color: var(--foreground);
+  background: var(--hover);
+}
+.ui-info-text {
+  width: 290px;
+  padding: 12px 14px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.ui-info-text > :is(p, ul) {
+  margin: 0;
+}
+.ui-info-text > ul {
+  padding-left: 16px;
+}
+.ui-info-text li + li,
+.ui-info-text p + ul {
+  margin-top: 6px;
+}
+
+.ui-segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--muted-surface);
+}
+.ui-segment {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--secondary-foreground);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.ui-segment:hover:not(:disabled) {
+  color: var(--foreground);
+}
+.ui-segment[data-state='checked'] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--border);
+  font-weight: 550;
+}
+.ui-segment:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .ui-badge {
@@ -230,6 +311,10 @@
   }
   .ui-tab {
     min-height: 44px;
+  }
+  .ui-segment {
+    min-height: 40px;
+    padding-inline: 12px;
   }
   .ui-table-cell,
   .ui-table-head {

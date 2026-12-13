@@ -4,13 +4,19 @@ import { cn } from '../lib/utils';
 /** Scrolls sideways inside a named region, so wide tables never move the page. */
 export function TableContainer({
   label,
+  flush = false,
   className,
   ...props
-}: Omit<ComponentProps<'div'>, 'role' | 'aria-label'> & { label: string }) {
+}: Omit<ComponentProps<'div'>, 'role' | 'aria-label'> & {
+  label: string;
+  /** Fills a panel from edge to edge. The panel sets `--table-inset`. */
+  flush?: boolean;
+}) {
   return (
     <div
       data-slot="table-container"
       className={cn('ui-table-container', className)}
+      data-flush={flush}
       role="region"
       aria-label={label}
       tabIndex={0}

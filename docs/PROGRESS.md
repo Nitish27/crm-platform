@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-12 (Asia/Kolkata).
+Updated 2026-12-13 (Asia/Kolkata).
 
 ## Current state
 
@@ -24,6 +24,51 @@ Milestone 1.6 adds:
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
 
+## Sales dashboard on Home
+
+On `feat/app-shell`. Home is now a sales dashboard with four views: Overview, Team, My work and Workspace. It replaces the Home described in part 2 below.
+
+- Period presets and custom ranges, five comparisons, and filters for currency, pipeline, team and owner, all kept in the address.
+- Eleven key numbers, won value against target and an earlier period, forecast, open pipeline, lead funnel, lead sources, team results, deals that need attention with the action that fixes each one, the member's priorities, and findings from fixed rules.
+- The records behind a number open in a panel. Each member can arrange, resize and reset their own layout, by pointer or keyboard.
+- Nine read endpoints and one write under `organizations/{organizationId}/dashboard`, and one additive migration, `202612130001_dashboard_preferences`.
+- New shared components: `TimeChart`, `Sparkline`, `BarList`, `ProgressBar`, `Segmented`, `InfoTip` and a side panel. No package was added.
+
+See [Dashboard design](DASHBOARD_DESIGN.md), [Dashboard architecture](DASHBOARD_ARCHITECTURE.md) and [Metric definitions](METRIC_DEFINITIONS.md).
+
+On 2026-12-13 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                 |
+| ----------------------- | -------------------------------------- |
+| `pnpm typecheck`        | Passed                                 |
+| `pnpm lint`             | Passed                                 |
+| `pnpm format:check`     | Passed                                 |
+| `pnpm test`             | Passed: 52 API and 98 web              |
+| `pnpm test:integration` | Passed: 203, with 17 for the dashboard |
+| `pnpm build`            | Passed                                 |
+| `pnpm test:e2e`         | Passed: 180 desktop and mobile cases   |
+| `pnpm test:e2e:preview` | Passed: 180                            |
+
+The first browser run found two accessibility defects that the visual review had missed, both fixed: links inside notes differed from the text only by color, and the loading state of the key numbers broke its list. Reading the code again found two more in the records panel, also fixed, each with a test that failed first: closing days used the member's time zone instead of the workspace's, and loaded records stayed visible after access was refused. Repeating the dashboard specs found one more: for one frame after the window narrowed, a chart could make the page scroll sideways.
+
+The first integration run had one failure, a setup step that passed its five-second limit while the laptop was asleep. The full rerun passed.
+
+The browser suite had also grown past the API's limit of 150 sign-ins in 15 minutes. The limit is unchanged; the new specs share one sign-in for each device. [Development](DEVELOPMENT.md#checks)
+
+Every view was reviewed in Chromium in both themes with the demo workspace, at 1440×900 and 390×844, and Overview also at 1920×1080, 1280×800 and 768×1024. A synthetic workspace with 100,000 deals and 100,000 leads loaded Overview in about 1.0 second.
+
+Known limits: stage changes and past pipeline values are not stored, so there is no time in stage and no change for open pipeline. Targets cover only the whole workspace. Results follow the current owner of a record. The Sales page still uses UTC months.
+
+The migration has been applied to `crm_test` but not to the development database. Run `pnpm db:migrate` before opening Home there.
+
+Not verified: Safari, Firefox, screen readers, and several people using the dashboard at once on a large workspace.
+
+## Demo workspace seeder
+
+`pnpm db:seed:demo` adds an optional Brightwave Software workspace to the local development database so the interface can be reviewed with realistic records. It has no migration. See [Development](DEVELOPMENT.md#demo-workspace).
+
+Type checking, lint, 31 API unit/HTTP tests and all 186 database integration tests passed, including four for the seeder. Sixteen desktop and three mobile screens loaded as a demo Admin with no page or request errors. The committed browser suites and the production build were not run for this change.
+
 ## App shell redesign, part 2: navigation, search and Home
 
 Built on `feat/app-shell`, not merged. The sidebar groups destinations by task, and workspace administration moved into Settings. Phones have a bottom shortcut bar. Search finds pages and records and can start a new record. **New** opens the existing record forms from any page. Home shows due tasks, deals that need attention, today's meetings, sales against target, and setup progress. `GET /organizations/{organizationId}/today` supplies the first three, and task lists can be sorted by due date. There is no database migration. See [Design system](DESIGN_SYSTEM.md) and [Architecture](ARCHITECTURE.md).
@@ -40,7 +85,9 @@ On 2026-12-12 these passed against local PostgreSQL, Redis and Mailpit: `pnpm ty
 
 Earlier, in Chromium with generated API responses, 20 routes at desktop and phone widths and the shell flows (search, quick create, completing and undoing a task, fixing a deal, setup, workspace menu, dark theme, signed out, limited role, unavailable workspace) had no script errors, page overflow or axe WCAG A/AA violations.
 
-Open from the review: late search results can move the Enter target to a different item; Home uses the workspace day for deal signals while deal risk and recommendations use UTC; Home lists at most ten meetings without saying there are more; the sidebar task count loads the whole Today response; and the calendar's **Today** button uses the browser's day in UTC fields.
+Fixed from the review: late search results no longer change what Enter opens. Matching pages are listed first, records and the actions below them appear together once the search finishes, and a refresh keeps the highlighted result. Three new tests in `command-palette.spec.tsx` failed before the fix. All 61 web unit tests, web type checking, and lint and formatting of the changed files passed; the browser suites were not rerun.
+
+Open from the review: Home uses the workspace day for deal signals while deal risk and recommendations use UTC; Home lists at most ten meetings without saying there are more; the sidebar task count loads the whole Today response; and the calendar's **Today** button uses the browser's day in UTC fields.
 
 Not verified: Safari, Firefox and screen readers.
 

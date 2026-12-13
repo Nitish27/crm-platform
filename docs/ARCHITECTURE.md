@@ -34,6 +34,8 @@ The web consumes relative `/api` URLs with same-origin cookies. Vite proxies loc
 
 `GET /api/v1/organizations/{organizationId}/today` returns the signed-in member's due tasks, their deals that need attention, and today's meetings in one bounded response. A section is `null` when the member lacks its read permission. "Today" uses the workspace time zone. Deal signals come from the same rules as [deal risk](DEAL_RISK_ANALYSIS.md), with no AI call. The read is passive, so refreshing it does not extend an idle session.
 
+`DashboardModule` serves the sales numbers on Home: totals for a period and its comparison, open pipeline, forecast, lead funnel and sources, team results, deals that need attention, and the records behind each number. Aggregates repeat the tenant and permission predicates in SQL and read from one database snapshot. Each member's layout is stored on the membership with a revision. [Dashboard architecture](DASHBOARD_ARCHITECTURE.md)
+
 ## Browser application
 
 `app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, phone shortcut bar, search dialog, and quick create. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.

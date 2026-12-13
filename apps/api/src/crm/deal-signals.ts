@@ -29,6 +29,23 @@ export function overdueDealTask(context: TenantContext, today: Date) {
   } satisfies Prisma.RecordActivityWhereInput;
 }
 
+/** The query form of each signal that `collectDealSignals` reports. */
+export function dealSignalFilters(
+  context: TenantContext,
+  { today, stale }: ReturnType<typeof dealSignalDates>,
+) {
+  return {
+    PAST_CLOSE_DATE: { expectedCloseDate: { lt: today } },
+    OVERDUE_TASK: {
+      recordActivities: { some: overdueDealTask(context, today) },
+    },
+    STALE: { updatedAt: { lte: stale } },
+    MISSING_CLOSE_DATE: { expectedCloseDate: null },
+    MISSING_AMOUNT: { amount: null },
+    UNASSIGNED: { ownerMembershipId: null },
+  } satisfies Record<SalesSignal, Prisma.DealWhereInput>;
+}
+
 export function collectDealSignals(
   record: {
     expectedCloseDate: Date | null;

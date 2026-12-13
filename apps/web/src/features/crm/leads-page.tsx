@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import {
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
@@ -29,8 +29,10 @@ export function LeadsPage() {
 
 function LeadsDirectory({ context }: { context: CollaborationContext }) {
   const [adding, setAdding] = useState(false);
-  const [owner, setOwner] = useState<CrmOwnerFilter>();
-  const [status, setStatus] = useState<LeadStatus>();
+  // Home links here with filters already chosen.
+  const initial = useSearch({ from: '/leads' });
+  const [owner, setOwner] = useState<CrmOwnerFilter | undefined>(initial.owner);
+  const [status, setStatus] = useState<LeadStatus | undefined>(initial.status);
   const state = useDirectoryState();
   const result = useQuery(
     leadsOptions(context, state.search, state.cursor, status, owner),

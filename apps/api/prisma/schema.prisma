@@ -571,8 +571,9 @@ model OrganizationMembership {
 
   assignedActivities RecordActivity[]
 
-  directoryViews DirectorySavedView[]
-  mcpGrants      McpGrant[]
+  directoryViews      DirectorySavedView[]
+  mcpGrants           McpGrant[]
+  dashboardPreference DashboardPreference?
 
   @@unique([organizationId, userId])
   @@unique([organizationId, id])
@@ -657,6 +658,18 @@ model OnboardingDismissal {
   membership     OrganizationMembership @relation(fields: [organizationId, membershipId], references: [organizationId, id], onDelete: Cascade, map: "OnboardingDismissal_membership_fkey")
 
   @@id([organizationId, membershipId, step])
+}
+
+/// How one member arranged the Home dashboard in one workspace.
+model DashboardPreference {
+  organizationId String                 @db.Uuid
+  membershipId   String                 @db.Uuid
+  settings       Json
+  revision       Int                    @default(0)
+  updatedAt      DateTime               @updatedAt @db.Timestamptz(3)
+  membership     OrganizationMembership @relation(fields: [organizationId, membershipId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([organizationId, membershipId])
 }
 
 model TeamMembership {

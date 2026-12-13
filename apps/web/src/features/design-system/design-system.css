@@ -32,6 +32,13 @@
   color: var(--muted);
   line-height: 1.7;
 }
+.chart-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 24px 40px;
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
 .form-examples {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));

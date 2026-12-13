@@ -85,7 +85,7 @@ export class HomeService {
               expiresAt: { gt: new Date() },
             },
           })
-        : 0,
+        : null,
       db.userPreference.findUnique({
         where: { userId: context.userId },
         select: { reviewedAt: true },
@@ -111,6 +111,7 @@ export class HomeService {
       activity: activity?.events ?? [],
       memberCount,
       teamCount,
+      pendingInvitationCount: pendingInvitations,
       people: people.map((row) => ({
         id: row.id,
         name: row.user.name,
@@ -123,7 +124,7 @@ export class HomeService {
         settingsReviewed: Boolean(organization.setting?.reviewedAt),
         memberCount,
         teamCount,
-        pendingInvitations,
+        pendingInvitations: pendingInvitations ?? 0,
       }),
     };
   }

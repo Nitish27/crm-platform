@@ -120,6 +120,7 @@
   align-items: flex-start;
 }
 .workspace-checklist svg {
+  flex: none;
   box-sizing: content-box;
   padding: 5px;
   border-radius: 50%;

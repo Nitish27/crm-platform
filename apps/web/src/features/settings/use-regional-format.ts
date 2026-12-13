@@ -31,6 +31,7 @@ export function useRegionalFormat(workspace?: {
         new Date(value),
       ),
     number: (value: number) => new Intl.NumberFormat(locale).format(value),
+    locale,
     timeZone,
   };
 }

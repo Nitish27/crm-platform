@@ -1,5 +1,6 @@
 @import './controls.css';
 @import './data-display.css';
+@import './charts.css';
 
 :root {
   --background: #f8f9fc;
@@ -226,6 +227,48 @@
   overflow-y: auto;
   animation: ui-slide-in var(--motion-duration) ease-out;
 }
+.ui-sheet[data-side='right'] {
+  inset: 0 0 0 auto;
+  width: min(560px, 100vw);
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  animation-name: ui-slide-in-right;
+}
+.ui-sheet-header {
+  flex: none;
+  padding: 22px 60px 16px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.ui-sheet-header :is(h2, p) {
+  margin: 0;
+}
+.ui-sheet-header h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.ui-sheet-header p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.ui-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 24px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ui-sheet-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
 .ui-tooltip {
   z-index: 80;
   max-width: 250px;
@@ -397,6 +440,14 @@
 @keyframes ui-slide-in {
   from {
     transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes ui-slide-in-right {
+  from {
+    transform: translateX(100%);
   }
   to {
     transform: translateX(0);

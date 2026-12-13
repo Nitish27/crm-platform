@@ -40,10 +40,18 @@ Every form control, table, status label and person row in `apps/web` comes from 
 | People                     | `Person`, or `Avatar` beside a visible name                                                                           |
 | Action menus               | `Menu`, `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuLabel`, `MenuSeparator`     |
 | Floating content           | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                         |
+| A few ways to see one view | `Segmented`, such as Value or Deals                                                                                   |
+| An explanation on demand   | `InfoTip`; opens on click, so it also works by touch                                                                  |
+| A panel beside the page    | `SheetContent` with `side="right"`, using `ui-sheet-header`, `ui-sheet-body` and `ui-sheet-footer`                    |
+| Values over time           | `TimeChart`, or `Sparkline` beside a number                                                                           |
+| Ranked or ordered amounts  | `BarList`                                                                                                             |
+| Progress toward a goal     | `ProgressBar`                                                                                                         |
 
 The `*Field` components take `label`, `hint`, `error` and `optional`, and connect them to the control for assistive technology. `SelectField`, `TextField`, `TextareaField`, `DateField` and `CheckboxField` use native controls, so they work with React Hook Form's `register`. `ComboboxField` is a button, so bind it with `useController`; `TimeZoneField` is an example. The calendar code loads the first time a calendar opens.
 
-Styles are in `controls.css` (fields) and `data-display.css` (tables, tabs, badges, avatars). Do not restyle these controls in a feature stylesheet; feature styles only place them.
+Pass `flush` to `TableContainer` when the table runs to the edges of its panel; set `--table-inset` on the panel to align the cells with its padding.
+
+Styles are in `controls.css` (fields), `data-display.css` (tables, tabs, badges, avatars) and `charts.css` (charts and bars). Do not restyle these controls in a feature stylesheet; feature styles only place them.
 
 The package also provides Button, Input/Label, Dialog/Sheet, Tooltip, RadioGroup, Switch, Skeleton, StatusMessage, and EmptyState, and exports cmdk Command, Sonner Toaster/toast, and `cn`. Button variants are `default` (primary), `secondary`, `ghost`, and `destructive`; sizes are `default`, `sm`, and `icon`. Buttons default to `type="button"`; forms must request submit explicitly. Use `asChild` for a navigational link.
 
@@ -61,6 +69,24 @@ import { Button, StatusMessage } from '@crm/ui';
 `Menu` leaves the page behind it interactive and readable by assistive technology. Pass `modal` only when a menu must block the page.
 
 Label every field and icon-only control. Dialogs need a title, description, and sensible initial focus; use the shared portal content. Loading, empty, recoverable error, disabled, and success states have working examples in the interface kit. Toasts describe the action actually completed.
+
+### Charts
+
+`TimeChart` takes `points` and one to three `series`. A series has a `tone` that gives its meaning, and the color follows from it:
+
+| Tone      | Meaning                  | Token             | Look        |
+| --------- | ------------------------ | ----------------- | ----------- |
+| `current` | The period being read    | `--chart-current` | Accent      |
+| `compare` | What it is compared with | `--chart-compare` | Gray        |
+| `target`  | The goal                 | `--chart-target`  | Dashed line |
+
+`--chart-expected`, a lighter accent, marks value that is expected but not yet won in `ProgressBar` and `BarList`.
+
+The chart is one tab stop. Arrow keys, Home and End read each point aloud, Enter opens its records when `onSelect` is given, and **Table** shows the same numbers. A `null` value leaves a gap; a zero does not. Keep one unit for each chart, because it has a single axis.
+
+`Sparkline`, the bars of a `BarList` and `ProgressBar` are visual aids. Always give the value in text beside them.
+
+`--chart-1` through `--chart-5` are older categorical tokens. Some neighboring pairs are hard to tell apart with a color vision deficiency, so check and adjust them before using them to separate categories.
 
 ## Appearance and persistence
 
@@ -80,11 +106,11 @@ The Zustand store preserves both preferences on updates and synchronizes storage
 
 At widths below 900px, a bottom bar offers Home, Tasks, Search, Deals and More. More opens the full navigation as a modal sheet with focus trapping and Escape/close behavior. Desktop navigation supports a persistent compact mode with tooltips. Crossing into desktop closes the sheet.
 
-Cmd+K or Ctrl+K toggles search. It finds pages, records the member can read, theme choices and create actions. Typing `new contact Dana Wells` opens the contact form with the name filled in. Arrow keys select, Enter opens, and Escape closes. Search traps focus and returns it to its trigger.
+Cmd+K or Ctrl+K toggles search. It finds pages, records the member can read, theme choices and create actions. Typing `new contact Dana Wells` opens the contact form with the name filled in. Arrow keys select, Enter opens, and Escape closes. Matching pages come first; records, create actions and themes follow once the record search finishes, so late results never change what Enter opens. Search traps focus and returns it to its trigger.
 
 **New** lists the record types the member may create. `QuickCreate` opens the same form the record's own page uses, so validation and permissions are not duplicated. A record type added to `creatable-records.ts` appears in both New and search.
 
-Home answers what needs attention today: due tasks, deals with a problem and the action that fixes it, and meetings. Each section appears only with its read permission and has its own loading, empty and error state. Finishing a task offers Undo.
+Home is a sales dashboard with four views: Overview, Team, My work and Workspace. It shows key numbers, trends, deals that need attention and the member's own priorities for a chosen period and filters. Each widget appears only with its read permission and has its own loading, empty and error state. Finishing a task offers Undo. See [Dashboard design](DASHBOARD_DESIGN.md).
 
 `AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, password recovery, and two-step workspace creation use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state.
 
