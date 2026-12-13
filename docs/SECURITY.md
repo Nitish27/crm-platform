@@ -2,7 +2,7 @@
 
 ## Current security boundary
 
-Milestones 1.1–1.6 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Settings/audit are implemented; customer-data APIs and complete Phase 1 release validation remain pending.
+Milestones 1.1–1.6 provide public foundation pages, real account authentication, membership-scoped tenancy/onboarding and permission-based collaboration. Registration/verification, login/logout, recovery, session management, CSRF, throttling, workspace creation/switching, fixed roles/grants, invitations, member/team administration and last-owner protection are implemented. Phase 1 passed local release validation. Core CRM adds scoped lead, contact, company, deal, pipeline, conversion, and assignment APIs.
 
 Foundation controls include strict configuration validation, safe request IDs, security headers, explicit CORS origin, log redaction, query-free request logging, generic internal-error responses, dependency timeouts, loopback-only development ports, and tenant-aware database references. Dependency readiness returns only `up`/`down` states, never exception messages or connection URLs. Swagger is disabled in production.
 
@@ -29,7 +29,7 @@ These account controls have local behavioral, HTTP/database, browser, and automa
 
 See [Tenancy](TENANCY.md) and [Tenancy review](TENANCY_REVIEW.md). Verified membership establishes organization context, and workspace data queries repeat user/organization/membership predicates. Client headers and active selection are never grants. Missing/foreign workspace responses are indistinguishable; directory cursors are account/search-scoped. Mutations share the existing Origin/JSON/session-CSRF boundary and reject unknown identity/role fields. Creation/selection serialize with session revocation using account locks and conditional active-session updates.
 
-Creation retries are deduplicated by account/request key and normalized payload digest. Replays cannot restore lost membership. Scoped cache keys, aborted old requests, private-cache clearing on auth changes, and server-refetched cross-tab selection prevent old-scope data from painting a new workspace. Directory/session/access polling is passive. RLS remains deferred; no CRM data API is exposed.
+Creation retries are deduplicated by account/request key and normalized payload digest. Replays cannot restore lost membership. Scoped cache keys, aborted old requests, private-cache clearing on auth changes, and server-refetched cross-tab selection prevent old-scope data from painting a new workspace. Directory/session/access polling is passive. Application authorization and compound database constraints enforce CRM tenancy. Row-level security remains deferred.
 
 ## Collaboration boundary
 
@@ -39,13 +39,19 @@ Invitations use seven-day 256-bit fragment secrets, credential digests, matching
 
 Browser permissions control presentation only. Current access refreshes passively on focus/every sixty seconds; a changed scope or grant set closes obsolete dialogs. Denied access hides private content, and backend checks apply immediately even before browser refresh. No invitation credential or identity is stored in browser persistence.
 
+## CRM directory boundary
+
+Lead, contact, company, deal, pipeline, conversion, and assignment requests use the shared verified-session, organization, and permission guards. Reads repeat current grants in query predicates, including related labels, counts and cursor lookups. Write transactions recheck the session and grants under the account and organization locks. Revisions detect stale edits and deletes. Compound foreign keys enforce same-workspace ownership, company relationships and conversion links. Assignment and conversion recheck additional resource grants under the organization lock. Only current workspace memberships can receive assignments.
+
+CRM audit entries use generic resource labels and record IDs. Lead and contact fields, owner names, and company names are excluded from CRM audit entries. Deal writes recheck stage and related-record grants and scope destination identifiers in the transaction. Pipeline changes and deal moves serialize under the organization lock. Exact-Origin JSON and the session-bound CSRF proof protect all CRM writes. Activity queries additionally repeat the current parent-record grant. File validation checks supported extensions, content signatures or UTF-8 text, decoded size and storage quotas. Downloads use attachment disposition, an octet-stream response and no-store caching. [Activities](ACTIVITIES.md) [CRM directory](CRM_DIRECTORY.md)
+
 ## Dependency review
 
-The 2026-11-27 full-workspace `pnpm audit --json` scan reports zero advisories after explicit overrides for `glob` 14.0.2, `minimatch` 11.0.1, and Prisma configuration's `effect` 3.22.1. These fix GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, and GHSA-7589-6fvf-x4pw, all found in development/tooling paths. Node 24 compatibility, Prisma generation/migrations, and test/build behavior are checked after the upgrades. Recheck on dependency changes and during milestone 1.7.
+On 2026-12-01 the full-workspace registry scan identified advisories for `glob` and `cross-spawn`. The workspace now resolves these packages to `glob` 14.0.6 and `cross-spawn` 7.1.0. The full `pnpm audit --json` scan reported zero advisories after the updates. Existing minimum patches for `minimatch` and Prisma configuration's `effect` remain pinned. [Phase 1 release validation](RELEASE_VALIDATION.md#dependency-updates) records the audit and compatibility checks.
 
 New direct runtime dependencies have immediate consumers: Argon2 password hashing (MIT), Nodemailer SMTP (MIT-0), cookie-parser (MIT), React Hook Form/Zod resolver (MIT), and frontend Zod contracts (MIT). Versions are pinned; hashing, transport, and form boundaries keep replacements localized. Build permission is explicit for the Argon2 native addon. No new authentication vendor or external service is required.
 
-## Threat model for remaining Phase 1
+## Threat model and release controls
 
 | Threat                              | Required control before release                                                                    |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
@@ -63,7 +69,7 @@ The example database password is exclusively for local development, with Postgre
 
 `pnpm env:setup` generates a random project-local `AUTH_SECRET` and preserves valid existing values. Production configuration requires HTTPS and authenticated SMTP; SMTP enforces TLS. Keep secrets in the deployment's secret manager. Plan rotation around encrypted pending mail and explicit session revocation; do not silently regenerate a deployed key.
 
-Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, retention/cleanup and the full Phase 1 acceptance/security review. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
+Production release still requires deployment-specific TLS/proxy verification, backup/restore, delivery monitoring and queue maintenance, and retention/cleanup. The [Phase 1 release validation](RELEASE_VALIDATION.md) describes the local evidence and the remaining production checks. OAuth/MFA/passkeys and enterprise identity providers remain future work from the master specification.
 
 ## Settings and audit boundary
 
@@ -72,3 +78,7 @@ Settings repeat current account/session or membership/grants under existing lock
 Closed audit actions and field/role/count metadata are awaited inside each relevant domain transaction. Audit failure rolls back the associated write. Snapshots contain display/resource names, not credentials, recipient email or raw requests. Legacy metadata is sanitized before presentation. Scope XOR is enforced by PostgreSQL; there is no history mutation API. This is application-level append-only behavior, not privileged-database tamper resistance. Retention/archive and deployment monitoring remain operational decisions.
 
 Browser settings retain original form revisions/drafts through refetch failures, cancel obsolete scoped reads and bind appearance acknowledgements to the initiating account. Home cache keys include grants; lower-role home responses contain no audit events. [Settings/audit review](SETTINGS_AUDIT_REVIEW.md) records targeted verification and remaining limits.
+
+## Directory extension safeguards
+
+Search, filtering, and exports repeat workspace and record grants. Personal saved views derive their owner from the authenticated membership. Custom values are validated against the scoped field definition. Bulk changes and merges recheck permissions, revisions, and record identity in the same transaction as their writes. CSV import validates row formats and same-workspace links before creating any rows. Export escapes cells that could be interpreted as spreadsheet formulas. [Directory extensions](DIRECTORY_EXTENSIONS.md)

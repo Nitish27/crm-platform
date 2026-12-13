@@ -8,6 +8,15 @@ import { AuthModule } from './auth/auth.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { CollaborationModule } from './collaboration/collaboration.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { CrmModule } from './crm/crm.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
+import { DirectoryModule } from './directory/directory.module.js';
+import { WorkflowModule } from './workflows/workflow.module.js';
+import { ReportingModule } from './reporting/reporting.module.js';
+import { BillingModule } from './billing/billing.module.js';
+import { PlatformModule } from './platform/platform.module.js';
+import { McpModule } from './mcp/mcp.module.js';
+import { CrmAssistantModule } from './assistant/crm-assistant.module.js';
 
 @Module({
   imports: [
@@ -54,6 +63,15 @@ import { SettingsModule } from './settings/settings.module.js';
     OrganizationsModule,
     CollaborationModule,
     SettingsModule,
+    CrmModule,
+    DashboardModule,
+    DirectoryModule,
+    CrmAssistantModule,
+    McpModule,
+    WorkflowModule,
+    ReportingModule,
+    BillingModule,
+    PlatformModule,
   ],
 })
 export class AppModule {}

@@ -24,7 +24,8 @@
     "db:generate": "pnpm --filter @crm/api db:generate",
     "db:validate": "dotenv -e .env -- pnpm --filter @crm/api db:validate",
     "db:migrate": "dotenv -e .env -- pnpm --filter @crm/api db:migrate",
-    "db:migrate:dev": "dotenv -e .env -- pnpm --filter @crm/api db:migrate:dev"
+    "db:migrate:dev": "dotenv -e .env -- pnpm --filter @crm/api db:migrate:dev",
+    "db:seed:demo": "dotenv -e .env -- pnpm --filter @crm/api db:seed:demo"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

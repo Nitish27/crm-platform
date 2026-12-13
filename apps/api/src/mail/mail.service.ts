@@ -7,10 +7,15 @@ import {
 } from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { APP_CONFIG, type AppConfig } from '../config/environment.js';
+import {
+  openWorkspace,
+  workspaceCanRun,
+} from '../organizations/workspace-state.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { decryptMail, encryptMail, type MailPayload } from './mail-crypto.js';
 import { validInvitationDelivery } from './invitation-mail.js';
+import { validContactDelivery } from './contact-mail.js';
 
 @Injectable()
 export class MailService implements OnModuleInit, OnModuleDestroy {
@@ -59,6 +64,27 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
       },
     });
   }
+  queueContact(
+    tx: Prisma.TransactionClient,
+    data: {
+      organizationId: string;
+      userId: string;
+      crmMembershipId: string;
+      crmContactId: string;
+      crmTemplateId: string | null;
+      crmDraftHash: string | null;
+      crmRequestKey: string;
+    },
+    payload: MailPayload,
+  ) {
+    return tx.mailDelivery.create({
+      data: {
+        ...data,
+        kind: 'crm-contact',
+        payload: encryptMail(this.config.AUTH_SECRET, payload),
+      },
+    });
+  }
   onModuleInit(): void {
     this.timer = setInterval(() => {
       void this.flush();
@@ -73,7 +99,7 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
   async flush(): Promise<void> {
     if (this.processing) return this.processing;
     this.processing = this.deliver().catch(() => {
-      this.logger.warn('Authentication email queue is temporarily unavailable');
+      this.logger.warn('Email queue is temporarily unavailable');
     });
     try {
       await this.processing;
@@ -83,8 +109,27 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
   }
   private async deliver(): Promise<void> {
     const now = new Date();
+    const allowedWorkspace = {
+      OR: [
+        { organizationId: null },
+        { invitation: { organization: openWorkspace } },
+        { crmContact: { organization: openWorkspace } },
+      ],
+    };
+    await this.database.client.mailDelivery.updateMany({
+      where: {
+        ...allowedWorkspace,
+        kind: 'crm-contact',
+        sentAt: null,
+        payload: { not: null },
+        attempts: { gte: 5 },
+        nextAttemptAt: { lte: now },
+      },
+      data: { payload: null, failedAt: now },
+    });
     const jobs = await this.database.client.mailDelivery.findMany({
       where: {
+        ...allowedWorkspace,
         sentAt: null,
         payload: { not: null },
         attempts: { lt: 5 },
@@ -96,6 +141,7 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
     for (const job of jobs) {
       const claim = await this.database.client.mailDelivery.updateMany({
         where: {
+          ...allowedWorkspace,
           id: job.id,
           sentAt: null,
           attempts: job.attempts,
@@ -108,17 +154,40 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
       });
       if (!claim.count || !job.payload) continue;
       try {
-        if (!(await validInvitationDelivery(this.database.client, job))) {
+        const contact = job.kind === 'crm-contact';
+        const payload = contact
+          ? decryptMail(this.config.AUTH_SECRET, job.payload)
+          : null;
+        const eligible = payload
+          ? await validContactDelivery(this.database.client, job, payload.to)
+          : await validInvitationDelivery(this.database.client, job);
+        if (
+          job.organizationId &&
+          !(await workspaceCanRun(
+            this.database.client,
+            job.organizationId,
+            openWorkspace,
+          ))
+        ) {
+          await this.database.client.mailDelivery.updateMany({
+            where: { id: job.id, sentAt: null, attempts: job.attempts + 1 },
+            data: { attempts: job.attempts, nextAttemptAt: job.nextAttemptAt },
+          });
+          continue;
+        }
+        if (!eligible) {
           await this.database.client.mailDelivery.updateMany({
             where: { id: job.id, attempts: job.attempts + 1 },
             data: { payload: null, failedAt: new Date(), attempts: 5 },
           });
           continue;
         }
-        const payload = decryptMail(this.config.AUTH_SECRET, job.payload);
         const result = await this.transport.sendMail({
           from: this.config.SMTP_FROM,
-          ...payload,
+          ...(contact && {
+            messageId: `<crm-${job.id}@${this.config.SMTP_FROM.split('@').at(-1)}>`,
+          }),
+          ...(payload ?? decryptMail(this.config.AUTH_SECRET, job.payload)),
         });
         if (result.accepted.length !== 1)
           throw new Error('SMTP did not accept delivery');
@@ -131,13 +200,16 @@ export class MailService implements OnModuleInit, OnModuleDestroy {
           where: { id: job.id, attempts: job.attempts + 1 },
           data: {
             failedAt: new Date(),
+            ...(job.kind === 'crm-contact' && job.attempts + 1 >= 5
+              ? { payload: null }
+              : {}),
             nextAttemptAt: new Date(
               Date.now() + Math.min(60000, 2000 * 2 ** job.attempts),
             ),
           },
         });
         this.logger.warn(
-          'Authentication email delivery delayed; retry status is stored in the queue',
+          'Email delivery delayed; retry status is stored in the queue',
         );
       }
     }

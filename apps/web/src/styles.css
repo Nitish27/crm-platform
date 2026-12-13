@@ -12,6 +12,9 @@
 @import './features/settings/settings.css';
 @import './features/audit/audit.css';
 @import './features/notifications/notifications.css';
+@import './features/crm/crm.css';
+@import './features/activities/activities.css';
+@import './features/directory/directory.css';
 @source '../../../packages/ui/src';
 
 @theme inline {
@@ -63,6 +66,10 @@ button:disabled {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
+}
+/* Headings receive focus after navigation for screen readers, not as a control. */
+h1[tabindex='-1']:focus-visible {
+  outline: none;
 }
 .skip-link {
   position: fixed;

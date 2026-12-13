@@ -8,6 +8,7 @@ import { lockAccount } from './auth-transactions.js';
 import { AuthError } from './auth-error.js';
 import { verifyPassword } from './password.js';
 import { writeAudit } from '../audit/audit-writer.js';
+import { openWorkspace } from '../organizations/workspace-state.js';
 
 export type SessionContext = {
   id: string;
@@ -46,7 +47,7 @@ export class SessionService {
         data: { revokedAt: new Date() },
       });
     const membership = await tx.organizationMembership.findFirst({
-      where: { userId: user.id },
+      where: { userId: user.id, organization: openWorkspace },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { organizationId: true },
     });
@@ -180,6 +181,7 @@ export class SessionService {
       where: {
         id: context.id,
         userId: context.userId,
+        user: { emailVerifiedAt: { not: null } },
         revokedAt: null,
         expiresAt: { gt: now },
         lastSeenAt: { gt: new Date(now.getTime() - SESSION_IDLE_MS) },

@@ -1,0 +1,278 @@
+.crm-page .page-header h1,
+.crm-page .page-description,
+.crm-dialog .ui-dialog-description {
+  overflow-wrap: anywhere;
+}
+
+.crm-table {
+  min-width: 620px;
+}
+
+.crm-table td {
+  overflow-wrap: anywhere;
+  max-width: 270px;
+}
+
+.crm-table td:first-child:not(:has(> .ui-checkbox)) {
+  min-width: 140px;
+  font-weight: 550;
+}
+
+.crm-filter {
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.crm-filter a,
+.crm-fields a,
+.crm-table a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.crm-record-panel {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: clamp(16px, 4vw, 30px);
+}
+
+.crm-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 22px;
+  margin: 0;
+}
+
+.crm-fields + a {
+  margin-top: 22px;
+}
+
+.crm-fields dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.crm-fields dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.crm-company-options {
+  max-height: 12rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.crm-company-options button {
+  max-width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.crm-directory-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.crm-directory-filters > .ui-field,
+.directory-actions > .ui-field {
+  min-width: min(180px, 100%);
+}
+
+.crm-owner-email {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.deal-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(288px, 90%);
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  overscroll-behavior-inline: contain;
+}
+
+.deal-column {
+  min-width: 0;
+  min-height: 180px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.deal-column[data-drop-ready='true'] {
+  border-style: dashed;
+}
+
+.deal-column-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.deal-column-header h2,
+.pipeline-card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.deal-column-header p,
+.deal-column-header span,
+.deal-empty-column,
+.deal-card span,
+.pipeline-card li span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.deal-column-header p {
+  margin: 4px 0;
+}
+
+.deal-cards,
+.pipeline-draft {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.deal-card,
+.pipeline-stage-editor {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.deal-card[draggable='true'] {
+  cursor: grab;
+}
+
+.deal-card a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.deal-card button,
+.pipeline-stage-actions > button {
+  justify-self: start;
+}
+
+.deal-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(84px, auto);
+  align-items: start;
+  gap: 10px;
+}
+
+.deal-relationships summary {
+  cursor: pointer;
+}
+
+.deal-relationships > .ui-field {
+  margin-top: 16px;
+}
+
+.pipeline-list,
+.pipeline-stage-editor {
+  display: grid;
+  gap: 12px;
+}
+
+.pipeline-card,
+.pipeline-card li {
+  overflow-wrap: anywhere;
+}
+
+.pipeline-card > header,
+.pipeline-stage-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pipeline-card > header {
+  justify-content: space-between;
+}
+
+.pipeline-card li {
+  margin-top: 8px;
+}
+
+.lead-scoring {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+.lead-scoring h2,
+.lead-scoring h3,
+.lead-scoring p {
+  margin: 0 0 12px;
+}
+
+.lead-scoring-actions,
+.lead-scoring-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+
+.lead-scoring-result strong {
+  font-size: 1.45rem;
+}
+
+.lead-score-stale {
+  display: block;
+  color: var(--muted);
+}
+
+.deal-risk {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+.deal-risk :is(h2, h3, p) {
+  margin-top: 0;
+}
+
+.deal-risk-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 8px;
+}
+
+.deal-risk-status strong {
+  font-size: 1.25rem;
+}
+
+.deal-risk-factors {
+  padding-inline-start: 22px;
+}
+
+.deal-risk-factors p {
+  margin: 3px 0 10px;
+  color: var(--muted);
+}

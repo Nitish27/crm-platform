@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 import { accountContext, type AccountRequest } from '../auth/session.guard.js';
 import { OrganizationError } from './organization-error.js';
+import { requireOpenWorkspace } from './workspace-state.js';
 import {
   OrganizationsRepository,
   type TenantContext,
@@ -37,6 +38,7 @@ export class TenantGuard implements CanActivate {
       organizationId as string,
     );
     if (!membership) throw new NotFoundException();
+    requireOpenWorkspace(membership.organization.suspendedAt);
     request.tenant = Object.freeze({
       userId: account.userId,
       organizationId: membership.organizationId,

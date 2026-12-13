@@ -107,6 +107,22 @@ export class MembersService {
           inviterMembershipId: id,
         },
       });
+      const assignments = {
+        organizationId: scope.tenant.organizationId,
+        ownerMembershipId: id,
+      };
+      const cleared = { ownerMembershipId: null, revision: { increment: 1 } };
+      await tx.recordActivity.updateMany({
+        where: {
+          organizationId: scope.tenant.organizationId,
+          assigneeMembershipId: id,
+        },
+        data: { assigneeMembershipId: null, revision: { increment: 1 } },
+      });
+      await tx.deal.updateMany({ where: assignments, data: cleared });
+      await tx.lead.updateMany({ where: assignments, data: cleared });
+      await tx.contact.updateMany({ where: assignments, data: cleared });
+      await tx.company.updateMany({ where: assignments, data: cleared });
       await tx.organizationMembership.deleteMany({
         where: {
           id,

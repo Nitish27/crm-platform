@@ -29,12 +29,23 @@ if (
 )
   throw new Error('Account fixtures must belong to the current browser run');
 
+const id = process.argv[2];
+if (
+  id &&
+  ![
+    process.env.CRM_E2E_PLATFORM_DESKTOP_ID,
+    process.env.CRM_E2E_PLATFORM_MOBILE_ID,
+  ].includes(id)
+)
+  throw new Error('That account ID is reserved outside this browser run');
+
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: connection }),
 });
 try {
   await db.user.create({
     data: {
+      ...(id && { id }),
       name: input.data.name,
       email: input.data.email,
       passwordHash: await hashPassword(input.data.password),

@@ -91,6 +91,21 @@ export async function readApi<T>(
     schema,
   );
 }
+export async function readBlobApi(
+  path: string,
+  contentType = 'application/octet-stream',
+): Promise<Blob> {
+  const response = await fetchApi(path, {
+    headers: { Accept: contentType },
+  });
+  if (!response.ok) await readResponse(response, successSchema);
+  if (response.headers.get('content-type')?.split(';')[0] !== contentType)
+    throw new AuthApiError(
+      'The file could not be downloaded.',
+      response.status,
+    );
+  return response.blob();
+}
 const fetchAccount = (path: string, options?: RequestInit) =>
   fetchApi(`auth/${path}`, options);
 export function clearWorkspaceCache(): void {

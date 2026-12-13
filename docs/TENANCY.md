@@ -44,9 +44,9 @@ The directory orders by membership `createdAt` then `id`, with an index beginnin
 
 ## Browser flow and cache isolation
 
-After sign-in, `/workspace` sends accounts without memberships to `/onboarding`. If memberships exist but selection is missing, it sends them to `/workspaces`. `/workspaces/new` creates another workspace. The directory searches/pages actual memberships; workspace home shows the actual name, identifier, role, member count, time zone, creation date, and initial completed checks. Sales metrics/activity are not fabricated.
+After sign-in, `/workspace` sends accounts without memberships to `/onboarding`. If memberships exist but selection is missing, it sends them to `/workspaces`. `/workspaces/new` creates another workspace. The directory searches/pages actual memberships; workspace home shows the member's real sales numbers and work, or first steps when the workspace has no leads or deals yet. [Dashboard design](DASHBOARD_DESIGN.md)
 
-The topbar menu and directory perform real switches. Account navigation still reaches security/session controls. Both creation steps use the existing branded layout, shared controls, validation, progress and heading focus. The menu uses Radix portals and nonmodal keyboard navigation, Escape/focus restoration, and contrast-safe highlighted labels.
+The sidebar workspace menu and directory perform real switches. Account navigation still reaches security/session controls. Both creation steps use the existing branded layout, shared controls, validation, progress and heading focus. The menu uses Radix portals and nonmodal keyboard navigation, Escape/focus restoration, and contrast-safe highlighted labels.
 
 Directory keys begin with `['organizations', userId]`; tenant views use `['tenant', userId, organizationId, 'summary']`. Switching serializes local actions/other-tab refreshes, hides tenant content, aborts/removes previous tenant and directory queries, and reloads the server directory after success or uncertain failure. Tenant GETs consume abort signals. Old in-flight responses cannot fill the new organization's key. Logout, reset, unauthorized responses, account changes and auth notifications clear private caches.
 

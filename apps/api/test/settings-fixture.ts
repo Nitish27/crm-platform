@@ -139,6 +139,18 @@ export class SettingsFixture {
     await this.db.invitation.deleteMany({
       where: { organizationId: { in: this.organizations } },
     });
+    await this.db.deal.deleteMany({
+      where: { organizationId: { in: this.organizations } },
+    });
+    await this.db.lead.deleteMany({
+      where: { organizationId: { in: this.organizations } },
+    });
+    await this.db.contact.deleteMany({
+      where: { organizationId: { in: this.organizations } },
+    });
+    await this.db.company.deleteMany({
+      where: { organizationId: { in: this.organizations } },
+    });
     await this.db.organizationMembership.deleteMany({
       where: { organizationId: { in: this.organizations } },
     });

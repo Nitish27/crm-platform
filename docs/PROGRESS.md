@@ -1,15 +1,14 @@
 # Progress
 
-Updated: 2026-12-01 (Asia/Kolkata). Historical milestone verification below was recorded on 2026-11-27; publication checks are recorded separately.
+Updated 2026-12-13 (Asia/Kolkata).
 
 ## Current state
 
-- Phase: **1 — SaaS foundation, in progress**.
-- Completed locally: **1.1–1.5**.
-- Active: **1.6 — Settings and audit**, implementation delivered; final acceptance in progress. Phase 1 release validation is 1.7.
-- **CRM remains pending.** No Phase 2, deployment or paid resource was started. GitHub publication was separately authorized on 2026-12-01.
+- Phase **1 — SaaS foundation** has passed local release validation, including milestones **1.1–1.7**.
+- Phase **2 — Core CRM** includes Contacts and Companies, Leads and record ownership, Deals and pipelines, Activities, and **2.5 Directory extensions**.
 - Working name: `crm-platform`; brand/domain remain undecided. Repository: [Nitish27/crm-platform](https://github.com/Nitish27/crm-platform).
-- Local branch: `feat/settings-audit`.
+- Phase **3 — Sales intelligence, automation, commercialization** includes milestones **3.1–3.5** through Platform administration.
+- Phase **4 — AI-native CRM** through milestone **4.10** is merged into `main`. Milestone **4.11** is on `feat/mcp-integrations`, based on `main`.
 - Source: [shared planning conversation](https://chatgpt.com/share/6b082f46-d708-83e8-a94a-206a6405e680), preserved in [MASTER_SPEC.md](MASTER_SPEC.md).
 
 ## Implemented functionality
@@ -25,56 +24,292 @@ Milestone 1.6 adds:
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
 
-## Verification for milestone 1.6
+## Browser suite timeout fix
 
-Node **24.22.0**, pnpm **12.23.0**, installed Prisma **7.10.1**. Local evidence; remote CI has not run.
+On 2026-12-13 one of two CI runs on `b3a7748` failed `pnpm test:e2e` in the viewer invitation journey (`e2e/collaboration.spec.ts`), which used the default 30-second limit. It now allows 90 seconds; no application code changed.
 
-| Check                                           | Result                                                                                                                                                     |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frozen offline installation                     | Passed using existing pnpm cache; lockfile unchanged; no new dependency.                                                                                   |
-| Prisma generation/validation                    | Passed.                                                                                                                                                    |
-| Application/test migrations                     | Five additive 1.6 migrations applied without reset; both databases current at twelve migrations.                                                           |
-| Lint / typecheck                                | Passed across the workspace.                                                                                                                               |
-| Unit/HTTP                                       | **41 passed**: 23 API, 18 web.                                                                                                                             |
-| Real PostgreSQL integration                     | **84 passed**, nine suites: 51 previous boundary scenarios plus 11 settings, 4 notification, 3 home, 10 audit writer and 5 audit reader/home cases.        |
-| Build                                           | API/web/contracts/UI passed; no large-chunk warning.                                                                                                       |
-| New focused browser scenarios                   | **18 passed**, desktop/mobile: real settings, revision/network recovery, scope/account switches, notifications, audit/home, formatting and accessibility.  |
-| Full development browser suite                  | **112 passed**, desktop/mobile Chromium with Vite development and compiled API.                                                                            |
-| Full production-preview browser suite           | Pending.                                                                                                                                                   |
-| Dependency audit                                | Pending.                                                                                                                                                   |
-| Accessibility/visual review                     | Automated axe, keyboard/portal focus/Escape, themes, named contained table scroll and 320px reflow pass in targeted tests. Final screenshots under review. |
-| Actual pnpm dev / OpenAPI smoke                 | Pending.                                                                                                                                                   |
-| Formatting/whitespace/local documentation links | Passed for publication.                                                                                                                                    |
+Run locally: the full development browser suite before the change, without retries and under CPU load (180 passed); the journey under heavier load, which timed out at 30 seconds on desktop and mobile before the change and passed on both in about 34 seconds after it. The production-preview suite was not rerun.
 
-Integration and browser workers run sequentially against the validated `_test` database. Fixtures clean only their generated IDs/run. Intentional network/bundle failure tests emit expected recovery diagnostics. The first full development run passed 110 cases; two old onboarding assertions ambiguously matched setup and activity. They now explicitly target the setup region; the complete development retry passed all 112 cases. Screenshot review also tightened home card layout.
+## Sales dashboard on Home
+
+On `feat/app-shell`. Home is now a sales dashboard with four views: Overview, Team, My work and Workspace. It replaces the Home described in part 2 below.
+
+- Period presets and custom ranges, five comparisons, and filters for currency, pipeline, team and owner, all kept in the address.
+- Eleven key numbers, won value against target and an earlier period, forecast, open pipeline, lead funnel, lead sources, team results, deals that need attention with the action that fixes each one, the member's priorities, and findings from fixed rules.
+- The records behind a number open in a panel. Each member can arrange, resize and reset their own layout, by pointer or keyboard.
+- Nine read endpoints and one write under `organizations/{organizationId}/dashboard`, and one additive migration, `202612130001_dashboard_preferences`.
+- New shared components: `TimeChart`, `Sparkline`, `BarList`, `ProgressBar`, `Segmented`, `InfoTip` and a side panel. No package was added.
+
+See [Dashboard design](DASHBOARD_DESIGN.md), [Dashboard architecture](DASHBOARD_ARCHITECTURE.md) and [Metric definitions](METRIC_DEFINITIONS.md).
+
+On 2026-12-13 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                 |
+| ----------------------- | -------------------------------------- |
+| `pnpm typecheck`        | Passed                                 |
+| `pnpm lint`             | Passed                                 |
+| `pnpm format:check`     | Passed                                 |
+| `pnpm test`             | Passed: 52 API and 98 web              |
+| `pnpm test:integration` | Passed: 203, with 17 for the dashboard |
+| `pnpm build`            | Passed                                 |
+| `pnpm test:e2e`         | Passed: 180 desktop and mobile cases   |
+| `pnpm test:e2e:preview` | Passed: 180                            |
+
+The first browser run found two accessibility defects that the visual review had missed, both fixed: links inside notes differed from the text only by color, and the loading state of the key numbers broke its list. Reading the code again found two more in the records panel, also fixed, each with a test that failed first: closing days used the member's time zone instead of the workspace's, and loaded records stayed visible after access was refused. Repeating the dashboard specs found one more: for one frame after the window narrowed, a chart could make the page scroll sideways.
+
+The first integration run had one failure, a setup step that passed its five-second limit while the laptop was asleep. The full rerun passed.
+
+The browser suite had also grown past the API's limit of 150 sign-ins in 15 minutes. The limit is unchanged; the new specs share one sign-in for each device. [Development](DEVELOPMENT.md#checks)
+
+Every view was reviewed in Chromium in both themes with the demo workspace, at 1440×900 and 390×844, and Overview also at 1920×1080, 1280×800 and 768×1024. A synthetic workspace with 100,000 deals and 100,000 leads loaded Overview in about 1.0 second.
+
+Known limits: stage changes and past pipeline values are not stored, so there is no time in stage and no change for open pipeline. Targets cover only the whole workspace. Results follow the current owner of a record. The Sales page still uses UTC months.
+
+The migration has been applied to `crm_test` but not to the development database. Run `pnpm db:migrate` before opening Home there.
+
+Not verified: Safari, Firefox, screen readers, and several people using the dashboard at once on a large workspace.
+
+## Demo workspace seeder
+
+`pnpm db:seed:demo` adds an optional Brightwave Software workspace to the local development database so the interface can be reviewed with realistic records. It has no migration. See [Development](DEVELOPMENT.md#demo-workspace).
+
+Type checking, lint, 31 API unit/HTTP tests and all 186 database integration tests passed, including four for the seeder. Sixteen desktop and three mobile screens loaded as a demo Admin with no page or request errors. The committed browser suites and the production build were not run for this change.
+
+## App shell redesign, part 2: navigation, search and Home
+
+Built on `feat/app-shell`, not merged. The sidebar groups destinations by task, and workspace administration moved into Settings. Phones have a bottom shortcut bar. Search finds pages and records and can start a new record. **New** opens the existing record forms from any page. Home shows due tasks, deals that need attention, today's meetings, sales against target, and setup progress. `GET /organizations/{organizationId}/today` supplies the first three, and task lists can be sorted by due date. There is no database migration. See [Design system](DESIGN_SYSTEM.md) and [Architecture](ARCHITECTURE.md).
+
+A review then fixed five problems, each with a regression test that failed first:
+
+- A record form opened from **New** lost its text when one background access check failed. It now survives a temporary failure and closes when access is refused or the workspace changes. Failed access checks still hide pages and navigation ([Authorization](AUTHORIZATION.md)).
+- Home dropped its content and any open deal edit when a background refresh failed. It now keeps the last data and says it could not be refreshed. A temporary failure to refresh the workspace list no longer replaces the open page, on any workspace page.
+- Workflow pickers showed "Current selection" instead of the chosen name, and "Invalid UUID" when empty.
+- The workspace menu closed by itself if it was opened while a page was loading.
+- Confirmation messages covered the bottom shortcut bar on phones and tablets.
+
+On 2026-12-12 these passed against local PostgreSQL, Redis and Mailpit: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` (31 API and 58 web), `pnpm test:integration` (182), `pnpm build`, and `pnpm test:e2e` (174 desktop and mobile cases). `pnpm test:e2e:preview` passed 173 of 174. The other case, an appearance save during an account switch on mobile, stalled while loading and then passed 40 of 40 repeats. The stall comes from older code: `AuthSynchronization` clears queries the page has just started when the session first resolves. It is not fixed.
+
+Earlier, in Chromium with generated API responses, 20 routes at desktop and phone widths and the shell flows (search, quick create, completing and undoing a task, fixing a deal, setup, workspace menu, dark theme, signed out, limited role, unavailable workspace) had no script errors, page overflow or axe WCAG A/AA violations.
+
+Fixed from the review: late search results no longer change what Enter opens. Matching pages are listed first, records and the actions below them appear together once the search finishes, and a refresh keeps the highlighted result. Three new tests in `command-palette.spec.tsx` failed before the fix. All 61 web unit tests, web type checking, and lint and formatting of the changed files passed; the browser suites were not rerun.
+
+Open from the review: Home uses the workspace day for deal signals while deal risk and recommendations use UTC; Home lists at most ten meetings without saying there are more; the sidebar task count loads the whole Today response; and the calendar's **Today** button uses the browser's day in UTC fields.
+
+Not verified: Safari, Firefox and screen readers.
+
+## App shell redesign, part 1: shared components
+
+On `feat/app-shell`, not merged. Every select, text area, checkbox, date field, table, status label and person row in the web app now comes from `@crm/ui`, and ESLint rejects hand-built versions. The package gained Field and its `*Field` variants, Select, Combobox, DatePicker, Checkbox, Popover, Table, Tabs, Badge, Avatar and Person. `react-day-picker` was added for the calendar, which loads on demand. The company, contact, lead and member pickers and the time zone lists share one searchable dropdown. See [Design system](DESIGN_SYSTEM.md).
+
+Formatting, lint, type checking, production builds and 28 web unit tests passed. Twenty routes were rendered at desktop and phone widths in Chromium with generated API responses, along with the main forms: no page overflow, script errors or axe WCAG A/AA violations. The API did not change.
+
+The integration and Playwright suites first ran with part 2, above, including the five browser specs updated for the new pickers (`crm`, `deals`, `settings`, `integrations-reporting`, `ai-email`).
+
+Safari and Firefox were not checked; select lists fall back to the native menu there.
+
+## Milestone 4.11
+
+Compatible AI apps can discover and call workspace-scoped CRM search and reporting tools over MCP. Workspace owners approve and revoke OAuth identities under Settings. The CRM assistant also provides a read-only support ticket search through one configured, workspace-approved endpoint. The API checks the current CRM grants and audits tool activity. [MCP integrations](MCP_INTEGRATIONS.md)
+
+Prisma validation, lint, formatting, type checking, production builds, 45 unit and HTTP tests, and all 177 integration tests passed. The additive migration applied to the dedicated test database. All eight MCP routes appeared in local OpenAPI. Focused and full browser suites passed in development and production preview across desktop and mobile. The full development suite passed all 168 cases on their first attempt. The preview suite had 167 first-attempt passes and one mobile design-system contrast check that passed on retry and again in isolation.
+
+OAuth introspection and MCP client and server exchanges were verified using local test fixtures. Live validation remains open for a configured OAuth provider and support endpoint.
+
+## Milestone 4.10
+
+The CRM assistant can plan and run up to three read-only lookups in one workspace request. It uses the Directory and Reports permission checks and shows links and report tables from the actual query results. The planner receives the question and the available kinds. [CRM assistant](CRM_ASSISTANT.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 173 integration tests passed. Integration coverage exercised workspace isolation, combined record and report evidence, result bounds, invalid and unauthorized plans, metering, and permission changes during planning. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 164 desktop and mobile browser regression cases passed. Eight focused development and eight production-preview browser cases also passed, covering a rejected request, compound lookup results, keyboard access, narrow layouts, and opening a matched record. The assistant route, API proxy, both OpenAPI operations, and environment configuration passed smoke checks.
+
+## Milestone 4.9
+
+Workflows can translate a plain-language request into an editable rule for lead and deal events. Drafts support conditions, delays, follow-up tasks, and lead self-assignment, and start with run approval selected. The API validates current workflow and CRM grants, and the existing builder handles explicit saving and activation. [Intelligent workflow automation](INTELLIGENT_WORKFLOW_AUTOMATION.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 168 integration tests passed. Integration cases covered opt-in, scoped activation options, model validation, self-assignment, usage limits, and a grant changing during generation. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations. The first integration run encountered a session-expiry test timeout during machine sleep. The isolated test and the full suite passed after wake.
+
+All 162 desktop and mobile browser regression cases passed. Four focused development and four production-preview browser cases also passed, covering keyboard and narrow-width review, editing, saving a paused rule, explicit activation, and approval before the runner created the task. The workflow draft route, API proxy, both OpenAPI operations, and environment configuration passed smoke checks.
+
+## Milestone 4.8
+
+Open deals show a risk level based on overdue close dates and tasks, stale records, and missing deal information. The panel shows the contributing factors and refreshes after CRM changes. Enabled workspaces can ask AI to prioritize the current factors. The provider receives evidence codes, and the CRM validates the ordering against current records and permissions. [Deal risk analysis](DEAL_RISK_ANALYSIS.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 163 integration tests passed. Integration coverage included workspace isolation, pipeline and activity grants, deterministic levels, provider output validation, usage limits, and task changes during prioritization. The provider was verified with HTTP fixtures, and the isolated database already had all 25 migrations.
+
+All 160 desktop and mobile browser regression cases passed. Eight focused development and eight production-preview browser cases also passed, covering keyboard access, narrow layouts, AI factor ordering, task completion, denied reads and recovery, and closing a deal. The Deals route, same-origin proxy, both risk OpenAPI operations, and risk environment configuration passed smoke checks.
+
+## Milestone 4.7
+
+Reports can interpret a plain-language request as an editable report draft with a live result. The provider chooses a readable dataset and one of the existing periods. The CRM calculates the numbers, and the user can review the preview and save the draft through the existing report workflow. [AI-generated reports](AI_GENERATED_REPORTS.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 158 integration tests passed. Integration checks covered real workspace aggregates, source grants, provider inputs and output validation, and generation limits. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 158 desktop and mobile browser regression cases passed. Six focused development and six production-preview browser cases also passed, covering report review, keyboard access, narrow layouts, editing a generated range, explicitly saving and pinning a draft, and downloading the real counts as CSV. The Reports route, same-origin proxy, both AI report OpenAPI operations, and report environment configuration passed smoke checks.
+
+## Milestone 4.6
+
+In enabled workspaces, Directory accepts natural-language questions and shows the interpreted filters alongside matches from the live CRM. Search supports readable leads, contacts, companies, and deals, with filters for keywords, ownership, status, and expected close dates. It shares the existing directory permission checks and record links. The provider interprets the phrase, and the CRM searches its own database. [Natural language CRM search](NATURAL_LANGUAGE_CRM_SEARCH.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 45 unit and HTTP tests, and 154 integration tests passed. Search integration cases exercised scoped records, literal keywords, filter combinations, provider request contents, usage limits, and permissions revoked while the provider was running. The provider was verified with HTTP fixtures. The isolated database already had all 25 migrations.
+
+All 156 desktop and mobile browser regression cases passed. Six focused development and six production-preview browser cases also passed for Directory and natural-language search. The new search flow covered unsupported and empty searches, interpreted filters, keyboard access and narrow layouts, keyword mode, and opening a matching contact. The Directory route, same-origin proxy, both search OpenAPI operations, and search environment configuration passed smoke checks.
+
+## Milestone 4.5
+
+The Sales dashboard offers ranked follow-ups for open deals, grounded in visible facts such as overdue close dates, missing amounts, and overdue tasks. Members can open the deal or edit and save a follow-up task. The provider receives temporary references and signal codes. Generation is restricted to approved workspaces and uses a separate workspace budget. [AI sales recommendations](AI_SALES_RECOMMENDATIONS.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 148 integration tests passed. The integration checks verified candidate privacy, workspace and activity grants, model response validation, usage limits, and a deal closing during generation. The provider request was verified with HTTP fixtures. The existing 25 migrations required no changes.
+
+All 154 desktop and mobile browser regression cases passed. Eight focused development and eight production-preview browser cases also passed, covering filter changes, narrow layouts, the deal link, and an edited follow-up saved to the real timeline. The Sales route, API proxy, and both recommendation OpenAPI operations passed smoke checks.
+
+## Milestone 4.4
+
+Completed Calendar meetings can receive a recap from an uploaded MP3 or WAV clip or a pasted transcript. The user can review the transcript and edit the generated recap before saving. The approved text is attached to its meeting. Meeting revision checks and separate workspace limits govern transcription and generation. [AI meeting intelligence](AI_MEETING_INTELLIGENCE.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 144 integration tests passed. Integration coverage includes bounded audio uploads, CSRF, workspace and role isolation, stale meeting revisions, usage limits, and idempotent approval. The OpenAI adapters were verified against HTTP fixtures.
+
+The local migration preserved existing meetings, contacts, mail, and scores. A repeat applied zero changes, and a fresh database applied all 25 migrations. Development startup, the API proxy, and the four recap OpenAPI operations passed smoke checks. Eight focused browser cases and ten production-preview cases passed, including desktop and mobile transcript review and approved recap retrieval. All 152 browser regression cases passed. The final dialog correction passed two focused development cases and two preview cases, including the return to the transcript and the input warning check.
+
+## Milestone 4.3
+
+Users can generate an editable recap, key points, and action items from pasted conversation text on a lead, contact, company, or deal timeline. Generation requires workspace opt-in and parent-record permissions. Approved drafts become notes, and retries reuse the saved activity. Model requests use the shared structured-output adapter and a separate workspace summary budget. [AI conversation summaries](AI_CONVERSATION_SUMMARIES.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 141 integration tests passed. Integration cases exercised permissions, separate workspace configuration, provider input, response validation, rate limits, stale record handling, and concurrent or repeated approvals. Six focused desktop and mobile browser checks passed, including editing and saving a summary at narrow widths. The provider request was verified against an HTTP fixture. Development startup and all three conversation summary OpenAPI operations passed smoke checks. All 150 desktop and mobile browser cases passed in development, and eight focused production-preview cases passed across conversation summaries, activities, and the email assistant.
+
+## Milestone 4.2
+
+The email assistant generates introductions, follow-ups, and meeting requests in enabled workspaces. It submits the operator's brief, purpose, and tone to the model and adds the local contact greeting. The operator reviews and edits the draft before approving delivery. Draft attempts are bounded and audited, and approved mail uses the existing encrypted outbox, quotas, recipient checks, and delivery history. [AI email assistant](AI_EMAIL_ASSISTANT.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 137 integration tests passed. The integration checks exercised CSRF and workspace eligibility, contact revision conflicts, malformed responses, generation limits, privacy of the provider input, and idempotent approved delivery. The provider was tested against an HTTP fixture.
+
+The local migration preserved existing CRM, template, and mail records. A repeat applied zero changes, and a fresh database applied all 24 migrations and verified the mail scope constraint and workspace foreign keys. Development startup and both new OpenAPI operations passed smoke checks. Six focused browser cases passed, including desktop and mobile review, accessibility checks, and delivery of the edited text through local SMTP. All 148 desktop and mobile browser cases passed in development. Eight focused production-preview cases passed across AI email, Integrations and Reporting, and Billing.
+
+## Milestone 4.1
+
+An open lead can be scored using the workspace's converted and disqualified leads. A local model learns the direction of four profile signals and shows the contributing factors beside a saved score. The lead directory shows saved scores and flags them when the lead revision changes. A bounded training history, permission checks, and transactional writes keep the model and its audit record within the workspace. [AI lead scoring](AI_LEAD_SCORING.md)
+
+Prisma validation, type checking, lint, production builds, 45 unit and HTTP tests, and 133 integration tests passed. Integration tests exercised workspace isolation, read-only roles, CSRF, insufficient history, concurrent score requests, saved explanations, revision conflicts, and deletion of a lead with a score.
+
+The additive migration preserved existing records and added no synthetic scores. A repeat applied zero changes, and a fresh database applied all 23 migrations and verified the compound foreign key and training history index. Development startup, the same-origin proxy, and both scoring OpenAPI operations passed smoke checks. Six focused desktop and mobile cases passed, including score generation at narrow widths and automated accessibility checks. All 146 desktop and mobile browser cases passed in development. Eight focused production-preview cases passed across AI lead scoring, the lead lifecycle, and sales reporting.
+
+## Milestone 3.5
+
+The platform console separates support and administrator accounts from workspace roles. It shows workspace and subscription summaries, queue counts, and recent operator actions. Administrators can suspend or restore workspaces, pause or resume scheduled reports and outgoing webhooks, extend active trials once by seven days, and refresh mapped Stripe subscriptions. Changes enforce an operations revision and record the operator and reason in the workspace audit history. [Platform administration](PLATFORM_ADMINISTRATION.md)
+
+Prisma validation, type checking, lint, formatting, production builds, 43 unit and HTTP tests, and 131 integration tests passed. Integration coverage includes platform role isolation, session and CSRF checks, overlapping trial-extension attempts, data visibility, worker holds, and subscription reconciliation with a Stripe HTTP fixture.
+
+The upgrade preserved existing workspace, billing, CRM, mail, and workflow record counts. A repeat applied zero changes, and a fresh database applied all 22 migrations and verified the operations revision constraint and platform indexes. Development startup, the same-origin proxy, and all five Platform API operations passed smoke checks. The suspension and restore journey passed accessibility and layout checks on desktop and mobile. All 144 desktop and mobile browser cases passed in development. Ten focused production-preview cases passed across Platform administration, Billing, Integrations and Reporting, and Workflows.
+
+## Milestone 3.4
+
+Billing shows Free and Pro plans, a 14-day Pro trial, seat and resource usage, subscription state, and recent invoices. Owners can access configurable Stripe Checkout and the customer portal. Signed events reconcile current workspace subscriptions. Invitation, report, workflow, and contact-email writes check current quotas. Report and webhook jobs check Pro access before execution or delivery. [Billing](BILLING.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 125 integration tests passed. The billing tests exercised Stripe HTTP requests against a local fixture, verified raw event signatures and replay handling, and checked concurrent checkout and seat reservations. The Billing page passed focused desktop and mobile browser checks with payments disabled. Stripe sandbox and live account validation remain open.
+
+The additive migration preserved local CRM, mail, and workflow record counts and added billing records to every existing workspace. A fresh database applied all 21 migrations and verified the payment event foreign key. Development startup and all six Billing OpenAPI operations passed smoke checks. All 142 desktop and mobile browser cases passed in development, and eight Billing, Integrations and Reporting, and Workflows cases passed against the production build. All three billing integration cases passed again with sandbox settings present and isolated from the provider.
+
+## Milestone 3.3
+
+Reports builds saved views from lead sources, conversion, team deal outcomes, or activity. Users can pin reports to a dashboard, schedule daily or weekly snapshots, and export live data or the latest snapshot as CSV. Integrations sends contact email through the configured SMTP connection, exports meetings as iCalendar files, and shows signed workflow webhook deliveries. [Integrations and reporting](INTEGRATIONS_REPORTING.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 122 integration tests passed. Integration cases covered dataset authorization, scheduled snapshots, spreadsheet-safe CSV, scoped mail queuing, calendar export, and HMAC signatures across a retried webhook delivery. Four focused browser cases passed in development on desktop and mobile, including SMTP delivery via Mailpit.
+
+The additive local migration preserved CRM, mail, and workflow record counts. A repeat applied zero changes, and a fresh database applied all 20 migrations and verified the compound webhook run foreign key. Development startup and all 17 new OpenAPI operations passed smoke checks. All 140 desktop and mobile browser cases passed in development. Eight production-preview cases passed across Integrations and Reporting, Workflows, and Authentication.
+
+## Milestone 3.2
+
+The Workflows builder configures lead creation, lead status, and deal-stage triggers, plus one-time scheduled lead runs. Rules can filter status, add a delay and approval step, assign leads, and create follow-up tasks. CRM changes queue work transactionally. The PostgreSQL runner rechecks delegated grants and applies each run's changes and audit events together. Run history shows status and failures with approval and retry controls. [Workflow automation](WORKFLOW_AUTOMATION.md)
+
+Prisma validation, type checking, lint, production builds, all 43 unit and HTTP tests, and all 118 integration tests passed. The integration suite confirmed that a forced action failure rolls back the earlier assignment, exhausts the automatic retries, and succeeds exactly once after a manual retry. The builder, approval, and resulting task passed focused desktop and mobile browser checks.
+
+The additive local migration preserved CRM record counts and verified workflow grants across all five default role types. A fresh database applied all 19 migrations and verified the compound workflow run foreign key. Development startup and all eight Workflow OpenAPI operations passed smoke checks. All 136 desktop and mobile browser cases passed in development, and ten Workflow, Lead, and Deal cases passed against the production build.
+
+## Milestone 3.1
+
+Sales provides monthly won value, win rate, a stage-weighted forecast, and a pipeline-stage report. Each report uses one currency and a UTC calendar month. New deal outcomes record a close timestamp. Previously closed deals and imported closed deals without a recorded close date are counted separately. Owners, Admins, and Managers can set revision-checked monthly targets. [Sales intelligence](SALES_INTELLIGENCE.md)
+
+Schema validation, type checking, lint, formatting, and production builds passed. All 43 unit and HTTP tests and 113 integration tests passed, including currency and workspace boundaries, unknown close dates, and concurrent target writes. All 134 development browser cases passed across desktop and mobile after scoping a Teams search assertion to its results. Six focused Sales and Deals browser cases passed against the production build.
+
+The local migration preserved CRM record counts and backfilled sales grants for all five role types. A repeat applied zero changes. A fresh database applied all 18 migrations and verified the target foreign key. Development startup, the web proxy, and both Sales OpenAPI operations passed smoke checks.
+
+## Milestone 2.5
+
+The unified Directory supports cross-record search, paged sortable tables, owner and tag filters, typed custom fields, and personal saved views. Records show custom values on their detail screens. Bulk tagging and assignment use revision-checked workspace transactions. CSV import previews row errors and revalidates before committing. Filtered exports protect spreadsheet cells and omit unreadable relationship IDs. Exact duplicate matches can be merged while preserving activities, files, and CRM relationships. [Directory extensions](DIRECTORY_EXTENSIONS.md)
+
+The additive local migration preserved record counts and backfilled all five default role mappings. A repeat applied zero changes. A fresh database applied all 17 migrations and verified the scoped saved-view membership link. Local startup passed checks for all 16 Directory OpenAPI operations, including anonymous and missing-CSRF denials.
+
+All 43 unit/HTTP tests, 109 integration tests, and 132 full development browser cases passed. The full browser run identified a repeated React key in the record panels. The custom-field panel, activity timeline, and delete dialog now have distinct keys. After that correction, 20 focused development browser cases and four production-preview cases passed.
+
+## Milestone 2.4
+
+Lead, contact, company, and deal details have searchable, paged activity timelines. Users can add and edit notes and tasks, tag records, and upload or download supported attachments. My Tasks shows the current member's assigned work by status. The workspace feed repeats the parent-record permission for every row and download. Activity changes use revision checks and audit entries with generic labels. [Activities](ACTIVITIES.md)
+
+The additive local migration preserved CRM record counts and backfilled the five default role mappings. A repeat applied zero migrations. A fresh disposable database applied all 16 migrations and verified the one-parent activity constraint. Local startup exposed all six Activities OpenAPI operations with the expected authentication and CSRF responses.
+
+Lint, type checking, Prisma validation, and production builds passed. All 43 unit/HTTP tests, 104 database integration tests, 128 full development browser cases, and 20 focused production-preview cases passed. The browser checks covered Viewer access, editing notes, removing tags, task completion and reopening, exact download bytes, keyboard focus, and both themes at 320 pixels.
+
+## Milestone 2.3
+
+Deals have workspace owners, optional contact and company relationships, decimal values with a currency, and expected close dates. The Kanban board shows live stage counts, search and ownership filters, per-column pages, desktop dragging and keyboard and touch movement. Pipeline management supports custom names, order, outcomes and probabilities. Moving a deal and editing a pipeline use revision checks and closed audit events. [Deals and pipelines](DEALS_PIPELINES.md)
+
+The additive local migration preserved lead, contact, and company record counts. A repeat applied zero migrations. All five role mappings and starter Sales stages were verified. All 15 migrations applied to a new disposable database. Startup, readiness, the same-origin proxy, and 11 OpenAPI operations passed local smoke checks.
+
+Lint, type checking, Prisma validation and production builds passed. All 43 unit/HTTP tests and 99 database integration tests passed. The full development browser suite passed 124 cases, including contact and company selection in the deal form. The 16 focused production-preview cases covered desktop and mobile workflows, including movement, role-aware controls and contained horizontal scrolling.
+
+## Milestone 2.2
+
+Leads have a searchable directory, status and owner filters, and revision-checked editing. Qualified leads convert once into a contact, with optional creation of or linkage to a company. The resulting contact and any new company inherit the lead's owner. Leads, contacts, and companies now support workspace-member assignment. Member removal clears affected assignments and increments revisions. [Leads and ownership guide](LEADS.md)
+
+The development database applied the additive migration while preserving contact and company row counts. A repeat applied zero migrations. All five role backfills matched the default grants. A fresh disposable database applied all 14 migrations. Local startup and the API proxy passed checks for nine new OpenAPI operations, including the authentication and CSRF denials.
+
+Lint, type checking, Prisma validation and the production build passed. All 43 unit/HTTP and 94 database integration cases passed. The full development browser suite passed 120 cases. All 12 focused production-preview cases also passed in desktop and mobile Chromium, covering owner assignment, filters, conversion, Viewer controls, keyboard focus, and the 320-pixel light and dark form.
+
+## Milestone 2.1
+
+The CRM has workspace-scoped contact and company directories with search, pagination, detail screens and real create/edit/delete actions. Contacts can link to a company in the same workspace. Company detail opens the filtered contact directory. The release adds eight grants, including read-only access for Viewers and delete access for Owners and Admins. Revision checks protect edits and deletes, and audit entries record generic resource labels. [CRM directory guide](CRM_DIRECTORY.md)
+
+The local upgrade applied migration `202612010001_crm_contacts_companies`. A second run had no pending migrations. The grant backfill matched all five default role types in the local workspace. A fresh disposable database applied all 13 migrations.
+
+All 90 database integration cases passed, including six covering CRM data isolation, concurrent revisions, partial updates, linked-company deletion, grant checks and audit privacy. Development startup and the same-origin API proxy passed. The smoke test verified all 10 CRM OpenAPI operations and expected anonymous and missing-CSRF denials.
+
+Lint, type checking, Prisma validation and production builds passed. The complete development browser suite passed **116 cases**. After the final CRM read-cache change, **43 unit/HTTP cases**, **22 focused production-preview cases** and **8 focused development browser cases** passed. Browser checks covered desktop and mobile, role-aware controls, stale edits, keyboard focus and 320-pixel light and dark layouts.
+
+## Verification for milestones 1.6 and 1.7
+
+[Phase 1 release validation](RELEASE_VALIDATION.md) records the local check results, the exact hosted CI baseline, and the remaining production checks.
+
+- Frozen installation, lint, formatting, type checks, Prisma validation and production builds passed.
+- The published baseline passed **112 browser cases in each of development and production preview**. Checks exercised desktop and mobile Chromium, keyboard navigation, both themes, and narrow and tablet layouts.
+- All **12 migrations** applied on a fresh database. The existing local database was current, and redeploying the migrations applied zero changes.
+- The final dependency update cleared the two registry advisories. **41 unit/HTTP** and **84 real database integration** cases passed again. Patched build outputs matched the baseline byte for byte, and all **26 focused production preview cases** passed on the patched workspace.
+- Development smoke verified readiness, the sign-in page, the same-origin API proxy, and all **13 Settings and Audit OpenAPI operations**. Six anonymous reads returned 401 and seven requests without CSRF proof returned 403.
 
 ## Review and handoff
 
 [Settings and audit](SETTINGS_AUDIT.md), [review](SETTINGS_AUDIT_REVIEW.md), [ADR 0006](adr/0006-settings-audit.md) and [1.6 summary](../.planning/plans/01-06-SUMMARY.md) document revisions/defaults, actual optional alerts, audit coverage/privacy and home semantics. Existing [Authentication](AUTHENTICATION.md), [Tenancy](TENANCY.md) and [Authorization](AUTHORIZATION.md) remain authoritative for their boundaries.
 
-Implementation commits: plans/ADR `4efd4f8`; settings/revisions `0ef6313`; notifications/home API `3095a2c`; atomic audit events `74c0cff`; scoped readers/home activity `085c917`; interfaces/browser regressions `b7a0447`. Home review `489b736` and narrow-header/save-acknowledgement review `f61dfb8`; final documentation handoff follows.
+Implementation commits: plans/ADR `4efd4f8`; settings/revisions `0ef6313`; notifications/home API `3095a2c`; atomic audit events `74c0cff`; scoped readers/home activity `085c917`; interfaces/browser regressions `b7a0447`. Home review `489b736` and narrow-header/save-acknowledgement review `f61dfb8`; Final local acceptance is recorded in the release validation report.
 
 Review corrections include runtime scope XOR, useful audit filter feedback, failed-reload draft preservation, account-bound late acknowledgements, same-scope General draft retention and grant-keyed home queries. No unresolved critical/high finding was identified in this focused review; production release acceptance remains separate.
 
 ## Remaining scope and limits
 
-- **1.6:** final acceptance checks and committed documentation handoff in progress.
-- **1.7:** full Phase 1 release/readiness acceptance remains pending.
-- No custom-role editor, identity email-change, avatar-upload or unused notification channels. Member/Viewer retain the same current read grants until CRM has real consumers.
+- Custom roles, verified email changes, avatar uploads and additional notification channels remain open.
 - API authorization is immediate; other accounts' views refresh grants on focus/next passive sixty-second check. SMTP preflight cannot recall already accepted email; acceptance independently rechecks authority.
 - Retention/archive, privileged audit storage controls, RLS, queue monitoring/cleanup, backup/restore and measured large-data search scaling require separate strategies.
 - Production TLS/proxy/cookies/SMTP, deployed security, manual native screen-reader and zoom validation remain unverified.
-- CRM, billing, AI, OAuth/MFA/passkeys, deployment and paid resources remain outside this milestone. Git publication follows the separate user authorization.
+- Direct mailbox and calendar synchronization, per-seat and metered invoicing, and later product phases remain open.
 
 ## Continuation
 
 1. Use Node 24, then `pnpm env:setup`, `pnpm infra:up`, `pnpm db:generate`, `pnpm db:migrate` and `pnpm dev`.
-2. Register/verify through Mailpit or sign in to an existing local account, select a workspace, and open Profile/Preferences/General, actual notifications and permitted audit history. No demo credentials exist.
-3. Finish current 1.6 acceptance before marking it complete. Next is **1.7 — Release validation**, when requested.
-4. Keep CRM pending. Phase 2 requires explicit user approval.
+2. Register and verify through Mailpit or sign in to an existing local account. Open Settings → Billing to review the workspace trial and quotas.
+3. Review the [remaining production checks](RELEASE_VALIDATION.md#production-checks-still-to-schedule).
+4. Further Phase 4 scope follows the [roadmap](ROADMAP.md) and requires explicit authorization.
 
 ## Git publication — 2026-12-01
 
-The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The current `feat/settings-audit` branch preserves the implementation history. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
+The user authorized publishing this CRM project to `git@github.com:Nitish27/crm-platform.git`. The repository was empty when inspected. The `feat/settings-audit` branch was the first published implementation. GitHub also has `feat/crm-activities` at `32bd455`. All commits use repository-local `Nitish27 <Nthakur1990@gmail.com>` identity. Environment files, generated clients, dependencies and test/build artifacts remain ignored.
 
-Publication checks passed: lint, typecheck, **41 unit/HTTP tests** (23 API, 18 web), build, formatting, whitespace and relative documentation links. Credential-pattern scans found no matches in the publishable files or 607 historical file versions. Database/browser acceptance was not rerun for this publication; milestone 1.6 final acceptance remains pending. Publishing the implementation does not mark release validation complete.
+Publication checks passed: lint, typecheck, **41 unit/HTTP tests** (23 API, 18 web), build, formatting, whitespace and relative documentation links. Credential-pattern scans found no matches in the publishable files or 607 historical file versions. The full milestone acceptance ran afterward and is recorded in the release validation report.

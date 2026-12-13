@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL 17 with Prisma 7 and the PostgreSQL driver adapter. The initial schema models Phase 1 foundations; business endpoints are separate milestones.
+PostgreSQL 17 with Prisma 7 and the PostgreSQL driver adapter. The schema covers the SaaS foundation and workspace CRM records.
 
 ## Relationships
 
@@ -31,6 +31,7 @@ erDiagram
   OrganizationMembership ||--o{ Notification : receives
   Team ||--o{ Notification : concerns
   OrganizationMembership ||--o{ OnboardingDismissal : skips
+  OrganizationMembership ||--o| DashboardPreference : arranges
 ```
 
 User display name and avatar live on `User`, fulfilling the profile requirement without a redundant profile table. UUIDs identify entities; join tables use compound primary keys. Timestamps use PostgreSQL `timestamptz` and UTC.
@@ -65,9 +66,9 @@ Collaboration mutations lock the acting account then organization and recheck se
 
 `pnpm db:migrate` applies checked-in migrations without resetting data. Use `pnpm db:migrate:dev --name descriptive_name` for an intentional schema change. Review generated SQL. Never use `db push` or destructive reset as a production migration strategy.
 
-Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.
+Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no reusable passwords; register through the real local flow and verify through Mailpit. `pnpm db:seed:demo` adds an optional [demo workspace](DEVELOPMENT.md#demo-workspace) to the local development database.
 
-Browser cleanup identifies organizations through creation records owned by the current run's generated users, removes only their invitations/memberships/organizations, then removes those users. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
+Browser cleanup identifies organizations through creation records owned by the current run’s generated users. It removes those organizations’ invitations and CRM records before deleting their memberships and organizations, then removes the generated accounts. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
 
 ## Settings, notification and audit migrations
 
@@ -76,3 +77,46 @@ Milestone 1.6 adds five additive migrations (006–010): profile/preference revi
 Notification's recipient foreign key includes organization, membership and user together; its team foreign key includes organization/team. Membership/team deletion cascades alerts. Notification user/time/ID and recipient/team indexes support scoped reads and cascades. Onboarding dismissal keys include organization/membership/step. Account audit history cascades with its account; nullable actor references preserve workspace snapshots. A scope XOR check rejects both/neither scope. Account and workspace/action timeline indexes complement the organization/time/ID index. Audit ordering uses createdAt descending, ID ascending.
 
 There is no automatic retention/archive job. Bound response sizes do not guarantee cheap substring searches on large history; measure query plans and design search/retention before high-volume production use. See [Settings and audit](SETTINGS_AUDIT.md).
+
+## CRM records
+
+`Company` and `Contact` each have an organization foreign key, UUID, revision, creation time, and update time. The optional company link references `Company(organizationId, id)` through `Contact(organizationId, companyId)`. Linked contacts block an individual company deletion, while the existing organization cascade removes both record types. List indexes cover organization, creation time and ID. A second contact index supports company-filtered pages.
+
+```mermaid
+erDiagram
+    Organization ||--o{ Company : contains
+    Organization ||--o{ Contact : contains
+    Company o|--o{ Contact : links
+```
+
+See the [CRM directory guide](CRM_DIRECTORY.md) for deletion, permissions, and revision semantics.
+
+## Leads and ownership
+
+Migration `202612010002_leads_and_record_ownership` adds the Lead table and nullable ownership keys for leads, contacts, and companies. Existing CRM rows keep their data and start unassigned. Owners reference `OrganizationMembership(organizationId, id)`. The migration adds six grants and backfills the five default role mappings.
+
+A lead has bounded person, company, and source fields, an explicit status, and a revision. The database requires a conversion timestamp for converted leads and prevents non-converted leads from having conversion data. Same-workspace foreign keys constrain conversion links. Contact and company deletion clear the associated conversion references within the write transaction. Workspace member removal clears owner references, increments revisions, and then removes the member. The owner, stage, and conversion indexes support lists and cleanup.
+
+[Leads and ownership](LEADS.md) describes the status and permission rules.
+
+## Deals and pipeline stages
+
+Migration `202612010003_deals_and_pipelines` adds SalesPipeline, SalesStage and Deal. Each stage has an ordered position, open/won/lost kind, and a validated probability. A deal references `SalesStage(organizationId, pipelineId, id)`. Compound membership, contact and company foreign keys keep relationship IDs inside the workspace.
+
+Deal paging uses workspace, pipeline, stage, creation time and ID. Separate owner and relationship indexes support scoped filters and clearing links. Deleting a linked record or removing the owner membership clears the affected references in the same transaction and increments deal revisions. The migration also backfills the starter Sales pipeline and six grants. New workspace creation installs the same configuration atomically. [Deals and pipelines](DEALS_PIPELINES.md)
+
+## Record activity and attachment storage
+
+Migration `202612010004_record_activities` adds RecordActivity and ActivityAttachment. A database check requires exactly one lead, contact, company, or deal reference. Compound keys scope each parent and an optional task assignee to the workspace. Parent deletion cascades through activity metadata and any attachment bytes. Member removal clears task assignments and advances their revisions.
+
+Indexes support newest-first activity paging, per-record timelines, and task assignment queries. Files use a workspace-scoped one-to-one bytea table with a per-file size check. The service enforces record and workspace quotas under the organization lock. The migration also backfills three activity permissions. [Activities](ACTIVITIES.md)
+
+## Directory fields and personal views
+
+Migration `202612010005_directory_extensions` adds DirectoryField and DirectorySavedView and JSON objects for field values on each CRM record. Existing rows receive empty values. A field belongs to a workspace and a record type, with its type and select choices fixed on creation. The mutation service validates every value against an active definition in the same workspace and record type. Archiving retains stored values. A compound membership key scopes personal views and cascades them when the membership is removed.
+
+Merging runs under the account and organization locks, checks both record revisions, and preserves CRM references, activity rows, and file contents. Five permission mappings are added and backfilled. [Directory extensions](DIRECTORY_EXTENSIONS.md)
+
+## Dashboard layouts
+
+Migration `202612130001_dashboard_preferences` adds `DashboardPreference`, one optional row for each membership with the layout as JSON and a revision. The compound key and foreign key `(organizationId, membershipId)` tie it to one workspace and delete it with the membership. The migration only adds this table, so existing rows are not touched and no backfill is needed. The API validates the JSON on every read and write. [Dashboard architecture](DASHBOARD_ARCHITECTURE.md)

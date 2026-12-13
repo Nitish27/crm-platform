@@ -25,6 +25,8 @@ export const workspaceHomeSchema = z.strictObject({
   organizationId: z.uuid(),
   memberCount: z.number().int().nonnegative().nullable(),
   teamCount: z.number().int().nonnegative().nullable(),
+  /** Invitations that can still be accepted. Null without the grant. */
+  pendingInvitationCount: z.number().int().nonnegative().nullable(),
   people: z
     .array(z.strictObject({ id: z.uuid(), name: z.string(), role: z.string() }))
     .max(5),

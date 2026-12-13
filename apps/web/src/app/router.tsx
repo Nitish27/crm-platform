@@ -5,10 +5,18 @@ import {
   lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
-import { FoundationPage } from '../features/foundation/foundation-page';
+import { z } from 'zod';
+import {
+  crmOwnerFilterSchema,
+  leadStatusSchema,
+  type CrmOwnerFilter,
+  type LeadStatus,
+} from '@crm/contracts';
+import { OverviewPage } from './components/overview-page';
 import { RootLayout } from './layouts/root-layout';
 import { queryClient } from './query-client';
 import { authSessionOptions } from '../features/auth/api';
+import { parseSearch } from '../features/dashboard/dashboard-filters';
 import { PageSkeleton } from './components/page-skeleton';
 import { RouteError } from './components/route-error';
 
@@ -25,7 +33,7 @@ const rootRoute = createRootRoute({
 const overviewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: FoundationPage,
+  component: OverviewPage,
 });
 async function requireAccount() {
   const session = await queryClient.fetchQuery({
@@ -37,6 +45,219 @@ async function requireAccount() {
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     overviewRoute,
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/platform',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/platform/platform-page'),
+        'PlatformPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/platform/workspaces/$organizationId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/platform/platform-workspace'),
+        'PlatformWorkspacePage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/reports',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/reports/reports-page'),
+        'ReportsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/integrations',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/integrations/integrations-page'),
+        'IntegrationsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/assistant',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/assistant/assistant-page'),
+        'AssistantPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/directory',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/directory/directory-page'),
+        'DirectoryPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/activities',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/activities/activities-page'),
+        'ActivitiesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/tasks',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/activities/activities-page'),
+        'MyTasksPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workflows',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'WorkflowsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workflows/new',
+      validateSearch: (value: Record<string, unknown>) =>
+        value.mode === 'ai' ? { mode: 'ai' as const } : {},
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'NewWorkflowPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/workflows/$workflowId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/workflows/workflows-page'),
+        'WorkflowDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/sales',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/sales/sales-page'),
+        'SalesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/deals',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { pipelineId?: string } => {
+        const pipelineId = z.uuid().safeParse(search.pipelineId);
+        return pipelineId.success ? { pipelineId: pipelineId.data } : {};
+      },
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/deals-page'),
+        'DealsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/deals/$dealId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/deal-details-page'),
+        'DealDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/pipelines',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/pipelines-page'),
+        'PipelinesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/leads',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { owner?: CrmOwnerFilter; status?: LeadStatus } => {
+        const owner = crmOwnerFilterSchema.safeParse(search.owner);
+        const status = leadStatusSchema.safeParse(search.status);
+        return {
+          ...(owner.success ? { owner: owner.data } : {}),
+          ...(status.success ? { status: status.data } : {}),
+        };
+      },
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/leads-page'),
+        'LeadsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/leads/$leadId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/lead-details-page'),
+        'LeadDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/contacts',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { companyId?: string } => {
+        const companyId = z.uuid().safeParse(search.companyId);
+        return companyId.success ? { companyId: companyId.data } : {};
+      },
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-directory'),
+        'ContactsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/contacts/$contactId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-details'),
+        'ContactDetailsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/companies',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-directory'),
+        'CompaniesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/companies/$companyId',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/crm/crm-details'),
+        'CompanyDetailsPage',
+      ),
+    }),
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/settings/audit',
@@ -71,6 +292,26 @@ export const router = createRouter({
       component: lazyRouteComponent(
         () => import('../features/settings/preferences-page'),
         'PreferencesPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/mcp',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/mcp/mcp-settings-page'),
+        'McpSettingsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/settings/billing',
+      validateSearch: (value: Record<string, unknown>) =>
+        value.checkout === 'returned' ? { checkout: 'returned' as const } : {},
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/billing/billing-page'),
+        'BillingPage',
       ),
     }),
     createRoute({
@@ -129,10 +370,11 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/workspace',
+      validateSearch: parseSearch,
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
-        () => import('../features/organizations/workspace-page'),
-        'WorkspacePage',
+        () => import('../features/dashboard/dashboard-page'),
+        'DashboardPage',
       ),
     }),
     createRoute({

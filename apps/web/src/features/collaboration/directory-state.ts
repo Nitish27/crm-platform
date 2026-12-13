@@ -1,7 +1,7 @@
 import { useState } from 'react';
-export function useDirectoryState() {
-  const [input, setInput] = useState('');
-  const [search, setSearch] = useState('');
+export function useDirectoryState(initialSearch = '') {
+  const [input, setInput] = useState(initialSearch);
+  const [search, setSearch] = useState(initialSearch);
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   return {
     input,
@@ -11,6 +11,11 @@ export function useDirectoryState() {
     page: cursors.length,
     submit: () => {
       setSearch(input.trim());
+      setCursors([undefined]);
+    },
+    applySearch: (value: string) => {
+      setInput(value);
+      setSearch(value.trim());
       setCursors([undefined]);
     },
     first: () => setCursors([undefined]),

@@ -1,5 +1,6 @@
 import {
   AUDIT_ACTIONS,
+  PLATFORM_REASON_LABELS,
   auditActionSchema,
   auditMetadataSchema,
   type AuditEvent,
@@ -46,6 +47,8 @@ export function presentAudit(
       details.push(`Previous role: ${roleName(value.fromRole)}.`);
     else if (value.toRole) details.push(`Role: ${roleName(value.toRole)}.`);
     if (value.count !== undefined) details.push(`Affected: ${value.count}.`);
+    if (value.platformReason)
+      details.push(PLATFORM_REASON_LABELS[value.platformReason]);
   }
   return {
     id: row.id,

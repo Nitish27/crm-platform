@@ -4,7 +4,12 @@ import {
   inviteThroughUi,
   ownerWorkspace,
 } from './collaboration-helpers';
-import { emailLink, signIn, verifiedAccount } from './auth-helpers';
+import {
+  currentWorkspace,
+  emailLink,
+  signIn,
+  verifiedAccount,
+} from './auth-helpers';
 
 test('workspace teams support real creation, editing, membership and confirmed deletion', async ({
   page,
@@ -132,11 +137,12 @@ test('team validation preserves the draft and duplicate names focus the conflict
   await page.goto('/teams');
   await page.getByLabel('Search teams', { exact: true }).fill('Partners');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const results = page.getByRole('main');
   await expect(
-    page.getByRole('link', { name: 'Partners', exact: true }),
+    results.getByRole('link', { name: 'Partners', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Sales', exact: true }),
+    results.getByRole('link', { name: 'Sales', exact: true }),
   ).toHaveCount(0);
 });
 
@@ -164,10 +170,7 @@ test('managers can manage teams and live permission refresh removes revoked acti
       .getByRole('button', { name: 'Accept invitation', exact: true })
       .click();
     await expect(
-      recipient.getByRole('heading', {
-        name: 'Evergreen workspace',
-        exact: true,
-      }),
+      currentWorkspace(recipient, 'Evergreen workspace'),
     ).toBeVisible();
     await recipient.goto('/teams');
     await recipient
@@ -236,7 +239,7 @@ test('managers can manage teams and live permission refresh removes revoked acti
     await page.bringToFront();
     await page.keyboard.press('Control+k');
     await page
-      .getByRole('combobox', { name: 'Search commands', exact: true })
+      .getByRole('combobox', { name: 'Search', exact: true })
       .fill('roles');
     await page.keyboard.press('Enter');
     await expect(

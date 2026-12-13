@@ -1,0 +1,319 @@
+/* Charts. The current period is the accent, what it is compared with is grey
+   and a target is a dashed line, so no meaning rests on hue alone. */
+:root {
+  --chart-current: var(--accent);
+  --chart-compare: #8d90a4;
+  --chart-expected: color-mix(in srgb, var(--accent) 42%, var(--surface));
+  --chart-target: var(--secondary-foreground);
+}
+:root[data-theme='dark'] {
+  --chart-compare: #7d8096;
+}
+
+.ui-chart {
+  min-width: 0;
+}
+.ui-chart-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 6px;
+}
+.ui-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-left: -8px;
+}
+.ui-chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--secondary-foreground);
+  font-size: 0.8125rem;
+}
+.ui-chart-key:hover:not(:disabled) {
+  background: var(--hover);
+}
+.ui-chart-key[aria-pressed='false'] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.ui-chart-key[aria-pressed='false'] .ui-chart-swatch {
+  opacity: 0.35;
+}
+.ui-chart-view {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.ui-chart-swatch {
+  --tone: var(--chart-current);
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.ui-chart-swatch[data-kind='line'] {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--tone);
+  border-radius: 0;
+  background: none;
+}
+.ui-chart-swatch[data-tone='target'] {
+  border-top-style: dashed;
+}
+:is(
+  .ui-chart-swatch,
+  .ui-chart-line,
+  .ui-chart-fill,
+  .ui-chart-dot
+)[data-tone='current'] {
+  --tone: var(--chart-current);
+}
+:is(
+  .ui-chart-swatch,
+  .ui-chart-line,
+  .ui-chart-fill,
+  .ui-chart-dot
+)[data-tone='compare'] {
+  --tone: var(--chart-compare);
+}
+:is(
+  .ui-chart-swatch,
+  .ui-chart-line,
+  .ui-chart-fill,
+  .ui-chart-dot
+)[data-tone='target'] {
+  --tone: var(--chart-target);
+}
+
+.ui-chart-plot {
+  position: relative;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+.ui-chart-plot[data-selectable='true'] {
+  cursor: pointer;
+}
+/* Its width is measured after a resize, so an old one must not widen the page. */
+.ui-chart-plot > svg {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.ui-chart-grid {
+  stroke: var(--border);
+  shape-rendering: crispEdges;
+}
+.ui-chart-text {
+  fill: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-chart-band {
+  fill: var(--foreground);
+  opacity: 0.05;
+}
+.ui-chart-cross {
+  stroke: var(--input);
+}
+.ui-chart-fill {
+  fill: var(--tone);
+}
+.ui-chart-line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ui-chart-line[data-tone='target'] {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  stroke-linecap: butt;
+}
+.ui-chart-dot {
+  fill: var(--tone);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.ui-chart-tip {
+  position: absolute;
+  top: 6px;
+  z-index: 5;
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--elevated);
+  box-shadow: 0 6px 20px #1111241f;
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+.ui-chart-tip p {
+  margin: 0 0 6px;
+  font-weight: 550;
+}
+.ui-chart-tip dl {
+  margin: 0;
+}
+.ui-chart-tip dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 2px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ui-chart-tip dt {
+  display: grid;
+  grid-template-columns: 14px auto;
+  gap: 0 8px;
+  align-items: center;
+  color: var(--secondary-foreground);
+}
+.ui-chart-tip dt small {
+  grid-column: 2;
+}
+.ui-chart-tip dd {
+  margin: 0;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.ui-chart-tip small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.ui-chart-table {
+  overflow-y: auto;
+}
+.ui-chart-table .ui-table-head {
+  padding-block: 7px;
+}
+.ui-chart-table thead .ui-table-head {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--border);
+}
+.ui-chart-table .ui-table-cell {
+  padding-block: 7px;
+}
+
+.ui-sparkline {
+  display: block;
+  flex: none;
+}
+.ui-sparkline rect {
+  fill: var(--chart-current);
+}
+.ui-sparkline rect[data-empty='true'] {
+  fill: var(--border);
+}
+
+.ui-bar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-bar-list li > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 16px;
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+}
+.ui-bar-list li > button:hover {
+  background: var(--hover);
+}
+.ui-bar-label {
+  overflow-wrap: anywhere;
+}
+.ui-bar-value {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.ui-bar-track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--muted-surface);
+}
+.ui-bar-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--chart-current);
+}
+/* Too light to stand out on its own, so the outline carries the edge. */
+.ui-bar-track > span[data-split='true'],
+.ui-progress-track > [data-tone='expected'] {
+  background: var(--chart-expected);
+  box-shadow: inset 0 0 0 1px var(--chart-current);
+}
+.ui-bar-list small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ui-progress {
+  position: relative;
+  padding-block: 4px;
+}
+.ui-progress-track {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--muted-surface);
+}
+.ui-progress-track > [data-tone='current'] {
+  background: var(--chart-current);
+}
+.ui-progress-goal {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+@media (forced-colors: active) {
+  .ui-chart-swatch,
+  .ui-bar-track > span,
+  .ui-progress-track > span,
+  .ui-progress-goal {
+    forced-color-adjust: none;
+  }
+}
+@media (max-width: 600px) {
+  .ui-chart-key {
+    min-height: 44px;
+  }
+  .ui-bar-list li > button {
+    min-height: 44px;
+  }
+}

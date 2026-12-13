@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Button, Input, Label, StatusMessage } from '@crm/ui';
+import { Badge, Button, Input, Label, StatusMessage } from '@crm/ui';
 import { Building2, Check, Plus, Search, ArrowRight } from 'lucide-react';
 import type { AccountUser } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
@@ -140,10 +140,13 @@ function DirectoryContent({ user }: { user: AccountUser }) {
                     <h2>{organization.name}</h2>
                     <p>{organization.slug}</p>
                   </div>
-                  <span className="workspace-role">
+                  <Badge className="workspace-role">
                     {organization.membership.role.name}
-                  </span>
-                  {directory.data.activeOrganization?.id === organization.id ? (
+                  </Badge>
+                  {organization.suspendedAt ? (
+                    <Badge tone="warning">Suspended</Badge>
+                  ) : directory.data.activeOrganization?.id ===
+                    organization.id ? (
                     <span className="workspace-selected">
                       <Check size={15} aria-hidden="true" />
                       Selected

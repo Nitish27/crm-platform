@@ -45,22 +45,32 @@ export function DialogContent({
   );
 }
 
+/** A panel on one side of the screen. The right side holds page content. */
 export function SheetContent({
   children,
   className,
+  side = 'left',
+  closeLabel = 'Close navigation',
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content>) {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
+  side?: 'left' | 'right';
+  closeLabel?: string;
+}) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="ui-overlay" />
-      <DialogPrimitive.Content className={cn('ui-sheet', className)} {...props}>
+      <DialogPrimitive.Content
+        className={cn('ui-sheet', className)}
+        data-side={side}
+        {...props}
+      >
         {children}
         <DialogPrimitive.Close asChild>
           <Button
             variant="ghost"
             size="icon"
             className="ui-dialog-close"
-            aria-label="Close navigation"
+            aria-label={closeLabel}
           >
             <X size={18} aria-hidden="true" />
           </Button>

@@ -5,19 +5,19 @@ test('the command palette searches and navigates with the keyboard', async ({
 }) => {
   await page.goto('/');
   await expect(
-    page.getByRole('button', { name: 'Open command menu' }),
+    page.getByRole('button', { name: 'Search pages' }),
   ).toBeVisible();
   await page.keyboard.press('Control+k');
   const dialog = page.getByRole('dialog', {
-    name: 'Command menu',
+    name: 'Search',
     exact: true,
   });
   await expect(dialog).toBeVisible();
-  const search = dialog.getByRole('combobox', { name: 'Search commands' });
+  const search = dialog.getByRole('combobox', { name: 'Search' });
   await expect(search).toBeFocused();
   await search.fill('no-such-command');
-  await expect(dialog.getByText('No commands found')).toBeVisible();
-  await search.fill('Go to appearance');
+  await expect(dialog.getByText(/^Nothing matches/)).toBeVisible();
+  await search.fill('appearance');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/settings\/appearance$/);
@@ -31,13 +31,13 @@ test('command actions trap focus, support both shortcuts, and restore their trig
   page,
 }) => {
   await page.goto('/');
-  const trigger = page.getByRole('button', { name: 'Open command menu' });
+  const trigger = page.getByRole('button', { name: 'Search pages' });
   await trigger.click();
   const dialog = page.getByRole('dialog', {
-    name: 'Command menu',
+    name: 'Search',
     exact: true,
   });
-  const search = dialog.getByRole('combobox', { name: 'Search commands' });
+  const search = dialog.getByRole('combobox', { name: 'Search' });
   await expect(search).toBeFocused();
   for (let index = 0; index < 5; index++) {
     await page.keyboard.press('Tab');
@@ -123,7 +123,7 @@ test('mobile overlays close cleanly on breakpoint changes and command shortcuts'
     page.getByRole('dialog', { name: 'Workspace navigation' }),
   ).not.toBeVisible();
   await expect(
-    page.getByRole('dialog', { name: 'Command menu', exact: true }),
+    page.getByRole('dialog', { name: 'Search', exact: true }),
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Open navigation' }).click();

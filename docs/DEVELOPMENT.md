@@ -51,7 +51,7 @@ No authentication is required for these narrow health checks. They never return 
 
 ## Checks
 
-After registering, verifying through Mailpit and signing in, `/workspace` enters the selected workspace or first-run onboarding. Use `/workspaces` for real membership search/pagination and `/workspaces/new` for another workspace. Selection belongs to the server session. No demo organizations are seeded. See [Tenancy](TENANCY.md) for endpoints, retry semantics, isolation rules and cross-tab behavior, and [Authorization](AUTHORIZATION.md) for Members, Teams, Roles and invitation acceptance.
+After registering, verifying through Mailpit and signing in, `/workspace` enters the selected workspace or first-run onboarding. Use `/workspaces` for real membership search/pagination and `/workspaces/new` for another workspace. Selection belongs to the server session. To review the interface with realistic records, add the [demo workspace](#demo-workspace). See [Tenancy](TENANCY.md) for endpoints, retry semantics, isolation rules and cross-tab behavior, and [Authorization](AUTHORIZATION.md) for Members, Teams, Roles and invitation acceptance.
 
 ```bash
 pnpm lint
@@ -71,17 +71,35 @@ Playwright starts its own app servers on the normal development ports; stop a se
 
 Authentication and invitee signup tests use actual registration, verification and Mailpit. Collaboration owner fixtures use the CLI-only `apps/api/test/create-e2e-account.ts` to avoid exhausting production registration quotas during a full run; they still sign in and create workspaces through the real UI. The fixture validates the decoded `_test` database name, UUID run ID and exact generated email before connecting, hashes the stdin password with the production Argon2 helper and creates no reusable account. It adds no application route or rate-limit bypass and participates in normal scoped teardown.
 
+The API allows 150 sign-ins from one address in 15 minutes, and a full browser run uses nearly all of them. Past the limit, later tests fail with "Too many attempts". A new spec with several tests should sign in once and reuse the session, as `e2e/dashboard.spec.ts` does.
+
 `test:e2e` uses Vite development; `test:e2e:preview` runs the same suite against previously built web assets. Build first because both start the compiled API. Run root verification commands sequentially: several generate the same Prisma client, and shared package builds clean their output directories. Never regenerate/rebuild those dependencies during a browser suite. CI includes disposable PostgreSQL, Redis, Mailpit, a generated test secret, and both browser modes. GitHub-hosted execution awaits a remote repository.
 
 ## UI development
 
-Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. The signed-in shell adds workspace home/directory and permitted `/members`, `/teams`, `/teams/:teamId` and `/roles` destinations. Use Cmd+K or Ctrl+K for navigation/theme commands. Desktop navigation supports a compact mode; mobile uses a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
+Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. Signing in opens Home at `/workspace`; `/` redirects there. People, teams, roles and pipelines are under Settings and keep their own paths. Use Cmd+K or Ctrl+K to search pages and records or create a record. Desktop navigation supports a compact mode; phones use a bottom bar and a modal sheet. Preferences save immediately under `crm:appearance` and sync across same-origin tabs. Blocked storage falls back to session-only changes.
 
-Authentication pages are `/sign-in`, `/sign-up`, `/verify-email`, `/forgot-password`, and `/reset-password`. `/settings/security` requires verified sign-in and is reachable through the account menu. Use local Mailpit to follow real links; no demo credentials are seeded. Account UI reuses the shared tokens/layout and React Hook Form/Zod contracts. [Authentication](AUTHENTICATION.md) covers endpoints, expiry, CSRF, and mail operations.
+Authentication pages are `/sign-in`, `/sign-up`, `/verify-email`, `/forgot-password`, and `/reset-password`. `/settings/security` requires verified sign-in and is reachable through the account menu. Use local Mailpit to follow real links; demo teammates have no known password. Account UI reuses the shared tokens/layout and React Hook Form/Zod contracts. [Authentication](AUTHENTICATION.md) covers endpoints, expiry, CSRF, and mail operations.
 
 `pnpm dev` watches both shared packages as well as the apps. When running an app by itself, build its shared dependencies first (`pnpm --filter @crm/contracts build` and `pnpm --filter @crm/ui build`). Edit shared components in `packages/ui/src/components` and tokens in `packages/ui/src/styles.css`; the web stylesheet imports the shared CSS directly. The component guide exercises real controls and the auth layout without a fake sign-in flow.
 
 Browser artifacts are ignored under `test-results/` and `playwright-report/`. Suites capture page/theme screenshots, 320px reflow, real authentication/security pages and dialogs, and the command accessibility tree. The latest browser run replaces the previous report. Artifacts use generated test accounts; do not run these fixtures against an application/customer database.
+
+## Demo workspace
+
+Sign up, verify your account and keep the app's packages built (`pnpm dev` does this). Then run:
+
+```bash
+pnpm db:seed:demo --owner you@example.com
+```
+
+`--owner` defaults to `admin@crm.local`. The command adds a **Brightwave Software** workspace owned by that account, with people, teams, CRM records, meetings, workflows and reports. Choose it from the workspace menu. Other workspaces are not changed.
+
+Dates are relative to the day you run it. To refresh them, add `--reset`. This deletes the demo workspace, including anything you added to it, and builds a new one.
+
+The seeder only runs with `NODE_ENV=development` and a database on this machine. Company and teammate addresses use the reserved `.example` domain, and no email is queued. To sign in as a teammate, such as `maya.chen@brightwave.example` (Admin) or `hannah.weiss@brightwave.example` (Viewer), use **Forgot password** and open the link in Mailpit.
+
+Three demo workflows are enabled, so creating a lead, qualifying a lead or winning a deal there starts a real run. Webhook deliveries and AI output are not seeded because they need external configuration.
 
 ## Troubleshooting
 
