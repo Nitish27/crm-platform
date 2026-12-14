@@ -254,6 +254,13 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+/* A form around the body and footer, so only the body scrolls. */
+.ui-sheet-form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .ui-sheet-body {
   flex: 1;
   min-height: 0;

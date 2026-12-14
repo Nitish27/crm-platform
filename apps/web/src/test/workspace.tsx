@@ -138,6 +138,8 @@ const note: ActivityView = {
   body: '',
   dueDate: null,
   completedAt: null,
+  status: null,
+  priority: null,
   assignee: null,
   record: { kind: 'contact', id: id(9), name: 'Dana Wells' },
   file: null,

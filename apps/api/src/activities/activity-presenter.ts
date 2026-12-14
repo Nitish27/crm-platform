@@ -1,4 +1,10 @@
-import type { ActivityRecord, ActivityView } from '@crm/contracts';
+import type {
+  ActivityRecord,
+  ActivityView,
+  DealView,
+  OpenTaskStatus,
+  TaskStatus,
+} from '@crm/contracts';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { ownersFor } from '../crm/record-owners.js';
@@ -9,7 +15,15 @@ export const activityDisplay = {
   lead: person,
   contact: person,
   company: named,
-  deal: named,
+  deal: {
+    select: {
+      id: true,
+      name: true,
+      amount: true,
+      currency: true,
+      stage: { select: { name: true } },
+    },
+  },
   file: { select: { size: true } },
 } satisfies Prisma.RecordActivityInclude;
 type DisplayRow = Prisma.RecordActivityGetPayload<{
@@ -32,9 +46,26 @@ export function activityParent(row: DisplayRow): ActivityView['record'] {
         .join(' '),
     };
   if (row.company) return { kind: 'company', ...row.company };
-  if (row.deal) return { kind: 'deal', ...row.deal };
+  if (row.deal) {
+    const { id, name, amount, currency, stage } = row.deal;
+    return {
+      kind: 'deal',
+      id,
+      name,
+      deal: {
+        amount: amount?.toFixed(2) ?? null,
+        currency: currency as DealView['currency'],
+        stage: stage.name,
+      },
+    };
+  }
   throw new Error('Activity parent is missing');
 }
+
+export const taskStatus = (row: {
+  stage: OpenTaskStatus;
+  completedAt: Date | null;
+}): TaskStatus => (row.completedAt ? 'DONE' : row.stage);
 
 export function activityRecord(row: DisplayRow): ActivityRecord {
   const { kind, id } = activityParent(row);
@@ -58,6 +89,8 @@ export async function presentActivities(
     body: row.body,
     dueDate: row.dueDate?.toISOString().slice(0, 10) ?? null,
     completedAt: row.completedAt?.toISOString() ?? null,
+    status: row.kind === 'TASK' ? taskStatus(row) : null,
+    priority: row.kind === 'TASK' ? row.priority : null,
     revision: row.revision,
     record: activityParent(row),
     assignee: assignee({ ownerMembershipId: row.assigneeMembershipId }),

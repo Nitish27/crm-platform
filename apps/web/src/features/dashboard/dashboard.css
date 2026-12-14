@@ -586,28 +586,6 @@
   gap: 6px;
   margin-bottom: 8px;
 }
-.dash-chip {
-  min-height: 30px;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  color: var(--secondary-foreground);
-  font-size: 0.8125rem;
-}
-.dash-chip:hover {
-  background: var(--hover);
-}
-.dash-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  color: var(--accent);
-  font-weight: 550;
-}
-.dash-chip span {
-  margin-left: 3px;
-  font-variant-numeric: tabular-nums;
-}
 .dash-reasons {
   display: flex;
   flex-wrap: wrap;
@@ -679,7 +657,7 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .dash-chip {
+  .dash-chips .ui-chip {
     flex: none;
   }
 }
@@ -1064,7 +1042,7 @@
     border-bottom: 1px solid var(--border);
   }
   .dash-presets button,
-  .dash-chip {
+  .dash-chips .ui-chip {
     min-height: 44px;
   }
   .dash-active button {

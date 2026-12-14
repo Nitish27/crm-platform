@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import {
   Badge,
+  FilterChip,
   Person,
   Table,
   TableBody,
@@ -75,8 +77,33 @@ export function DataExamples() {
               </Badge>
             ))}
           </div>
+          <FilterExample />
         </TabsContent>
       </Tabs>
     </GuideSection>
+  );
+}
+
+const filters = [
+  ['All', undefined],
+  ['Overdue', '3'],
+  ['Due today', '4'],
+] as const;
+
+function FilterExample() {
+  const [chosen, choose] = useState<string>('All');
+  return (
+    <div className="example-actions" role="group" aria-label="Example filters">
+      {filters.map(([label, count]) => (
+        <FilterChip
+          key={label}
+          pressed={chosen === label}
+          count={count}
+          onClick={() => choose(label)}
+        >
+          {label}
+        </FilterChip>
+      ))}
+    </div>
   );
 }

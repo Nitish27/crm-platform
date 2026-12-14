@@ -70,8 +70,6 @@ function RecordActivity() {
       cursor: undefined,
       record: undefined,
       kind: undefined,
-      taskState: undefined,
-      mine: false,
     }),
   );
   return (

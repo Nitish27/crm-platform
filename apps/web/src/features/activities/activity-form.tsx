@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DateField, DialogClose, TextareaField } from '@crm/ui';
+import {
+  Button,
+  DateField,
+  DialogClose,
+  SelectField,
+  TextareaField,
+} from '@crm/ui';
 import {
   ACTIVITY_LABELS,
+  TASK_PRIORITY_LABELS,
   activityInputSchema,
   activityUpdateSchema,
+  taskPrioritySchema,
   type ActivityInput,
   type ActivityRecord,
   type ActivityUpdate,
@@ -46,6 +54,7 @@ export function ActivityForm({
   const [title, setTitle] = useState(activity?.title ?? initial?.title ?? '');
   const [body, setBody] = useState(activity?.body ?? initial?.body ?? '');
   const [dueDate, setDueDate] = useState(activity?.dueDate ?? '');
+  const [priority, setPriority] = useState(activity?.priority ?? 'NORMAL');
   const [chosen, setChosen] = useState<ActivityRecord | null>(null);
   const target = record ?? chosen;
   const [validation, setValidation] = useState('');
@@ -82,7 +91,7 @@ export function ActivityForm({
             kind,
             title,
             ...(kind !== 'TAG' ? { body } : {}),
-            ...(kind === 'TASK' ? { dueDate: dueDate || null } : {}),
+            ...(kind === 'TASK' ? { dueDate: dueDate || null, priority } : {}),
           };
           if (!target) {
             setValidation('Choose the record this task is about.');
@@ -132,6 +141,18 @@ export function ActivityForm({
               label="Due date"
               value={dueDate}
               onChange={(event) => setDueDate(event.target.value)}
+            />
+            <SelectField
+              id="activity-priority"
+              label="Priority"
+              value={priority}
+              options={taskPrioritySchema.options.map((value) => ({
+                value,
+                label: TASK_PRIORITY_LABELS[value],
+              }))}
+              onValueChange={(value) =>
+                setPriority(taskPrioritySchema.parse(value))
+              }
             />
             {!activity && (
               <p className="activity-meta">New tasks are assigned to you.</p>

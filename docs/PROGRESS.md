@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-13 (Asia/Kolkata).
+Updated 2026-12-15 (Asia/Kolkata).
 
 ## Current state
 
@@ -23,6 +23,49 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Tasks board
+
+On `feat/app-shell`. Tasks is now a board and a list, in place of one list with a status menu.
+
+- A task has a status (To do, In progress, Waiting, Done) and a priority (High, Normal, Low). Done is still the completion time, so Home, deal warnings and reports are unchanged.
+- Tasks can be grouped by status, due date or assignee, for oneself or everyone, with search and three quick filters. The address keeps the view.
+- Cards move by dragging or by menu, with Undo. A task opens in a panel beside the board, and **Add task** opens a drawer in the same place. Phones show one column at a time.
+- Two read endpoints, `activities/tasks/summary` and `activities/{id}`, new task filters on the activity list, and one additive migration, `202612140001_task_board`. It has been applied to the local development and test databases only.
+- New shared component: `FilterChip`. No package was added.
+
+See [Tasks design](TASKS_DESIGN.md) and [Activities](ACTIVITIES.md).
+
+On 2026-12-14 and 2026-12-15 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                                               |
+| ----------------------- | -------------------------------------------------------------------- |
+| `pnpm typecheck`        | Passed                                                               |
+| `pnpm lint`             | Passed                                                               |
+| `pnpm format:check`     | Passed                                                               |
+| `pnpm test`             | Passed: 52 API and 110 web                                           |
+| `pnpm test:integration` | Passed: 210, with 7 for the board                                    |
+| `pnpm build`            | Passed                                                               |
+| Browser suite           | Passed: 191 desktop and mobile cases, and 1 skipped (touch dragging) |
+
+The browser suite ran from a temporary copy of the configuration on other ports, because development servers were using the usual ones. `pnpm test:e2e` itself and `pnpm test:e2e:preview` were not run.
+
+The **Add task** drawer replaced a form inside the column on 2026-12-15, after the runs above. Since then:
+
+- Type checking, lint, formatting and the 110 web unit tests passed.
+- The task, activity, Home, dashboard, recommendation and interface kit browser specs ran on desktop and mobile. One task case failed, which exposed the quick-choice defect below. After the fix, the affected task cases passed five times each on both.
+- The remaining browser specs, the integration tests and the build were not rerun before this was committed.
+
+Failures found and fixed on the way:
+
+- The list was wider than a 320 px screen, because of a hidden label in its table.
+- The new tests pushed the suite past 150 sign-ins, the API's limit for 15 minutes. The task, activity, Home, deal, lead and contact specs now share a sign-in through `freshWorkspace`. The limit is unchanged.
+- Two quick choices on the page, such as **All** and then **Due date**, could bring back the filter just removed. Each address is now built from the newest one, and a test covers it.
+- A task test compared UTC dates with a workspace on India time, and failed after midnight. Shared test workspaces now use UTC.
+
+One full integration run had four failures in the demo workspace suite, whose setup passed its five-second limit. The full rerun passed with no change.
+
+Not verified: Safari, Firefox, real phones, and screen readers by hand.
 
 ## Browser suite timeout fix
 

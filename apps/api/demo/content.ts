@@ -239,6 +239,15 @@ export const TASKS = [
   'Send the case study they asked for',
 ];
 
+export const TASK_STAGES = [
+  'TODO',
+  'IN_PROGRESS',
+  'TODO',
+  'WAITING',
+  'TODO',
+] as const;
+export const TASK_PRIORITIES = ['NORMAL', 'HIGH', 'NORMAL', 'LOW'] as const;
+
 export const TAGS = [
   'Priority',
   'Enterprise',

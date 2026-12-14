@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { browserMutation, freshWorkspace } from './collaboration-helpers';
 
 async function record(page: Page) {
-  const { organizationId } = await ownerWorkspace(page);
+  const { organizationId } = await freshWorkspace(page);
   const created = await browserMutation(
     page,
     'organizations/' + organizationId + '/contacts',
@@ -16,7 +16,7 @@ async function record(page: Page) {
   return id;
 }
 
-test('adds a note, tag, task and file to a record and manages the task in My Tasks', async ({
+test('adds a note, tag, task and file to a record and completes the task on the board', async ({
   page,
 }) => {
   test.setTimeout(65000);
@@ -104,23 +104,13 @@ test('adds a note, tag, task and file to a record and manages the task in My Tas
   await expect(assign).toBeHidden();
 
   await page.goto('/tasks');
-  await page.getByLabel('Task status').selectOption('overdue');
-  await expect(page.getByRole('link', { name: 'Morgan Lee' })).toHaveAttribute(
+  const todo = page.getByRole('region', { name: 'To do', exact: true });
+  await expect(todo.getByRole('link', { name: 'Morgan Lee' })).toHaveAttribute(
     'href',
     '/contacts/' + id,
   );
-  await page.getByRole('button', { name: 'Complete task' }).click();
-  await expect(page.getByText('No matching tasks')).toBeVisible();
-  await page.getByLabel('Task status').selectOption('completed');
-  await expect(
-    page.getByRole('heading', { name: 'Send proposal' }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Reopen task' }).click();
-  await expect(page.getByText('No matching tasks')).toBeVisible();
-  await page.getByLabel('Task status').selectOption('open');
-  await expect(
-    page.getByRole('heading', { name: 'Send proposal' }),
-  ).toBeVisible();
+  await todo.getByRole('checkbox', { name: 'Complete Send proposal' }).click();
+  await expect(todo.getByText('Nothing to start.')).toBeVisible();
 
   await page.goto('/activities');
   await page.getByLabel('Activity type').selectOption('NOTE');

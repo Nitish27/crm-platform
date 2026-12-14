@@ -25,27 +25,28 @@ Import components from `@crm/ui`. Locally owned shadcn-style source lives in `pa
 
 Every form control, table, status label and person row in `apps/web` comes from this package. ESLint rejects hand-built selects, text areas, checkboxes, date inputs and tables there. If a control is missing, add it to `packages/ui` with an example in the Interface kit (`/design-system`), then use it.
 
-| Need                       | Use                                                                                                                   |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Text, number, password     | `TextField`                                                                                                           |
-| Long text                  | `TextareaField`                                                                                                       |
-| A short, fixed list        | `SelectField` with `options` and an optional `placeholder`                                                            |
-| A long or server-side list | `ComboboxField`; pass `search` and `onSearchChange` to search on the server, with `useSearchInput` for pacing         |
-| A date, or a date and time | `DateField`, adding `time` for both. Values stay plain `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` strings                     |
-| Yes or no                  | `CheckboxField` in forms, `Switch` for a setting                                                                      |
-| Any other control          | Wrap exactly one control in `Field`                                                                                   |
-| Lists of records           | `TableContainer` (named scroll region) with `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell` |
-| Sections of one page       | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`                                                                      |
-| Status or role             | `Badge` with a `tone`                                                                                                 |
-| People                     | `Person`, or `Avatar` beside a visible name                                                                           |
-| Action menus               | `Menu`, `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuLabel`, `MenuSeparator`     |
-| Floating content           | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                         |
-| A few ways to see one view | `Segmented`, such as Value or Deals                                                                                   |
-| An explanation on demand   | `InfoTip`; opens on click, so it also works by touch                                                                  |
-| A panel beside the page    | `SheetContent` with `side="right"`, using `ui-sheet-header`, `ui-sheet-body` and `ui-sheet-footer`                    |
-| Values over time           | `TimeChart`, or `Sparkline` beside a number                                                                           |
-| Ranked or ordered amounts  | `BarList`                                                                                                             |
-| Progress toward a goal     | `ProgressBar`                                                                                                         |
+| Need                       | Use                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Text, number, password     | `TextField`                                                                                                                                            |
+| Long text                  | `TextareaField`                                                                                                                                        |
+| A short, fixed list        | `SelectField` with `options` and an optional `placeholder`                                                                                             |
+| A long or server-side list | `ComboboxField`; pass `search` and `onSearchChange` to search on the server, with `useSearchInput` for pacing                                          |
+| A date, or a date and time | `DateField`, adding `time` for both. Values stay plain `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` strings                                                      |
+| Yes or no                  | `CheckboxField` in forms, `Switch` for a setting                                                                                                       |
+| Any other control          | Wrap exactly one control in `Field`                                                                                                                    |
+| Lists of records           | `TableContainer` (named scroll region) with `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`                                  |
+| Sections of one page       | `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`                                                                                                       |
+| Status or role             | `Badge` with a `tone`                                                                                                                                  |
+| People                     | `Person`, or `Avatar` beside a visible name                                                                                                            |
+| Action menus               | `Menu`, `MenuTrigger`, `MenuContent`, `MenuItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuLabel`, `MenuSeparator`                                      |
+| Floating content           | `Popover`, `PopoverTrigger`, `PopoverContent`                                                                                                          |
+| A few ways to see one view | `Segmented`, such as Value or Deals                                                                                                                    |
+| Quick filters above a list | `FilterChip`, with `pressed` and an optional `count`                                                                                                   |
+| An explanation on demand   | `InfoTip`; opens on click, so it also works by touch                                                                                                   |
+| A panel beside the page    | `SheetContent` with `side="right"`, using `ui-sheet-header`, `ui-sheet-body` and `ui-sheet-footer`; put `ui-sheet-form` around the last two for a form |
+| Values over time           | `TimeChart`, or `Sparkline` beside a number                                                                                                            |
+| Ranked or ordered amounts  | `BarList`                                                                                                                                              |
+| Progress toward a goal     | `ProgressBar`                                                                                                                                          |
 
 The `*Field` components take `label`, `hint`, `error` and `optional`, and connect them to the control for assistive technology. `SelectField`, `TextField`, `TextareaField`, `DateField` and `CheckboxField` use native controls, so they work with React Hook Form's `register`. `ComboboxField` is a button, so bind it with `useController`; `TimeZoneField` is an example. The calendar code loads the first time a calendar opens.
 
@@ -111,6 +112,8 @@ Cmd+K or Ctrl+K toggles search. It finds pages, records the member can read, the
 **New** lists the record types the member may create. `QuickCreate` opens the same form the record's own page uses, so validation and permissions are not duplicated. A record type added to `creatable-records.ts` appears in both New and search.
 
 Home is a sales dashboard with four views: Overview, Team, My work and Workspace. It shows key numbers, trends, deals that need attention and the member's own priorities for a chosen period and filters. Each widget appears only with its read permission and has its own loading, empty and error state. Finishing a task offers Undo. See [Dashboard design](DASHBOARD_DESIGN.md).
+
+Tasks is a board or a list, grouped by status, due date or assignee. See [Tasks design](TASKS_DESIGN.md).
 
 `AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, password recovery, and two-step workspace creation use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state.
 
