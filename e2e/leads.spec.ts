@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { ownerWorkspace } from './collaboration-helpers';
+import { freshWorkspace } from './collaboration-helpers';
 
 test('qualifies, assigns, filters and converts a lead into owned CRM records', async ({
   page,
 }) => {
   test.setTimeout(65000);
-  await ownerWorkspace(page);
+  await freshWorkspace(page);
   await page.goto('/leads');
   await page.getByRole('button', { name: 'Add lead', exact: true }).click();
   const add = page.getByRole('dialog', { name: 'Add lead' });
@@ -97,7 +97,7 @@ test('lead form supports keyboard focus, contained reflow, and both themes', asy
   page,
 }, testInfo) => {
   test.setTimeout(55000);
-  await ownerWorkspace(page);
+  await freshWorkspace(page);
   await page.setViewportSize({ width: 320, height: 740 });
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });

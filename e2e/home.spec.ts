@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { browserMutation, freshWorkspace } from './collaboration-helpers';
 
 test('Home starts the day: create from search, finish a task and fix a deal', async ({
   page,
 }) => {
-  const { organizationId } = await ownerWorkspace(page);
+  const { organizationId } = await freshWorkspace(page);
   await page.goto('/');
   await expect(page).toHaveURL('/workspace');
   await expect(
@@ -89,7 +89,7 @@ test('Home starts the day: create from search, finish a task and fix a deal', as
 test('a confirmation leaves the shortcuts usable on a phone and a tablet', async ({
   page,
 }) => {
-  await ownerWorkspace(page);
+  await freshWorkspace(page);
   for (const viewport of [
     { width: 390, height: 664 },
     { width: 820, height: 1180 },
