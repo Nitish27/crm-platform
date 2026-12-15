@@ -11,7 +11,6 @@ import {
   type ActivityUpdate,
   type ConversationSummaryInput,
   type ConversationSummaryApproval,
-  type TaskState,
 } from '@crm/contracts';
 import { queryOptions } from '@tanstack/react-query';
 import { authenticatedMutation, readApi, readBlobApi } from '../auth/api';
@@ -19,18 +18,16 @@ import type { Scope } from '../collaboration/api';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { crmReadKey } from '../crm/queries';
 
-const root = (scope: Scope) =>
+export const activitiesRoot = (scope: Scope) =>
   `organizations/${encodeURIComponent(scope.organizationId)}/activities`;
 const entry = (scope: Scope, id: string) =>
-  root(scope) + '/' + encodeURIComponent(id);
+  activitiesRoot(scope) + '/' + encodeURIComponent(id);
 
 type ActivityFilters = {
   q: string;
   cursor: string | undefined;
   record: ActivityRecord | undefined;
   kind: ActivityKind | undefined;
-  taskState: TaskState | undefined;
-  mine: boolean;
 };
 
 export const activityOptions = (
@@ -54,10 +51,8 @@ export const activityOptions = (
         params.set('recordId', filters.record.id);
       }
       if (filters.kind) params.set('kind', filters.kind);
-      if (filters.taskState) params.set('taskState', filters.taskState);
-      if (filters.mine) params.set('mine', 'true');
       return readApi(
-        root(scope) + '?' + params.toString(),
+        activitiesRoot(scope) + '?' + params.toString(),
         activityListSchema,
         signal,
       );
@@ -66,7 +61,7 @@ export const activityOptions = (
   });
 
 export const createActivity = (scope: Scope, input: ActivityInput) =>
-  authenticatedMutation(root(scope), input, activityResultSchema);
+  authenticatedMutation(activitiesRoot(scope), input, activityResultSchema);
 export const updateActivity = (
   scope: Scope,
   id: string,
@@ -81,7 +76,11 @@ export const deleteActivity = (scope: Scope, id: string, revision: number) =>
     'DELETE',
   );
 export const uploadActivity = (scope: Scope, input: ActivityFileInput) =>
-  authenticatedMutation(root(scope) + '/files', input, activityResultSchema);
+  authenticatedMutation(
+    activitiesRoot(scope) + '/files',
+    input,
+    activityResultSchema,
+  );
 export const downloadActivity = (scope: Scope, id: string) =>
   readBlobApi(entry(scope, id) + '/file');
 
@@ -94,7 +93,7 @@ export const summaryAccessOptions = (scope: CollaborationContext) =>
     ],
     queryFn: ({ signal }) =>
       readApi(
-        root(scope) + '/conversation-summary/access',
+        activitiesRoot(scope) + '/conversation-summary/access',
         conversationSummaryAccessSchema,
         signal,
       ),
@@ -107,7 +106,7 @@ export const generateConversationSummary = (
   source: ConversationSummaryInput,
 ) =>
   authenticatedMutation(
-    root(scope) + '/conversation-summary/draft',
+    activitiesRoot(scope) + '/conversation-summary/draft',
     source,
     conversationSummaryDraftSchema,
   );
@@ -116,7 +115,7 @@ export const saveConversationSummary = (
   approval: ConversationSummaryApproval,
 ) =>
   authenticatedMutation(
-    root(scope) + '/conversation-summary/approve',
+    activitiesRoot(scope) + '/conversation-summary/approve',
     approval,
     activityResultSchema,
   );

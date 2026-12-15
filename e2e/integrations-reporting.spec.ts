@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('builds a saved dashboard report from real leads and downloads CSV', async ({
   page,
@@ -110,7 +111,7 @@ test('previews and delivers a template to local SMTP and downloads a meeting cal
     name: 'Send contact email',
     exact: true,
   });
-  await composer.getByRole('button', { name: /Taylor Moss/ }).click();
+  await chooseOption(page, composer, 'Recipient', 'Taylor Moss');
   const preview = composer.getByRole('region', {
     name: 'Message preview',
     exact: true,

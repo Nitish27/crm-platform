@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { Button, DialogClose, Input, Label } from '@crm/ui';
+import { Button, DialogClose, SelectField, TextField } from '@crm/ui';
 import {
   DEAL_STAGE_LABELS,
   dealStageKindSchema,
@@ -113,80 +113,65 @@ export function PipelineForm({
           action.mutate(result.data, { onSuccess: close });
         }}
       >
-        <div className="crm-filter-field">
-          <Label htmlFor="pipeline-name">Pipeline name</Label>
-          <Input
-            id="pipeline-name"
-            value={name}
-            maxLength={100}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </div>
+        <TextField
+          label="Pipeline name"
+          id="pipeline-name"
+          value={name}
+          maxLength={100}
+          onChange={(event) => setName(event.target.value)}
+        />
         <ol className="pipeline-draft">
           {stages.map((stage, index) => (
             <li key={stage.key} className="pipeline-stage-editor">
-              <div className="crm-filter-field">
-                <Label htmlFor={`stage-name-${stage.key}`}>
-                  Stage {index + 1} name
-                </Label>
-                <Input
-                  id={`stage-name-${stage.key}`}
-                  value={stage.name}
-                  maxLength={80}
+              <TextField
+                label={<>Stage {index + 1} name</>}
+                id={`stage-name-${stage.key}`}
+                value={stage.name}
+                maxLength={80}
+                onChange={(event) =>
+                  change(index, { name: event.target.value })
+                }
+              />
+              <div className="deal-form-row">
+                <SelectField
+                  label="Outcome"
+                  id={`stage-kind-${stage.key}`}
+                  value={stage.kind}
+                  onChange={(event) => {
+                    const next = dealStageKindSchema.parse(event.target.value);
+                    change(index, {
+                      kind: next,
+                      probability:
+                        next === 'WON'
+                          ? 100
+                          : next === 'LOST'
+                            ? 0
+                            : stage.probability,
+                    });
+                  }}
+                >
+                  {dealStageKindSchema.options.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {DEAL_STAGE_LABELS[kind]}
+                    </option>
+                  ))}
+                </SelectField>
+                <TextField
+                  label="Probability (%)"
+                  id={`stage-probability-${stage.key}`}
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={stage.probability ?? ''}
+                  disabled={stage.kind !== 'OPEN'}
                   onChange={(event) =>
-                    change(index, { name: event.target.value })
+                    change(index, {
+                      probability: Number.isFinite(event.target.valueAsNumber)
+                        ? event.target.valueAsNumber
+                        : null,
+                    })
                   }
                 />
-              </div>
-              <div className="deal-form-row">
-                <div className="crm-filter-field">
-                  <Label htmlFor={`stage-kind-${stage.key}`}>Outcome</Label>
-                  <select
-                    id={`stage-kind-${stage.key}`}
-                    className="workspace-select"
-                    value={stage.kind}
-                    onChange={(event) => {
-                      const next = dealStageKindSchema.parse(
-                        event.target.value,
-                      );
-                      change(index, {
-                        kind: next,
-                        probability:
-                          next === 'WON'
-                            ? 100
-                            : next === 'LOST'
-                              ? 0
-                              : stage.probability,
-                      });
-                    }}
-                  >
-                    {dealStageKindSchema.options.map((kind) => (
-                      <option key={kind} value={kind}>
-                        {DEAL_STAGE_LABELS[kind]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="crm-filter-field">
-                  <Label htmlFor={`stage-probability-${stage.key}`}>
-                    Probability (%)
-                  </Label>
-                  <Input
-                    id={`stage-probability-${stage.key}`}
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={stage.probability ?? ''}
-                    disabled={stage.kind !== 'OPEN'}
-                    onChange={(event) =>
-                      change(index, {
-                        probability: Number.isFinite(event.target.valueAsNumber)
-                          ? event.target.valueAsNumber
-                          : null,
-                      })
-                    }
-                  />
-                </div>
               </div>
               <div className="pipeline-stage-actions">
                 <Button

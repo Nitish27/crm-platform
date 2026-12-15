@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Label } from '@crm/ui';
+import { Button, DialogClose, SelectField } from '@crm/ui';
 import type { DirectoryRecord } from '@crm/contracts';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -86,24 +86,17 @@ export function DuplicateDialog({
         <p>No matching duplicates.</p>
       )}
       {other && (
-        <div className="crm-filter-field">
-          <Label htmlFor="directory-merge-keep">Record to keep</Label>
-          <select
-            id="directory-merge-keep"
-            className="workspace-select"
-            value={keepOriginal ? 'original' : 'other'}
-            onChange={(event) =>
-              setKeepOriginal(event.target.value === 'original')
-            }
-          >
-            <option value="original">{original.name} (current)</option>
-            <option value="other">{other.name} (match)</option>
-          </select>
-          <p>
-            The merge moves linked activity and permanently removes the other
-            record. Values on the record you keep take precedence.
-          </p>
-        </div>
+        <SelectField
+          id="directory-merge-keep"
+          label="Record to keep"
+          hint="The merge moves linked activity and permanently removes the other record. Values on the record you keep take precedence."
+          value={keepOriginal ? 'original' : 'other'}
+          options={[
+            { value: 'original', label: `${original.name} (current)` },
+            { value: 'other', label: `${other.name} (match)` },
+          ]}
+          onValueChange={(value) => setKeepOriginal(value === 'original')}
+        />
       )}
       <AuthFeedback error={action.error} />
       <div className="dialog-actions">

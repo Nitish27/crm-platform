@@ -6,10 +6,18 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { z } from 'zod';
-import { FoundationPage } from '../features/foundation/foundation-page';
+import {
+  crmOwnerFilterSchema,
+  leadStatusSchema,
+  type CrmOwnerFilter,
+  type LeadStatus,
+} from '@crm/contracts';
+import { OverviewPage } from './components/overview-page';
 import { RootLayout } from './layouts/root-layout';
 import { queryClient } from './query-client';
 import { authSessionOptions } from '../features/auth/api';
+import { parseSearch } from '../features/dashboard/dashboard-filters';
+import { parseTaskSearch } from '../features/tasks/task-search';
 import { PageSkeleton } from './components/page-skeleton';
 import { RouteError } from './components/route-error';
 
@@ -26,7 +34,7 @@ const rootRoute = createRootRoute({
 const overviewRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: FoundationPage,
+  component: OverviewPage,
 });
 async function requireAccount() {
   const session = await queryClient.fetchQuery({
@@ -104,10 +112,11 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/tasks',
+      validateSearch: parseTaskSearch,
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
-        () => import('../features/activities/activities-page'),
-        'MyTasksPage',
+        () => import('../features/tasks/tasks-page'),
+        'TasksPage',
       ),
     }),
     createRoute({
@@ -184,6 +193,16 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/leads',
+      validateSearch: (
+        search: Record<string, unknown>,
+      ): { owner?: CrmOwnerFilter; status?: LeadStatus } => {
+        const owner = crmOwnerFilterSchema.safeParse(search.owner);
+        const status = leadStatusSchema.safeParse(search.status);
+        return {
+          ...(owner.success ? { owner: owner.data } : {}),
+          ...(status.success ? { status: status.data } : {}),
+        };
+      },
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
         () => import('../features/crm/leads-page'),
@@ -353,10 +372,11 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/workspace',
+      validateSearch: parseSearch,
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
-        () => import('../features/organizations/workspace-page'),
-        'WorkspacePage',
+        () => import('../features/dashboard/dashboard-page'),
+        'DashboardPage',
       ),
     }),
     createRoute({

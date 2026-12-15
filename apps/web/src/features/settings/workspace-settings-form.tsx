@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -48,6 +48,7 @@ export function WorkspaceSettingsForm({
     () => () => draft.save(scopeKey, form.getValues()),
     [draft, scopeKey, form],
   );
+  const timeZone = useController({ name: 'timeZone', control: form.control });
   const action = useMutation({
     mutationFn: (input: WorkspaceSettingsInput) =>
       saveWorkspaceSettings(context, input),
@@ -113,7 +114,7 @@ export function WorkspaceSettingsForm({
           <RegionalFields
             workspace
             locale={form.register('defaultLocale')}
-            timeZone={form.register('timeZone')}
+            timeZone={timeZone.field}
             localeError={form.formState.errors.defaultLocale?.message}
             timeZoneError={form.formState.errors.timeZone?.message}
             disabled={!canEdit}

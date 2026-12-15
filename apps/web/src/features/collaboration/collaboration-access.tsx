@@ -41,6 +41,9 @@ export function CollaborationAccess({
     </WorkspaceAccess>
   );
 }
+const openOverlay =
+  '[role="menu"][data-state="open"], [role="dialog"][data-state="open"]';
+
 function PermissionContent({
   scope,
   organizationName,
@@ -57,7 +60,8 @@ function PermissionContent({
     ? `${access.data.role.id}:${[...access.data.permissions].sort().join(',')}`
     : '';
   useEffect(() => {
-    if (access.isSuccess)
+    // Losing focus would close a menu opened while access was still loading.
+    if (access.isSuccess && !document.activeElement?.closest(openOverlay))
       document.querySelector<HTMLElement>('#main h1')?.focus();
   }, [scope.userId, scope.organizationId, access.isSuccess, signature]);
   if (access.isPending) return <PageSkeleton />;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Input, Label, toast } from '@crm/ui';
+import { Button, DialogClose, TextField, toast } from '@crm/ui';
 import type {
   DirectoryBulk,
   DirectoryKind,
@@ -84,15 +84,13 @@ export function BulkDialog({
       returnFocus={'directory-bulk-' + actionType}
     >
       {actionType === 'tag' ? (
-        <div className="crm-filter-field">
-          <Label htmlFor="bulk-tag">Tag name</Label>
-          <Input
-            id="bulk-tag"
-            value={tag}
-            maxLength={40}
-            onChange={(event) => setTag(event.target.value)}
-          />
-        </div>
+        <TextField
+          label="Tag name"
+          id="bulk-tag"
+          value={tag}
+          maxLength={40}
+          onChange={(event) => setTag(event.target.value)}
+        />
       ) : (
         <div className="auth-form">
           <div className="directory-actions">

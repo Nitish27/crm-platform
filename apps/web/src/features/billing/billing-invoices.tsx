@@ -1,5 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Button,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { useRegionalFormat } from '../settings/use-regional-format';
 import { invoiceOptions } from './billing-api';
@@ -68,35 +78,36 @@ export function BillingInvoices({
       )}
       {query.isSuccess &&
         (query.data.invoices.length ? (
-          <div
-            className="collaboration-table-scroll"
-            role="region"
-            aria-label="Invoices table"
-            tabIndex={0}
-          >
-            <table className="collaboration-table billing-invoices">
-              <thead>
-                <tr>
-                  <th scope="col">Invoice</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Total</th>
-                  <th scope="col">Paid</th>
-                </tr>
-              </thead>
-              <tbody>
+          <TableContainer label="Invoices table">
+            <Table className="billing-invoices">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Invoice</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Paid</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {query.data.invoices.map((invoice) => (
-                  <tr key={invoice.id}>
-                    <th scope="row">{invoice.number ?? 'Pending number'}</th>
-                    <td>{format.date(invoice.createdAt)}</td>
-                    <td>{paymentStatuses[invoice.status]}</td>
-                    <td>{money(invoice.total, invoice.currency)}</td>
-                    <td>{money(invoice.paid, invoice.currency)}</td>
-                  </tr>
+                  <TableRow key={invoice.id}>
+                    <TableHead scope="row">
+                      {invoice.number ?? 'Pending number'}
+                    </TableHead>
+                    <TableCell>{format.date(invoice.createdAt)}</TableCell>
+                    <TableCell>{paymentStatuses[invoice.status]}</TableCell>
+                    <TableCell>
+                      {money(invoice.total, invoice.currency)}
+                    </TableCell>
+                    <TableCell>
+                      {money(invoice.paid, invoice.currency)}
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </TableContainer>
         ) : (
           <p>No invoices yet.</p>
         ))}

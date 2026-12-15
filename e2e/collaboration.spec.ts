@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { accountEmail, emailLink, verifiedAccount } from './auth-helpers';
+import {
+  currentWorkspace,
+  accountEmail,
+  emailLink,
+  verifiedAccount,
+} from './auth-helpers';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
 
 test('an owner invites a verified viewer who joins the workspace with read-only controls', async ({
@@ -7,6 +12,8 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
   request,
   browser,
 }) => {
+  // Two accounts, two emails and about fifteen page loads exceed the 30s default on slow CI.
+  test.setTimeout(90000);
   const { organizationId } = await ownerWorkspace(page);
   const context = await browser.newContext({
     baseURL: 'http://localhost:5174',
@@ -63,10 +70,7 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
       .getByRole('button', { name: 'Accept invitation', exact: true })
       .click();
     await expect(
-      recipient.getByRole('heading', {
-        name: 'Evergreen workspace',
-        exact: true,
-      }),
+      currentWorkspace(recipient, 'Evergreen workspace'),
     ).toBeVisible();
     await recipient.goto('/members');
     await expect(
@@ -206,9 +210,7 @@ test('switching in another tab closes an old workspace dialog and an interrupted
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Alternate workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Alternate workspace')).toBeVisible();
   await page.goto('/members');
   await page
     .getByRole('button', { name: 'Invite member', exact: true })
@@ -222,13 +224,9 @@ test('switching in another tab closes an old workspace dialog and an interrupted
     .fill(accountEmail());
   const other = await context.newPage();
   await other.goto('/workspace');
-  await other
-    .getByRole('button', { name: 'Switch workspace', exact: true })
-    .click();
+  await other.getByRole('button', { name: /^Switch workspace/ }).click();
   await other.getByRole('menuitem', { name: /^Evergreen workspace/ }).click();
-  await expect(
-    other.getByRole('heading', { name: 'Evergreen workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(other, 'Evergreen workspace')).toBeVisible();
   await expect(dialog).not.toBeVisible();
   await expect(
     page.getByText('The people building Evergreen workspace, together.', {

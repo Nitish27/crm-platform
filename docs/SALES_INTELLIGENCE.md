@@ -10,6 +10,8 @@ Open **Sales** in an active workspace. Choose a report month and a currency, the
 | Monthly sales target | Workspace won-value goal for the selected month and currency. Progress uses the recorded won value.                                                        |
 | Pipeline report      | The same open and closed deal populations grouped by current stage. Choose a pipeline to narrow the stage table.                                           |
 
+[Home](METRIC_DEFINITIONS.md) also shows won value and a forecast, for any period and in the workspace time zone, so totals near a month boundary can differ from this page.
+
 Report periods use the first day of the UTC month through the day before the next month. The dashboard flags deals with missing dates or amounts. Missing amounts contribute zero to monetary totals while the underlying deals still count.
 
 Reports reflect the current deal records. Editing amounts or stage probabilities changes totals. Moving a deal into a different closed outcome records a new close timestamp, and reopening clears it. Moving between stages of the same outcome preserves the date. Older closed deals and CSV imports that lack a recorded outcome date stay out of monthly closed counts. The dashboard counts these records separately.

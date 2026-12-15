@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { EmailDraftText } from '@crm/contracts';
-import { Button, Label, StatusMessage } from '@crm/ui';
+import { Button, StatusMessage, TextareaField } from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import { AuthField } from '../auth/auth-field';
 
@@ -54,21 +54,18 @@ export function AiEmailReview({
           change({ subject: event.currentTarget.value, body: draft.body })
         }
       />
-      <div className="report-field">
-        <Label htmlFor="ai-draft-body">Message body</Label>
-        <textarea
-          id="ai-draft-body"
-          className="ui-input"
-          required
-          maxLength={8000}
-          rows={8}
-          disabled={pending}
-          value={draft.body}
-          onChange={(event) =>
-            change({ subject: draft.subject, body: event.currentTarget.value })
-          }
-        />
-      </div>
+      <TextareaField
+        label="Message body"
+        id="ai-draft-body"
+        required
+        maxLength={8000}
+        rows={8}
+        disabled={pending}
+        value={draft.body}
+        onChange={(event) =>
+          change({ subject: draft.subject, body: event.currentTarget.value })
+        }
+      />
       <AuthFeedback error={error} />
       {validation && (
         <StatusMessage tone="error" title="Check the message">

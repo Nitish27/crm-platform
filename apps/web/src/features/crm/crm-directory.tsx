@@ -1,3 +1,4 @@
+import { TableCell, TableRow } from '@crm/ui';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { CompanyView, ContactView, CrmOwnerFilter } from '@crm/contracts';
@@ -169,17 +170,19 @@ function CompanyRow({
   showOwner: boolean;
 }) {
   return (
-    <tr>
-      <td>
+    <TableRow>
+      <TableCell>
         <Link to="/companies/$companyId" params={{ companyId: company.id }}>
           {company.name}
         </Link>
-      </td>
-      <td>{company.industry || '—'}</td>
-      <td>{company.website || '—'}</td>
-      <td>{company.contactCount ?? '—'}</td>
-      {showOwner && <td>{company.owner?.name ?? 'Unassigned'}</td>}
-    </tr>
+      </TableCell>
+      <TableCell>{company.industry || '—'}</TableCell>
+      <TableCell>{company.website || '—'}</TableCell>
+      <TableCell>{company.contactCount ?? '—'}</TableCell>
+      {showOwner && (
+        <TableCell>{company.owner?.name ?? 'Unassigned'}</TableCell>
+      )}
+    </TableRow>
   );
 }
 function ContactRow({
@@ -190,17 +193,19 @@ function ContactRow({
   showOwner: boolean;
 }) {
   return (
-    <tr>
-      <td>
+    <TableRow>
+      <TableCell>
         <Link to="/contacts/$contactId" params={{ contactId: contact.id }}>
           {contactName(contact)}
         </Link>
-      </td>
-      <td>{contact.email || '—'}</td>
-      <td>{contact.company?.name ?? '—'}</td>
-      <td>{contact.title || '—'}</td>
-      {showOwner && <td>{contact.owner?.name ?? 'Unassigned'}</td>}
-    </tr>
+      </TableCell>
+      <TableCell>{contact.email || '—'}</TableCell>
+      <TableCell>{contact.company?.name ?? '—'}</TableCell>
+      <TableCell>{contact.title || '—'}</TableCell>
+      {showOwner && (
+        <TableCell>{contact.owner?.name ?? 'Unassigned'}</TableCell>
+      )}
+    </TableRow>
   );
 }
 function contactName(contact: ContactView) {

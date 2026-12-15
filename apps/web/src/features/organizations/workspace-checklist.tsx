@@ -9,13 +9,8 @@ import { Button } from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { Scope } from '../collaboration/api';
 import { setOnboardingSkipped } from '../settings/api';
+import { setupDestinations } from './setup-destinations';
 
-const destinations = {
-  preferences: '/settings/preferences',
-  members: '/members',
-  teams: '/teams',
-  'workspace-settings': '/settings/workspace',
-} as const;
 export function WorkspaceChecklist({
   scope,
   items,
@@ -23,23 +18,12 @@ export function WorkspaceChecklist({
   scope: Scope;
   items: ChecklistItem[];
 }) {
-  const done = items.filter((item) => item.status === 'complete').length;
   return (
-    <section
-      className="workspace-card"
-      aria-labelledby="workspace-setup-heading"
-    >
-      <p className="section-eyebrow">AT YOUR OWN PACE</p>
-      <h2 id="workspace-setup-heading">Your setup</h2>
-      <p>
-        {done} of {items.length} steps complete. Optional steps can wait.
-      </p>
-      <ul className="workspace-checklist setup-checklist">
-        {items.map((item) => (
-          <ChecklistStep key={item.key} scope={scope} item={item} />
-        ))}
-      </ul>
-    </section>
+    <ul className="workspace-checklist setup-checklist">
+      {items.map((item) => (
+        <ChecklistStep key={item.key} scope={scope} item={item} />
+      ))}
+    </ul>
   );
 }
 function ChecklistStep({ scope, item }: { scope: Scope; item: ChecklistItem }) {
@@ -80,7 +64,7 @@ function ChecklistStep({ scope, item }: { scope: Scope; item: ChecklistItem }) {
         {item.status !== 'complete' && (
           <div className="setup-actions">
             {item.action && (
-              <Link to={destinations[item.action]}>Open settings</Link>
+              <Link to={setupDestinations[item.action]}>Open settings</Link>
             )}
             {item.optional && (
               <Button

@@ -15,8 +15,7 @@
 .audit-filters > button {
   justify-self: start;
 }
-.audit-filters input,
-.audit-filters select {
+.audit-filters input {
   min-width: 0;
   width: 100%;
 }

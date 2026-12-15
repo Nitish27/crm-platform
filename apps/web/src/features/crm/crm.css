@@ -13,7 +13,7 @@
   max-width: 270px;
 }
 
-.crm-table td:first-child {
+.crm-table td:first-child:not(:has(> .ui-checkbox)) {
   min-width: 140px;
   font-weight: 550;
 }
@@ -59,28 +59,6 @@
   overflow-wrap: anywhere;
 }
 
-.crm-company-picker {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.crm-company-picker legend {
-  padding: 0 6px;
-  font-size: 0.9rem;
-  font-weight: 550;
-}
-
-.crm-company-picker legend span {
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.crm-company-picker .collaboration-search {
-  margin: 8px 0 12px;
-}
-
 .crm-company-options {
   max-height: 12rem;
   overflow-y: auto;
@@ -97,20 +75,6 @@
   overflow-wrap: anywhere;
 }
 
-.crm-selected-company {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  overflow-wrap: anywhere;
-}
-
-.crm-selected-company svg {
-  display: inline;
-  vertical-align: middle;
-}
-
 .crm-directory-filters {
   display: flex;
   flex-wrap: wrap;
@@ -118,10 +82,9 @@
   margin: 0 0 18px;
 }
 
-.crm-filter-field {
-  display: grid;
-  gap: 6px;
-  min-width: min(160px, 100%);
+.crm-directory-filters > .ui-field,
+.directory-actions > .ui-field {
+  min-width: min(180px, 100%);
 }
 
 .crm-owner-email {
@@ -221,8 +184,8 @@
   cursor: pointer;
 }
 
-.deal-relationships fieldset {
-  margin: 12px 0;
+.deal-relationships > .ui-field {
+  margin-top: 16px;
 }
 
 .pipeline-list,

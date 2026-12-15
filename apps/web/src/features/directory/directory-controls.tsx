@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Input, Label } from '@crm/ui';
+import { Button, CheckboxField, SelectField, TextField } from '@crm/ui';
 import {
   directorySortSchema,
   type DirectoryField,
@@ -43,24 +43,21 @@ export function DirectoryFiltersPanel({
           value={filters.owner}
           change={(owner) => set({ ...filters, owner })}
         />
-        <div className="crm-filter-field">
-          <Label htmlFor="directory-sort">Sort records</Label>
-          <select
-            id="directory-sort"
-            className="workspace-select"
-            value={filters.sort}
-            onChange={(event) =>
-              set({
-                ...filters,
-                sort: directorySortSchema.parse(event.target.value),
-              })
-            }
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="name">Name</option>
-          </select>
-        </div>
+        <SelectField
+          label="Sort records"
+          id="directory-sort"
+          value={filters.sort}
+          onChange={(event) =>
+            set({
+              ...filters,
+              sort: directorySortSchema.parse(event.target.value),
+            })
+          }
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="name">Name</option>
+        </SelectField>
       </div>
       <details className="directory-control">
         <summary>More filters</summary>
@@ -72,35 +69,30 @@ export function DirectoryFiltersPanel({
           }}
         >
           {canTag && (
-            <div className="crm-filter-field">
-              <Label htmlFor="directory-tag">Tag</Label>
-              <Input
-                id="directory-tag"
-                value={tag}
-                maxLength={40}
-                onChange={(event) => setTag(event.target.value)}
-              />
-            </div>
+            <TextField
+              label="Tag"
+              id="directory-tag"
+              value={tag}
+              maxLength={40}
+              onChange={(event) => setTag(event.target.value)}
+            />
           )}
-          <div className="crm-filter-field">
-            <Label htmlFor="directory-field-filter">Custom field</Label>
-            <select
-              className="workspace-select"
-              id="directory-field-filter"
-              value={fieldId}
-              onChange={(event) => {
-                chooseField(event.target.value);
-                setValue('');
-              }}
-            >
-              <option value="">Any field</option>
-              {fields.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Custom field"
+            id="directory-field-filter"
+            value={fieldId}
+            onChange={(event) => {
+              chooseField(event.target.value);
+              setValue('');
+            }}
+          >
+            <option value="">Any field</option>
+            {fields.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </SelectField>
           {field && (
             <FieldInput
               field={field}
@@ -160,20 +152,18 @@ export function ColumnsControl({
       <summary>Columns</summary>
       <div className="directory-columns">
         {options.map((key) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={columns.includes(key)}
-              onChange={(event) =>
-                change(
-                  event.target.checked
-                    ? [...columns, key]
-                    : columns.filter((item) => item !== key),
-                )
-              }
-            />
-            {columnLabel(key, fields)}
-          </label>
+          <CheckboxField
+            key={key}
+            label={columnLabel(key, fields)}
+            checked={columns.includes(key)}
+            onCheckedChange={(checked) =>
+              change(
+                checked
+                  ? [...columns, key]
+                  : columns.filter((item) => item !== key),
+              )
+            }
+          />
         ))}
       </div>
     </details>
@@ -197,22 +187,19 @@ export function SavedViewsControl({
 }) {
   return (
     <div className="directory-actions directory-views">
-      <div className="crm-filter-field">
-        <Label htmlFor="directory-saved-view">Saved view</Label>
-        <select
-          id="directory-saved-view"
-          className="workspace-select"
-          value={selected}
-          onChange={(event) => change(event.target.value)}
-        >
-          <option value="">Current filters</option>
-          {views.map((view) => (
-            <option key={view.id} value={view.id}>
-              {view.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <SelectField
+        label="Saved view"
+        id="directory-saved-view"
+        value={selected}
+        onChange={(event) => change(event.target.value)}
+      >
+        <option value="">Current filters</option>
+        {views.map((view) => (
+          <option key={view.id} value={view.id}>
+            {view.name}
+          </option>
+        ))}
+      </SelectField>
       <Button
         id="directory-save-view"
         variant="secondary"

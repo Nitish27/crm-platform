@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
   accountEmail,
+  currentWorkspace,
   emailLink,
   signIn,
   verifiedAccount,
@@ -49,10 +50,7 @@ test('collaboration pages and dialogs support keyboard access, both themes and n
       .getByRole('button', { name: 'Accept invitation', exact: true })
       .click();
     await expect(
-      recipient.getByRole('heading', {
-        name: 'Evergreen workspace',
-        exact: true,
-      }),
+      currentWorkspace(recipient, 'Evergreen workspace'),
     ).toBeVisible();
     const pending = accountEmail();
     expect(

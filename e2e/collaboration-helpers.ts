@@ -1,7 +1,12 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { accountEmail, signIn, testPassword } from './auth-helpers';
+import {
+  currentWorkspace,
+  accountEmail,
+  signIn,
+  testPassword,
+} from './auth-helpers';
 
 export function createCollaborationAccount(id?: string) {
   const email = accountEmail();
@@ -50,13 +55,38 @@ export async function ownerWorkspace(page: Page) {
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Evergreen workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Evergreen workspace')).toBeVisible();
   const directory = (await (
     await page.request.get('/api/v1/organizations')
   ).json()) as { activeOrganization: { id: string } };
   return { email, organizationId: directory.activeOrganization.id };
+}
+let shared: Awaited<ReturnType<BrowserContext['cookies']>> | undefined;
+/**
+ * A new workspace for an owner who signed in once for the whole worker. The API
+ * limits sign-ins from one address and every test shares one, so prefer this to
+ * ownerWorkspace unless the test needs an account of its own.
+ */
+export async function freshWorkspace(page: Page) {
+  if (shared) await page.context().addCookies(shared);
+  else {
+    await signIn(page, createCollaborationAccount(), undefined, false);
+    shared = await page.context().cookies();
+  }
+  const created = await browserMutation(page, 'organizations', {
+    name: 'Evergreen workspace',
+    slug: `team-${randomUUID()}`,
+    // Tests work out due dates in UTC, so the workspace's day has to match.
+    timeZone: 'UTC',
+    requestKey: randomUUID(),
+  });
+  expect(created.status()).toBe(201);
+  const { organization } = (await created.json()) as {
+    organization: { id: string };
+  };
+  await page.goto('/workspace');
+  await expect(currentWorkspace(page, 'Evergreen workspace')).toBeVisible();
+  return { organizationId: organization.id };
 }
 export async function browserMutation(
   page: Page,

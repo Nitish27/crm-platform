@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { testPassword } from './auth-helpers';
 import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('profile saves persist and stale or failed saves retain the draft until explicit reload', async ({
   page,
@@ -63,7 +64,7 @@ test('regional and notification preferences persist with explicit account appear
   await page
     .getByLabel('Date and number format', { exact: true })
     .selectOption('en-GB');
-  await page.getByLabel('Your time zone', { exact: true }).fill('Asia/Kolkata');
+  await chooseOption(page, page, 'Your time zone', 'Asia/Kolkata');
   await page
     .getByRole('switch', { name: 'Team assignment notifications', exact: true })
     .click();

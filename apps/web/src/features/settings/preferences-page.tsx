@@ -1,4 +1,4 @@
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -41,6 +41,7 @@ function PreferencesForm({
     resolver: zodResolver(preferencesInputSchema),
     defaultValues: values(settings),
   });
+  const timeZone = useController({ name: 'timeZone', control: form.control });
   const action = useMutation({
     mutationFn: savePreferences,
     onSuccess: (data) => {
@@ -76,7 +77,7 @@ function PreferencesForm({
         >
           <RegionalFields
             locale={form.register('locale')}
-            timeZone={form.register('timeZone')}
+            timeZone={timeZone.field}
             localeError={form.formState.errors.locale?.message}
             timeZoneError={form.formState.errors.timeZone?.message}
           />
@@ -104,7 +105,7 @@ function PreferencesForm({
               )}
             />
           </div>
-          <p className="auth-field-hint">
+          <p className="ui-field-hint">
             Verification, password recovery, security and workspace invitation
             emails remain essential account messages.
           </p>

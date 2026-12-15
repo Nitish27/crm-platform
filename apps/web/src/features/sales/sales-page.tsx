@@ -7,7 +7,7 @@ import {
   type SalesReportQuery,
   type SalesTarget,
 } from '@crm/contracts';
-import { Button, Input, Label, StatusMessage } from '@crm/ui';
+import { Button, SelectField, StatusMessage, TextField } from '@crm/ui';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
@@ -79,34 +79,31 @@ function SalesDashboard({ context }: { context: CollaborationContext }) {
           setPeriod(query.data);
         }}
       >
-        <div className="sales-field">
-          <Label htmlFor="sales-month">Report month</Label>
-          <Input
-            id="sales-month"
-            name="month"
-            type="month"
-            required
-            defaultValue={period.month}
-            placeholder="YYYY-MM"
-            aria-invalid={Boolean(filterError)}
-            aria-describedby={filterError ? 'sales-filter-error' : undefined}
-          />
-        </div>
-        <div className="sales-field">
-          <Label htmlFor="sales-currency">Currency</Label>
-          <select
-            id="sales-currency"
-            name="currency"
-            className="ui-input"
-            defaultValue={period.currency}
-          >
-            {DEAL_CURRENCIES.map((currency) => (
-              <option key={currency} value={currency}>
-                {currency}
-              </option>
-            ))}
-          </select>
-        </div>
+        <TextField
+          label="Report month"
+          className="sales-field"
+          id="sales-month"
+          name="month"
+          type="month"
+          required
+          defaultValue={period.month}
+          placeholder="YYYY-MM"
+          aria-invalid={Boolean(filterError)}
+          aria-describedby={filterError ? 'sales-filter-error' : undefined}
+        />
+        <SelectField
+          label="Currency"
+          className="sales-field"
+          id="sales-currency"
+          name="currency"
+          defaultValue={period.currency}
+        >
+          {DEAL_CURRENCIES.map((currency) => (
+            <option key={currency} value={currency}>
+              {currency}
+            </option>
+          ))}
+        </SelectField>
         <Button type="submit">Apply filters</Button>
       </form>
       {filterError && (

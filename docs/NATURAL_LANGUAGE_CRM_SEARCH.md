@@ -1,6 +1,6 @@
 # Natural language CRM search
 
-Open **Directory**, leave **Record type** on **All records**, and select **Ask in plain language** in an enabled workspace. Enter a question of up to 300 characters and select **Search records**. Review **Interpreted filters**, then select a matching record to open it.
+Open the **All records** page, leave **Record type** on **All records**, and select **Ask in plain language** in an enabled workspace. Enter a question of up to 300 characters and select **Search records**. Review **Interpreted filters**, then select a matching record to open it.
 
 | Example                          | What the CRM searches                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------- |

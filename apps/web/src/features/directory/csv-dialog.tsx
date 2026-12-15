@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Input, Label } from '@crm/ui';
+import { Button, DialogClose, TextareaField, TextField } from '@crm/ui';
 import {
   CSV_HEADERS,
   MAX_CSV_CHARACTERS,
@@ -87,33 +87,28 @@ export function CsvImportDialog({
         >
           Download template
         </Button>
-        <div className="crm-filter-field">
-          <Label htmlFor="directory-csv-file">CSV file</Label>
-          <Input
-            id="directory-csv-file"
-            accept=".csv,text/csv"
-            type="file"
-            disabled={pending}
-            onChange={(event) => void read(event.target.files?.[0])}
-          />
-        </div>
-        <div className="crm-filter-field">
-          <Label htmlFor="directory-csv-text">CSV content</Label>
-          <textarea
-            id="directory-csv-text"
-            className="ui-input activity-textarea"
-            rows={5}
-            maxLength={MAX_CSV_CHARACTERS}
-            disabled={pending}
-            value={csv}
-            onChange={(event) => {
-              setCsv(event.target.value);
-              setPreview(null);
-              setImported(false);
-              setFileError(null);
-            }}
-          />
-        </div>
+        <TextField
+          label="CSV file"
+          id="directory-csv-file"
+          accept=".csv,text/csv"
+          type="file"
+          disabled={pending}
+          onChange={(event) => void read(event.target.files?.[0])}
+        />
+        <TextareaField
+          label="CSV content"
+          id="directory-csv-text"
+          rows={5}
+          maxLength={MAX_CSV_CHARACTERS}
+          disabled={pending}
+          value={csv}
+          onChange={(event) => {
+            setCsv(event.target.value);
+            setPreview(null);
+            setImported(false);
+            setFileError(null);
+          }}
+        />
         {preview && (
           <div role="status">
             <p>

@@ -65,9 +65,3 @@
 .activity-actions {
   margin-top: 8px;
 }
-
-.activity-textarea {
-  height: auto;
-  min-height: 92px;
-  resize: vertical;
-}

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { Label as LabelPrimitive } from 'radix-ui';
+import { useFieldControl } from '../lib/field-control';
 import { cn } from '../lib/utils';
 
 export function Input({
@@ -7,21 +7,24 @@ export function Input({
   type = 'text',
   ...props
 }: ComponentProps<'input'>) {
+  const control = useFieldControl(props);
   return (
     <input
       data-slot="input"
       type={type}
       className={cn('ui-input', className)}
-      {...props}
+      {...control}
     />
   );
 }
 
-export function Label({
-  className,
-  ...props
-}: ComponentProps<typeof LabelPrimitive.Root>) {
+export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
+  const control = useFieldControl(props);
   return (
-    <LabelPrimitive.Root className={cn('ui-label', className)} {...props} />
+    <textarea
+      data-slot="textarea"
+      className={cn('ui-input ui-textarea', className)}
+      {...control}
+    />
   );
 }

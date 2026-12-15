@@ -42,7 +42,7 @@ function Assistant({ context }: { context: CollaborationContext }) {
         description="Find workspace records and run reports from one question."
         actions={
           <Button variant="secondary" asChild>
-            <Link to="/directory">Open Directory</Link>
+            <Link to="/directory">Open all records</Link>
           </Button>
         }
       />

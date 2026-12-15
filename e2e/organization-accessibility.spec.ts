@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
-import { signIn, verifiedAccount } from './auth-helpers';
+import { currentWorkspace, signIn, verifiedAccount } from './auth-helpers';
 
 test('onboarding and workspace screens support both themes, keyboard interaction and narrow reflow', async ({
   page,
@@ -59,9 +59,7 @@ test('onboarding and workspace screens support both themes, keyboard interaction
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Accessible studio', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Accessible studio')).toBeVisible();
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     for (const path of ['/workspace', '/workspaces']) {
@@ -86,8 +84,7 @@ test('onboarding and workspace screens support both themes, keyboard interaction
       });
     }
     const switcher = page.getByRole('button', {
-      name: 'Switch workspace',
-      exact: true,
+      name: /^Switch workspace/,
     });
     await switcher.focus();
     await page.keyboard.press('Enter');

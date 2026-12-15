@@ -1,0 +1,407 @@
+/* Form controls. Every field in the product uses these classes. */
+.ui-field {
+  min-width: 0;
+}
+.ui-field-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ui-field-hint,
+.ui-field-error {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.ui-field-hint {
+  color: var(--muted);
+}
+.ui-field-error {
+  color: var(--error);
+}
+.ui-textarea {
+  min-height: 88px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.ui-select {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.ui-select > svg {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.ui-select-control {
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+/* Browsers that can style the native list show it like our other menus. */
+@supports (appearance: base-select) {
+  .ui-select-control,
+  .ui-select-control::picker(select) {
+    appearance: base-select;
+  }
+  .ui-select-control {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .ui-select-control::picker-icon {
+    display: none;
+  }
+  .ui-select-control::picker(select) {
+    margin-block: 6px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--elevated);
+    color: var(--foreground);
+    box-shadow: var(--shadow-overlay);
+    max-height: 320px;
+  }
+  .ui-select-control option {
+    min-height: 34px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+  }
+  .ui-select-control option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent);
+  }
+  .ui-select-control option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--hover);
+  }
+  .ui-select-control option:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+  .ui-select-control option:checked {
+    background: var(--accent-subtle);
+    font-weight: 550;
+  }
+  .ui-select-control option:disabled {
+    color: var(--muted);
+  }
+}
+
+.ui-checkbox {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--input);
+  border-radius: 5px;
+  background: var(--surface);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.ui-checkbox:is(:checked, :indeterminate) {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ui-checkbox:checked::before {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid var(--primary-foreground);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.ui-checkbox:indeterminate::before {
+  content: '';
+  width: 8px;
+  height: 2px;
+  border: 0;
+  background: var(--primary-foreground);
+  transform: none;
+}
+.ui-checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  .ui-checkbox {
+    appearance: auto;
+  }
+}
+
+.ui-password,
+.ui-date {
+  position: relative;
+  display: block;
+}
+.ui-password .ui-input,
+.ui-date .ui-input {
+  padding-right: 46px;
+}
+.ui-password .ui-password-toggle,
+.ui-date .ui-date-trigger {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.ui-date .ui-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.ui-popover {
+  z-index: 80;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--elevated);
+  color: var(--foreground);
+  box-shadow: var(--shadow-overlay);
+  animation: ui-fade-in var(--motion-duration) ease-out;
+}
+.ui-popover:focus-visible {
+  outline: none;
+}
+
+.ui-combobox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+.ui-combobox > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-combobox > span[data-placeholder],
+.ui-combobox > svg {
+  color: var(--muted);
+}
+.ui-combobox > svg {
+  flex: none;
+}
+.ui-combobox-popover {
+  width: max(var(--radix-popover-trigger-width), 240px);
+  overflow: hidden;
+}
+.ui-combobox-search {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.875rem;
+}
+.ui-combobox-search:focus-visible {
+  outline: none;
+  border-bottom-color: var(--focus);
+  border-radius: 0;
+}
+.ui-combobox-search::placeholder {
+  color: var(--muted);
+}
+.ui-combobox-list[cmdk-list] {
+  max-height: min(
+    280px,
+    calc(var(--radix-popover-content-available-height) - 52px)
+  );
+  padding: 5px;
+  overflow-y: auto;
+}
+.ui-combobox-option[cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.ui-combobox-option > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui-combobox-option small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.ui-combobox-option > svg {
+  flex: none;
+  margin-left: auto;
+}
+.ui-combobox-option[cmdk-item][data-selected='true'] {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+.ui-combobox-option[data-selected='true'] small {
+  color: var(--secondary-foreground);
+}
+.ui-combobox-option[cmdk-item][data-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-combobox-note,
+.ui-combobox-note[cmdk-empty] {
+  margin: 0;
+  padding: 12px 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.ui-calendar-popover {
+  padding: 12px;
+}
+.ui-calendar-loading {
+  display: grid;
+  place-items: center;
+  width: 266px;
+  height: 296px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ui-calendar .rdp-months {
+  position: relative;
+}
+.ui-calendar .rdp-month_caption {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding-left: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ui-calendar .rdp-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+}
+.ui-calendar :is(.rdp-button_previous, .rdp-button_next) {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+.ui-calendar .rdp-chevron {
+  width: 16px;
+  height: 16px;
+  fill: var(--muted);
+}
+.ui-calendar .rdp-month_grid {
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+.ui-calendar .rdp-weekday {
+  height: 28px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.ui-calendar .rdp-day {
+  padding: 1px;
+  text-align: center;
+}
+.ui-calendar .rdp-day_button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.ui-calendar
+  :is(.rdp-day_button, .rdp-button_previous, .rdp-button_next):hover:not(
+    :disabled
+  ) {
+  background: var(--hover);
+}
+.ui-calendar .rdp-outside {
+  color: var(--muted);
+}
+.ui-calendar .rdp-today {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ui-calendar .rdp-selected .rdp-day_button {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.ui-calendar .rdp-disabled {
+  opacity: 0.4;
+}
+.ui-calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.ui-calendar-footer > :last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .ui-checkbox {
+    width: 22px;
+    height: 22px;
+  }
+  .ui-checkbox-field,
+  .ui-combobox-option[cmdk-item],
+  .ui-select-control option {
+    min-height: 44px;
+  }
+  .ui-password .ui-password-toggle,
+  .ui-date .ui-date-trigger {
+    width: 40px;
+    height: 40px;
+  }
+  .ui-combobox-search {
+    height: 48px;
+    font-size: 1rem;
+  }
+  .ui-calendar .rdp-day_button {
+    width: 42px;
+    height: 42px;
+  }
+}

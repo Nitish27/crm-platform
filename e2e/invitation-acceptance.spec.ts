@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   accountEmail,
+  currentWorkspace,
   emailLink,
   signIn,
   testPassword,
@@ -70,10 +71,7 @@ test('a new invitee signs up, verifies in another tab and returns to accept with
       .getByRole('button', { name: 'Accept invitation', exact: true })
       .click();
     await expect(
-      recipient.getByRole('heading', {
-        name: 'Evergreen workspace',
-        exact: true,
-      }),
+      currentWorkspace(recipient, 'Evergreen workspace'),
     ).toBeVisible();
     const token = new URL(link).hash.split('=')[1]!;
     expect(

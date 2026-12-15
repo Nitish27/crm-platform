@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import {
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
@@ -8,7 +8,7 @@ import {
   type CrmOwnerFilter,
   type LeadStatus,
 } from '@crm/contracts';
-import { Label } from '@crm/ui';
+import { SelectField, TableCell, TableRow } from '@crm/ui';
 import {
   CollaborationAccess,
   type CollaborationContext,
@@ -29,8 +29,10 @@ export function LeadsPage() {
 
 function LeadsDirectory({ context }: { context: CollaborationContext }) {
   const [adding, setAdding] = useState(false);
-  const [owner, setOwner] = useState<CrmOwnerFilter>();
-  const [status, setStatus] = useState<LeadStatus>();
+  // Home links here with filters already chosen.
+  const initial = useSearch({ from: '/leads' });
+  const [owner, setOwner] = useState<CrmOwnerFilter | undefined>(initial.owner);
+  const [status, setStatus] = useState<LeadStatus | undefined>(initial.status);
   const state = useDirectoryState();
   const result = useQuery(
     leadsOptions(context, state.search, state.cursor, status, owner),
@@ -48,26 +50,23 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
         filtered={Boolean(owner || status)}
         filters={
           <>
-            <div className="crm-filter-field">
-              <Label htmlFor="crm-lead-status">Lead status</Label>
-              <select
-                id="crm-lead-status"
-                className="workspace-select"
-                value={status ?? ''}
-                onChange={(event) => {
-                  const next = leadStatusSchema.safeParse(event.target.value);
-                  state.first();
-                  setStatus(next.success ? next.data : undefined);
-                }}
-              >
-                <option value="">All statuses</option>
-                {LEAD_STATUSES.map((value) => (
-                  <option key={value} value={value}>
-                    {LEAD_STATUS_LABELS[value]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              label="Lead status"
+              id="crm-lead-status"
+              value={status ?? ''}
+              onChange={(event) => {
+                const next = leadStatusSchema.safeParse(event.target.value);
+                state.first();
+                setStatus(next.success ? next.data : undefined);
+              }}
+            >
+              <option value="">All statuses</option>
+              {LEAD_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {LEAD_STATUS_LABELS[value]}
+                </option>
+              ))}
+            </SelectField>
             <OwnerFilter
               value={owner}
               change={(value) => {
@@ -91,16 +90,16 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
             ]}
           >
             {result.data.leads.map((lead) => (
-              <tr key={lead.id}>
-                <td>
+              <TableRow key={lead.id}>
+                <TableCell>
                   <Link to="/leads/$leadId" params={{ leadId: lead.id }}>
                     {[lead.firstName, lead.lastName].filter(Boolean).join(' ')}
                   </Link>
-                </td>
-                <td>{lead.companyName || '—'}</td>
-                <td>{LEAD_STATUS_LABELS[lead.status]}</td>
-                <td>{lead.source || '—'}</td>
-                <td>
+                </TableCell>
+                <TableCell>{lead.companyName || '—'}</TableCell>
+                <TableCell>{LEAD_STATUS_LABELS[lead.status]}</TableCell>
+                <TableCell>{lead.source || '—'}</TableCell>
+                <TableCell>
                   {lead.score ? (
                     <>
                       {lead.score.value} / 100
@@ -113,9 +112,11 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
                   ) : (
                     '—'
                   )}
-                </td>
-                {showOwner && <td>{lead.owner?.name ?? 'Unassigned'}</td>}
-              </tr>
+                </TableCell>
+                {showOwner && (
+                  <TableCell>{lead.owner?.name ?? 'Unassigned'}</TableCell>
+                )}
+              </TableRow>
             ))}
           </RecordsTable>
         )}

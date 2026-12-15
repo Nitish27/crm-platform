@@ -5,6 +5,7 @@ import { Button, StatusMessage } from '@crm/ui';
 import type { AccountUser, OrganizationDirectory } from '@crm/contracts';
 import { authSessionOptions } from '../auth/api';
 import { PageSkeleton } from '../../app/components/page-skeleton';
+import { currentData } from '../../app/current-data';
 import { useOrganizationDirectory, useWorkspaceTransition } from './queries';
 
 export function WorkspaceAccess({
@@ -35,7 +36,8 @@ export function WorkspaceAccess({
     return <Navigate to="/sign-in" replace />;
   }
   if (pending || directory.isPending) return <PageSkeleton />;
-  if (directory.isError)
+  const workspaces = currentData(directory);
+  if (!workspaces)
     return (
       <StatusMessage
         tone="error"
@@ -44,8 +46,8 @@ export function WorkspaceAccess({
           <Button onClick={() => void directory.refetch()}>Try again</Button>
         }
       >
-        {directory.error.message}
+        {directory.error?.message}
       </StatusMessage>
     );
-  return children({ user: auth.data.user, directory: directory.data });
+  return children({ user: auth.data.user, directory: workspaces });
 }

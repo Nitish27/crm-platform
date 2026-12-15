@@ -21,7 +21,17 @@ export function useRegionalFormat(workspace?: {
         timeStyle: 'short',
         timeZone,
       }).format(new Date(value)),
+    time: (value: string) =>
+      new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone }).format(
+        new Date(value),
+      ),
+    /** A calendar date without a time, such as a due date. */
+    day: (value: string, options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(
+        new Date(value),
+      ),
     number: (value: number) => new Intl.NumberFormat(locale).format(value),
+    locale,
     timeZone,
   };
 }

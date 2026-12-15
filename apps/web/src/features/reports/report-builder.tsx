@@ -10,7 +10,13 @@ import {
   type ReportInput,
   type SavedReport,
 } from '@crm/contracts';
-import { Button, Input, Label, StatusMessage, toast } from '@crm/ui';
+import {
+  Button,
+  CheckboxField,
+  SelectField,
+  StatusMessage,
+  toast,
+} from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -115,83 +121,67 @@ export function ReportBuilder({
           />
         )}
         <div className="report-grid">
-          <div className="report-field">
-            <Label htmlFor="report-kind">Dataset</Label>
-            <select
-              id="report-kind"
-              className="ui-input"
-              value={input.kind}
-              onChange={(event) =>
-                setInput({
-                  ...input,
-                  kind: event.currentTarget.value as ReportInput['kind'],
-                })
-              }
-            >
-              {kinds.map((kind) => (
-                <option value={kind} key={kind}>
-                  {REPORT_LABELS[kind]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="report-field">
-            <Label htmlFor="report-days">Date range</Label>
-            <select
-              id="report-days"
-              className="ui-input"
-              value={input.days}
-              onChange={(event) =>
-                setInput({
-                  ...input,
-                  days: Number(
-                    event.currentTarget.value,
-                  ) as ReportInput['days'],
-                })
-              }
-            >
-              {REPORT_DAY_OPTIONS.map((days) => (
-                <option key={days} value={days}>
-                  Last {days} days
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Dataset"
+            id="report-kind"
+            value={input.kind}
+            onChange={(event) =>
+              setInput({
+                ...input,
+                kind: event.currentTarget.value as ReportInput['kind'],
+              })
+            }
+          >
+            {kinds.map((kind) => (
+              <option value={kind} key={kind}>
+                {REPORT_LABELS[kind]}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Date range"
+            id="report-days"
+            value={input.days}
+            onChange={(event) =>
+              setInput({
+                ...input,
+                days: Number(event.currentTarget.value) as ReportInput['days'],
+              })
+            }
+          >
+            {REPORT_DAY_OPTIONS.map((days) => (
+              <option key={days} value={days}>
+                Last {days} days
+              </option>
+            ))}
+          </SelectField>
           {canManage && (
-            <div className="report-field">
-              <Label htmlFor="report-schedule">Scheduled snapshot</Label>
-              <select
-                id="report-schedule"
-                className="ui-input"
-                value={input.schedule}
-                onChange={(event) =>
-                  setInput({
-                    ...input,
-                    schedule: event.currentTarget
-                      .value as ReportInput['schedule'],
-                  })
-                }
-              >
-                {REPORT_SCHEDULES.map((schedule) => (
-                  <option key={schedule} value={schedule}>
-                    {schedules[schedule]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              label="Scheduled snapshot"
+              id="report-schedule"
+              value={input.schedule}
+              onChange={(event) =>
+                setInput({
+                  ...input,
+                  schedule: event.currentTarget
+                    .value as ReportInput['schedule'],
+                })
+              }
+            >
+              {REPORT_SCHEDULES.map((schedule) => (
+                <option key={schedule} value={schedule}>
+                  {schedules[schedule]}
+                </option>
+              ))}
+            </SelectField>
           )}
         </div>
         {canManage && (
-          <label className="report-check">
-            <Input
-              type="checkbox"
-              checked={input.pinned}
-              onChange={(event) =>
-                setInput({ ...input, pinned: event.currentTarget.checked })
-              }
-            />
-            Pin to workspace dashboard
-          </label>
+          <CheckboxField
+            label="Pin to workspace dashboard"
+            checked={input.pinned}
+            onCheckedChange={(pinned) => setInput({ ...input, pinned })}
+          />
         )}
         <div className="report-actions">
           <Button

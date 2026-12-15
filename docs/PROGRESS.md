@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-10 (Asia/Kolkata).
+Updated 2026-12-15 (Asia/Kolkata).
 
 ## Current state
 
@@ -23,6 +23,132 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Tasks board
+
+On `feat/app-shell`. Tasks is now a board and a list, in place of one list with a status menu.
+
+- A task has a status (To do, In progress, Waiting, Done) and a priority (High, Normal, Low). Done is still the completion time, so Home, deal warnings and reports are unchanged.
+- Tasks can be grouped by status, due date or assignee, for oneself or everyone, with search and three quick filters. The address keeps the view.
+- Cards move by dragging or by menu, with Undo. A task opens in a panel beside the board, and **Add task** opens a drawer in the same place. Phones show one column at a time.
+- Two read endpoints, `activities/tasks/summary` and `activities/{id}`, new task filters on the activity list, and one additive migration, `202612140001_task_board`. It has been applied to the local development and test databases only.
+- New shared component: `FilterChip`. No package was added.
+
+See [Tasks design](TASKS_DESIGN.md) and [Activities](ACTIVITIES.md).
+
+On 2026-12-14 and 2026-12-15 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                                               |
+| ----------------------- | -------------------------------------------------------------------- |
+| `pnpm typecheck`        | Passed                                                               |
+| `pnpm lint`             | Passed                                                               |
+| `pnpm format:check`     | Passed                                                               |
+| `pnpm test`             | Passed: 52 API and 110 web                                           |
+| `pnpm test:integration` | Passed: 210, with 7 for the board                                    |
+| `pnpm build`            | Passed                                                               |
+| Browser suite           | Passed: 191 desktop and mobile cases, and 1 skipped (touch dragging) |
+
+The browser suite ran from a temporary copy of the configuration on other ports, because development servers were using the usual ones. `pnpm test:e2e` itself and `pnpm test:e2e:preview` were not run.
+
+The **Add task** drawer replaced a form inside the column on 2026-12-15, after the runs above. Since then:
+
+- Type checking, lint, formatting and the 110 web unit tests passed.
+- The task, activity, Home, dashboard, recommendation and interface kit browser specs ran on desktop and mobile. One task case failed, which exposed the quick-choice defect below. After the fix, the affected task cases passed five times each on both.
+- The remaining browser specs, the integration tests and the build were not rerun before this was committed.
+
+Failures found and fixed on the way:
+
+- The list was wider than a 320 px screen, because of a hidden label in its table.
+- The new tests pushed the suite past 150 sign-ins, the API's limit for 15 minutes. The task, activity, Home, deal, lead and contact specs now share a sign-in through `freshWorkspace`. The limit is unchanged.
+- Two quick choices on the page, such as **All** and then **Due date**, could bring back the filter just removed. Each address is now built from the newest one, and a test covers it.
+- A task test compared UTC dates with a workspace on India time, and failed after midnight. Shared test workspaces now use UTC.
+
+One full integration run had four failures in the demo workspace suite, whose setup passed its five-second limit. The full rerun passed with no change.
+
+Not verified: Safari, Firefox, real phones, and screen readers by hand.
+
+## Browser suite timeout fix
+
+On 2026-12-13 one of two CI runs on `b3a7748` failed `pnpm test:e2e` in the viewer invitation journey (`e2e/collaboration.spec.ts`), which used the default 30-second limit. It now allows 90 seconds; no application code changed.
+
+Run locally: the full development browser suite before the change, without retries and under CPU load (180 passed); the journey under heavier load, which timed out at 30 seconds on desktop and mobile before the change and passed on both in about 34 seconds after it. The production-preview suite was not rerun.
+
+## Sales dashboard on Home
+
+On `feat/app-shell`. Home is now a sales dashboard with four views: Overview, Team, My work and Workspace. It replaces the Home described in part 2 below.
+
+- Period presets and custom ranges, five comparisons, and filters for currency, pipeline, team and owner, all kept in the address.
+- Eleven key numbers, won value against target and an earlier period, forecast, open pipeline, lead funnel, lead sources, team results, deals that need attention with the action that fixes each one, the member's priorities, and findings from fixed rules.
+- The records behind a number open in a panel. Each member can arrange, resize and reset their own layout, by pointer or keyboard.
+- Nine read endpoints and one write under `organizations/{organizationId}/dashboard`, and one additive migration, `202612130001_dashboard_preferences`.
+- New shared components: `TimeChart`, `Sparkline`, `BarList`, `ProgressBar`, `Segmented`, `InfoTip` and a side panel. No package was added.
+
+See [Dashboard design](DASHBOARD_DESIGN.md), [Dashboard architecture](DASHBOARD_ARCHITECTURE.md) and [Metric definitions](METRIC_DEFINITIONS.md).
+
+On 2026-12-13 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                 |
+| ----------------------- | -------------------------------------- |
+| `pnpm typecheck`        | Passed                                 |
+| `pnpm lint`             | Passed                                 |
+| `pnpm format:check`     | Passed                                 |
+| `pnpm test`             | Passed: 52 API and 98 web              |
+| `pnpm test:integration` | Passed: 203, with 17 for the dashboard |
+| `pnpm build`            | Passed                                 |
+| `pnpm test:e2e`         | Passed: 180 desktop and mobile cases   |
+| `pnpm test:e2e:preview` | Passed: 180                            |
+
+The first browser run found two accessibility defects that the visual review had missed, both fixed: links inside notes differed from the text only by color, and the loading state of the key numbers broke its list. Reading the code again found two more in the records panel, also fixed, each with a test that failed first: closing days used the member's time zone instead of the workspace's, and loaded records stayed visible after access was refused. Repeating the dashboard specs found one more: for one frame after the window narrowed, a chart could make the page scroll sideways.
+
+The first integration run had one failure, a setup step that passed its five-second limit while the laptop was asleep. The full rerun passed.
+
+The browser suite had also grown past the API's limit of 150 sign-ins in 15 minutes. The limit is unchanged; the new specs share one sign-in for each device. [Development](DEVELOPMENT.md#checks)
+
+Every view was reviewed in Chromium in both themes with the demo workspace, at 1440×900 and 390×844, and Overview also at 1920×1080, 1280×800 and 768×1024. A synthetic workspace with 100,000 deals and 100,000 leads loaded Overview in about 1.0 second.
+
+Known limits: stage changes and past pipeline values are not stored, so there is no time in stage and no change for open pipeline. Targets cover only the whole workspace. Results follow the current owner of a record. The Sales page still uses UTC months.
+
+The migration has been applied to `crm_test` but not to the development database. Run `pnpm db:migrate` before opening Home there.
+
+Not verified: Safari, Firefox, screen readers, and several people using the dashboard at once on a large workspace.
+
+## Demo workspace seeder
+
+`pnpm db:seed:demo` adds an optional Brightwave Software workspace to the local development database so the interface can be reviewed with realistic records. It has no migration. See [Development](DEVELOPMENT.md#demo-workspace).
+
+Type checking, lint, 31 API unit/HTTP tests and all 186 database integration tests passed, including four for the seeder. Sixteen desktop and three mobile screens loaded as a demo Admin with no page or request errors. The committed browser suites and the production build were not run for this change.
+
+## App shell redesign, part 2: navigation, search and Home
+
+Built on `feat/app-shell`, not merged. The sidebar groups destinations by task, and workspace administration moved into Settings. Phones have a bottom shortcut bar. Search finds pages and records and can start a new record. **New** opens the existing record forms from any page. Home shows due tasks, deals that need attention, today's meetings, sales against target, and setup progress. `GET /organizations/{organizationId}/today` supplies the first three, and task lists can be sorted by due date. There is no database migration. See [Design system](DESIGN_SYSTEM.md) and [Architecture](ARCHITECTURE.md).
+
+A review then fixed five problems, each with a regression test that failed first:
+
+- A record form opened from **New** lost its text when one background access check failed. It now survives a temporary failure and closes when access is refused or the workspace changes. Failed access checks still hide pages and navigation ([Authorization](AUTHORIZATION.md)).
+- Home dropped its content and any open deal edit when a background refresh failed. It now keeps the last data and says it could not be refreshed. A temporary failure to refresh the workspace list no longer replaces the open page, on any workspace page.
+- Workflow pickers showed "Current selection" instead of the chosen name, and "Invalid UUID" when empty.
+- The workspace menu closed by itself if it was opened while a page was loading.
+- Confirmation messages covered the bottom shortcut bar on phones and tablets.
+
+On 2026-12-12 these passed against local PostgreSQL, Redis and Mailpit: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` (31 API and 58 web), `pnpm test:integration` (182), `pnpm build`, and `pnpm test:e2e` (174 desktop and mobile cases). `pnpm test:e2e:preview` passed 173 of 174. The other case, an appearance save during an account switch on mobile, stalled while loading and then passed 40 of 40 repeats. The stall comes from older code: `AuthSynchronization` clears queries the page has just started when the session first resolves. It is not fixed.
+
+Earlier, in Chromium with generated API responses, 20 routes at desktop and phone widths and the shell flows (search, quick create, completing and undoing a task, fixing a deal, setup, workspace menu, dark theme, signed out, limited role, unavailable workspace) had no script errors, page overflow or axe WCAG A/AA violations.
+
+Fixed from the review: late search results no longer change what Enter opens. Matching pages are listed first, records and the actions below them appear together once the search finishes, and a refresh keeps the highlighted result. Three new tests in `command-palette.spec.tsx` failed before the fix. All 61 web unit tests, web type checking, and lint and formatting of the changed files passed; the browser suites were not rerun.
+
+Open from the review: Home uses the workspace day for deal signals while deal risk and recommendations use UTC; Home lists at most ten meetings without saying there are more; the sidebar task count loads the whole Today response; and the calendar's **Today** button uses the browser's day in UTC fields.
+
+Not verified: Safari, Firefox and screen readers.
+
+## App shell redesign, part 1: shared components
+
+On `feat/app-shell`, not merged. Every select, text area, checkbox, date field, table, status label and person row in the web app now comes from `@crm/ui`, and ESLint rejects hand-built versions. The package gained Field and its `*Field` variants, Select, Combobox, DatePicker, Checkbox, Popover, Table, Tabs, Badge, Avatar and Person. `react-day-picker` was added for the calendar, which loads on demand. The company, contact, lead and member pickers and the time zone lists share one searchable dropdown. See [Design system](DESIGN_SYSTEM.md).
+
+Formatting, lint, type checking, production builds and 28 web unit tests passed. Twenty routes were rendered at desktop and phone widths in Chromium with generated API responses, along with the main forms: no page overflow, script errors or axe WCAG A/AA violations. The API did not change.
+
+The integration and Playwright suites first ran with part 2, above, including the five browser specs updated for the new pickers (`crm`, `deals`, `settings`, `integrations-reporting`, `ai-email`).
+
+Safari and Firefox were not checked; select lists fall back to the native menu there.
 
 ## Milestone 4.11
 

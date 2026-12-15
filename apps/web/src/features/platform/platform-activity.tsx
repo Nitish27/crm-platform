@@ -1,3 +1,11 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import { Link } from '@tanstack/react-router';
 import { PLATFORM_REASON_LABELS, type PlatformOverview } from '@crm/contracts';
 import { useRegionalFormat } from '../settings/use-regional-format';
@@ -62,24 +70,24 @@ export function PlatformQueues({
   return (
     <section className="platform-panel" aria-labelledby="platform-queues">
       <h2 id="platform-queues">Background operations</h2>
-      <table className="platform-table">
-        <thead>
-          <tr>
-            <th scope="col">Operation</th>
-            <th scope="col">Pending</th>
-            <th scope="col">Needs attention</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Operation</TableHead>
+            <TableHead>Pending</TableHead>
+            <TableHead>Needs attention</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map(([label, count]) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              <td>{number(count.pending)}</td>
-              <td>{number(count.attention)}</td>
-            </tr>
+            <TableRow key={label}>
+              <TableHead scope="row">{label}</TableHead>
+              <TableCell>{number(count.pending)}</TableCell>
+              <TableCell>{number(count.attention)}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </section>
   );
 }

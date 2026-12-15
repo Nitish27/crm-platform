@@ -5,12 +5,16 @@ import {
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 
-const reportGrants = ['sales.read', 'deals.read', 'pipelines.read'] as const;
+export const salesGrants = [
+  'sales.read',
+  'deals.read',
+  'pipelines.read',
+] as const;
 
 export function salesScope(context: TenantContext) {
   return {
     organizationId: context.organizationId,
-    AND: reportGrants.map((grant) => ({
+    AND: salesGrants.map((grant) => ({
       organization: scopedOrganization(context, grant),
     })),
   };
@@ -21,6 +25,6 @@ export async function requireSalesRead(
   context: TenantContext,
   db?: Prisma.TransactionClient,
 ) {
-  for (const grant of reportGrants)
+  for (const grant of salesGrants)
     await authorization.require(context, grant, db);
 }

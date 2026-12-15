@@ -39,6 +39,7 @@ export function OwnerDialog({
   id,
   owner,
   revision,
+  returnFocus = `crm-owner-${kind}`,
   close,
 }: {
   context: CollaborationContext;
@@ -46,6 +47,7 @@ export function OwnerDialog({
   id: string;
   owner: Owner | null;
   revision: number;
+  returnFocus?: string;
   close: () => void;
 }) {
   const state = useDirectoryState();
@@ -69,7 +71,7 @@ export function OwnerDialog({
       description="Choose a workspace member responsible for this record, or leave it unassigned."
       close={close}
       pending={action.isPending}
-      returnFocus={`crm-owner-${kind}`}
+      returnFocus={returnFocus}
     >
       <p role="status">Selected owner: {selected?.name ?? 'Unassigned'}</p>
       <Button

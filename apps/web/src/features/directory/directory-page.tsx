@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Button, Label, StatusMessage } from '@crm/ui';
+import { Button, SelectField, StatusMessage } from '@crm/ui';
 import {
   DIRECTORY_KINDS,
   DIRECTORY_LABELS,
@@ -46,7 +46,7 @@ function DirectoryContent({ context }: { context: CollaborationContext }) {
   return (
     <div className="collaboration-page crm-page directory-page">
       <PageHeader
-        title="Directory"
+        title="All records"
         description={`Find and organize CRM records in ${context.organizationName}.`}
         actions={
           assistant.data?.available && (
@@ -58,29 +58,27 @@ function DirectoryContent({ context }: { context: CollaborationContext }) {
       />
       {kinds.length ? (
         <>
-          <div className="crm-filter-field directory-kind">
-            <Label htmlFor="directory-kind">Record type</Label>
-            <select
-              id="directory-kind"
-              className="workspace-select"
-              value={kind}
-              onChange={(event) => {
-                setInitialSearch('');
-                setKind(
-                  event.target.value === 'all'
-                    ? 'all'
-                    : directoryKindSchema.parse(event.target.value),
-                );
-              }}
-            >
-              <option value="all">All records</option>
-              {kinds.map((item) => (
-                <option key={item} value={item}>
-                  {DIRECTORY_LABELS[item]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Record type"
+            className="directory-kind"
+            id="directory-kind"
+            value={kind}
+            onChange={(event) => {
+              setInitialSearch('');
+              setKind(
+                event.target.value === 'all'
+                  ? 'all'
+                  : directoryKindSchema.parse(event.target.value),
+              );
+            }}
+          >
+            <option value="all">All records</option>
+            {kinds.map((item) => (
+              <option key={item} value={item}>
+                {DIRECTORY_LABELS[item]}
+              </option>
+            ))}
+          </SelectField>
           {kind === 'all' ? (
             <GlobalSearch
               context={context}

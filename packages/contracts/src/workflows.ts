@@ -34,7 +34,7 @@ const triggerSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({
     kind: z.literal('SCHEDULED'),
-    leadId: z.uuid(),
+    leadId: z.uuid('Choose a lead.'),
     at: z.iso.datetime(),
     status: editableLeadStatusSchema.nullable(),
   }),
@@ -44,7 +44,10 @@ const actionSchema = z.discriminatedUnion('kind', [
     kind: z.literal('SEND_WEBHOOK'),
     targetKey: webhookTargetKeySchema,
   }),
-  z.strictObject({ kind: z.literal('ASSIGN_LEAD'), membershipId: z.uuid() }),
+  z.strictObject({
+    kind: z.literal('ASSIGN_LEAD'),
+    membershipId: z.uuid('Choose who to assign the lead to.'),
+  }),
   z.strictObject({
     kind: z.literal('CREATE_TASK'),
     title: plain(140),

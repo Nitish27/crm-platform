@@ -31,6 +31,7 @@ erDiagram
   OrganizationMembership ||--o{ Notification : receives
   Team ||--o{ Notification : concerns
   OrganizationMembership ||--o{ OnboardingDismissal : skips
+  OrganizationMembership ||--o| DashboardPreference : arranges
 ```
 
 User display name and avatar live on `User`, fulfilling the profile requirement without a redundant profile table. UUIDs identify entities; join tables use compound primary keys. Timestamps use PostgreSQL `timestamptz` and UTC.
@@ -65,7 +66,7 @@ Collaboration mutations lock the acting account then organization and recheck se
 
 `pnpm db:migrate` applies checked-in migrations without resetting data. Use `pnpm db:migrate:dev --name descriptive_name` for an intentional schema change. Review generated SQL. Never use `db push` or destructive reset as a production migration strategy.
 
-Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no seeded demo accounts or reusable passwords; register through the real local flow and verify through Mailpit.
+Integration/browser tests use a distinct database whose name ends in `_test`. Development containers initialize `crm_test`; runners and browser cleanup refuse application database URLs before constructing a client. Cleanup targets only generated records belonging to the current test/run. There are no reusable passwords; register through the real local flow and verify through Mailpit. `pnpm db:seed:demo` adds an optional [demo workspace](DEVELOPMENT.md#demo-workspace) to the local development database.
 
 Browser cleanup identifies organizations through creation records owned by the current run’s generated users. It removes those organizations’ invitations and CRM records before deleting their memberships and organizations, then removes the generated accounts. Integration tests track their own IDs. No database reset is required. Run integration and browser suites sequentially so a browser API mail worker cannot consume an integration fixture's pending mail.
 
@@ -110,8 +111,14 @@ Migration `202612010004_record_activities` adds RecordActivity and ActivityAttac
 
 Indexes support newest-first activity paging, per-record timelines, and task assignment queries. Files use a workspace-scoped one-to-one bytea table with a per-file size check. The service enforces record and workspace quotas under the organization lock. The migration also backfills three activity permissions. [Activities](ACTIVITIES.md)
 
+Migration `202612140001_task_board` adds `stage` (TODO, IN_PROGRESS or WAITING) and `priority` (HIGH, NORMAL or LOW) to RecordActivity, and an index on workspace, kind and completion time. Existing rows get TODO and NORMAL. A database check keeps those defaults on anything that is not a task. Done is not stored as a stage: `completedAt` stays the only record of a finished task.
+
 ## Directory fields and personal views
 
 Migration `202612010005_directory_extensions` adds DirectoryField and DirectorySavedView and JSON objects for field values on each CRM record. Existing rows receive empty values. A field belongs to a workspace and a record type, with its type and select choices fixed on creation. The mutation service validates every value against an active definition in the same workspace and record type. Archiving retains stored values. A compound membership key scopes personal views and cascades them when the membership is removed.
 
 Merging runs under the account and organization locks, checks both record revisions, and preserves CRM references, activity rows, and file contents. Five permission mappings are added and backfilled. [Directory extensions](DIRECTORY_EXTENSIONS.md)
+
+## Dashboard layouts
+
+Migration `202612130001_dashboard_preferences` adds `DashboardPreference`, one optional row for each membership with the layout as JSON and a revision. The compound key and foreign key `(organizationId, membershipId)` tie it to one workspace and delete it with the membership. The migration only adds this table, so existing rows are not touched and no backfill is needed. The API validates the JSON on every read and write. [Dashboard architecture](DASHBOARD_ARCHITECTURE.md)

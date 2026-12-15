@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { signIn, verifiedAccount } from './auth-helpers';
+import { currentWorkspace, signIn, verifiedAccount } from './auth-helpers';
 
 async function details(page: Page, name: string, slug: string) {
   await page.getByLabel('Workspace name', { exact: true }).fill(name);
@@ -36,18 +36,15 @@ test('first workspace is reviewed, created, and restored on reload', async ({
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Northstar Studio', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Northstar Studio')).toBeVisible();
+  await page.getByRole('button', { name: 'All steps', exact: true }).click();
   await expect(
     page
-      .getByRole('region', { name: 'Your setup', exact: true })
+      .getByRole('dialog', { name: 'Workspace setup', exact: true })
       .getByText('Workspace created', { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await expect(
-    page.getByRole('heading', { name: 'Northstar Studio', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Northstar Studio')).toBeVisible();
 });
 
 async function createWorkspace(
@@ -63,7 +60,7 @@ async function createWorkspace(
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(currentWorkspace(page, name)).toBeVisible();
   return slug;
 }
 test('slug conflicts focus the field and preserve the draft; the directory searches actual memberships', async ({
@@ -99,9 +96,7 @@ test('slug conflicts focus the field and preserve the draft; the directory searc
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Second workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Second workspace')).toBeVisible();
   await page.goto('/workspaces');
   await page.getByLabel('Search workspaces', { exact: true }).fill('Original');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -114,9 +109,7 @@ test('slug conflicts focus the field and preserve the draft; the directory searc
   await page
     .getByRole('button', { name: 'Open Original workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Original workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Original workspace')).toBeVisible();
   await expect(page).toHaveURL('/workspace');
 });
 test('a lost creation acknowledgement retries the same request without duplicating the workspace', async ({
@@ -153,9 +146,7 @@ test('a lost creation acknowledgement retries the same request without duplicati
   await page
     .getByRole('button', { name: 'Create workspace', exact: true })
     .click();
-  await expect(
-    page.getByRole('heading', { name: 'Retry workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Retry workspace')).toBeVisible();
   expect(keys).toHaveLength(2);
   expect(keys[0]).toBe(keys[1]);
   const directory = await page.request.get('/api/v1/organizations');
@@ -193,25 +184,15 @@ test('switching updates another tab and a delayed old-scope response cannot repl
   });
   await other.goto('/workspace');
   await waiting;
-  await page
-    .getByRole('button', { name: 'Switch workspace', exact: true })
-    .click();
+  await page.getByRole('button', { name: /^Switch workspace/ }).click();
   await page.getByRole('menuitem', { name: /^Alpha workspace/ }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Alpha workspace', exact: true }),
-  ).toBeVisible();
-  await expect(
-    other.getByRole('heading', { name: 'Alpha workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(page, 'Alpha workspace')).toBeVisible();
+  await expect(currentWorkspace(other, 'Alpha workspace')).toBeVisible();
   release();
   await other.unrouteAll({ behavior: 'wait' });
-  await expect(
-    other.getByRole('heading', { name: 'Beta workspace', exact: true }),
-  ).toHaveCount(0);
+  await expect(currentWorkspace(other, 'Beta workspace')).toHaveCount(0);
   await other.reload();
-  await expect(
-    other.getByRole('heading', { name: 'Alpha workspace', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(other, 'Alpha workspace')).toBeVisible();
   await other.close();
 });
 test('tenant read errors hide the workspace data and logout clears entry access', async ({
@@ -233,10 +214,10 @@ test('tenant read errors hide the workspace data and logout clears entry access'
   );
   await page.reload();
   await expect(
-    page.getByText('Workspace unavailable', { exact: true }),
+    page.getByRole('heading', { name: 'Workspace unavailable', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Protected workspace', exact: true }),
+    page.getByRole('heading', { name: 'My priorities', exact: true }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Account menu', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
@@ -258,20 +239,14 @@ test('another tab switching workspace preserves an unfinished workspace draft', 
   await createWorkspace(page, 'Draft beta');
   const other = await context.newPage();
   await other.goto('/workspace');
-  await expect(
-    other.getByRole('heading', { name: 'Draft beta', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(other, 'Draft beta')).toBeVisible();
   await page.goto('/workspaces/new');
   await page
     .getByLabel('Workspace name', { exact: true })
     .fill('Unfinished draft');
-  await other
-    .getByRole('button', { name: 'Switch workspace', exact: true })
-    .click();
+  await other.getByRole('button', { name: /^Switch workspace/ }).click();
   await other.getByRole('menuitem', { name: /^Draft alpha/ }).click();
-  await expect(
-    other.getByRole('heading', { name: 'Draft alpha', exact: true }),
-  ).toBeVisible();
+  await expect(currentWorkspace(other, 'Draft alpha')).toBeVisible();
   await expect(page.getByLabel('Workspace name', { exact: true })).toHaveValue(
     'Unfinished draft',
   );

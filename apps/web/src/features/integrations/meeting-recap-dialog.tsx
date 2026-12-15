@@ -10,7 +10,7 @@ import {
   type MeetingSummary,
   type MeetingView,
 } from '@crm/contracts';
-import { Button, Label, StatusMessage, toast } from '@crm/ui';
+import { Button, StatusMessage, TextareaField, toast } from '@crm/ui';
 import { readBase64File } from '../../app/read-base64-file';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import { AuthFeedback } from '../auth/auth-feedback';
@@ -165,21 +165,18 @@ export function MeetingRecapDialog({
               setDraft({ ...draft, title: event.currentTarget.value })
             }
           />
-          <div className="report-field">
-            <Label htmlFor="meeting-recap-body">Recap text</Label>
-            <textarea
-              id="meeting-recap-body"
-              className="ui-input activity-textarea"
-              rows={8}
-              maxLength={8000}
-              required
-              disabled={pending}
-              value={draft.body}
-              onChange={(event) =>
-                setDraft({ ...draft, body: event.currentTarget.value })
-              }
-            />
-          </div>
+          <TextareaField
+            label="Recap text"
+            id="meeting-recap-body"
+            rows={8}
+            maxLength={8000}
+            required
+            disabled={pending}
+            value={draft.body}
+            onChange={(event) =>
+              setDraft({ ...draft, body: event.currentTarget.value })
+            }
+          />
           <AuthFeedback error={approve.error} />
           {validation && (
             <StatusMessage tone="error" title="Check the recap">
@@ -279,20 +276,17 @@ export function MeetingRecapDialog({
                   : 'Transcribe audio'}
             </Button>
           )}
-          <div className="report-field">
-            <Label htmlFor="meeting-transcript">Transcript</Label>
-            <textarea
-              id="meeting-transcript"
-              className="ui-input activity-textarea"
-              rows={7}
-              value={transcript}
-              maxLength={MAX_MEETING_TRANSCRIPT}
-              minLength={30}
-              required
-              disabled={pending}
-              onChange={(event) => setTranscript(event.currentTarget.value)}
-            />
-          </div>
+          <TextareaField
+            label="Transcript"
+            id="meeting-transcript"
+            rows={7}
+            value={transcript}
+            maxLength={MAX_MEETING_TRANSCRIPT}
+            minLength={30}
+            required
+            disabled={pending}
+            onChange={(event) => setTranscript(event.currentTarget.value)}
+          />
           <AuthFeedback error={transcribe.error ?? generate.error} />
           {validation && (
             <StatusMessage tone="error" title="Check the transcript">

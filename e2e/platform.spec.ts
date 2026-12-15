@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { signIn } from './auth-helpers';
+import { currentWorkspace, signIn } from './auth-helpers';
 import {
   createCollaborationAccount,
   ownerWorkspace,
@@ -15,9 +15,17 @@ test('allows a platform operator to suspend and restore a different account’s 
   await expect(
     page.getByText('Platform access required', { exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: /^Switch workspace/ }).click();
   await expect(
-    page.getByRole('link', { name: 'Platform administration', exact: true }),
+    page.getByRole('menuitem', { name: 'Create workspace', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', {
+      name: 'Platform administration',
+      exact: true,
+    }),
   ).toHaveCount(0);
+  await page.keyboard.press('Escape');
   const directory = await (
     await page.request.get('/api/v1/organizations')
   ).json();
@@ -104,9 +112,7 @@ test('allows a platform operator to suspend and restore a different account’s 
     await page
       .getByRole('button', { name: 'Open Evergreen workspace', exact: true })
       .click();
-    await expect(
-      page.getByRole('heading', { name: 'Evergreen workspace', exact: true }),
-    ).toBeVisible();
+    await expect(currentWorkspace(page, 'Evergreen workspace')).toBeVisible();
   } finally {
     await operatorContext.close();
   }

@@ -87,3 +87,7 @@ export async function verifiedAccount(page: Page, request: APIRequestContext) {
   ).toBeVisible();
   return email;
 }
+
+/** The workspace switcher names the workspace that Home is showing. */
+export const currentWorkspace = (page: Page, name: string) =>
+  page.getByRole('button', { name: `Switch workspace, ${name}`, exact: true });

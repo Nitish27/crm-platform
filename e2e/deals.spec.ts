@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { browserMutation, freshWorkspace } from './collaboration-helpers';
+import { chooseOption } from './field-helpers';
 
 test('configures a pipeline, creates a valued deal, and moves it through the board', async ({
   page,
 }, testInfo) => {
   test.setTimeout(70000);
-  const { organizationId } = await ownerWorkspace(page);
+  const { organizationId } = await freshWorkspace(page);
   const root = 'organizations/' + organizationId;
   const company = await browserMutation(page, root + '/companies', {
     name: 'Northstar Studio',
@@ -41,8 +42,8 @@ test('configures a pipeline, creates a valued deal, and moves it through the boa
   await add.getByLabel('Currency').selectOption('INR');
   await add.getByLabel('Expected close date').fill('2027-01-12');
   await add.getByText('Contact and company links', { exact: true }).click();
-  await add.getByRole('button', { name: 'Select Northstar Studio' }).click();
-  await add.getByRole('button', { name: 'Morgan Lee', exact: true }).click();
+  await chooseOption(page, add, 'Company (optional)', 'Northstar Studio');
+  await chooseOption(page, add, 'Contact (optional)', 'Morgan Lee');
   await add.getByRole('button', { name: 'Add deal' }).click();
   await expect(add).toBeHidden();
 
@@ -103,7 +104,7 @@ test('deal board contains horizontal scroll and exposes keyboard controls at 320
   page,
 }, testInfo) => {
   test.setTimeout(50000);
-  await ownerWorkspace(page);
+  await freshWorkspace(page);
   await page.setViewportSize({ width: 320, height: 740 });
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button, DialogClose, Input, Label } from '@crm/ui';
+import { Button, DialogClose, TextField } from '@crm/ui';
 import {
   directoryViewInputSchema,
   type DirectoryFilters,
@@ -91,15 +91,13 @@ export function ViewDialog({
         }}
       >
         {!remove && (
-          <div className="crm-filter-field">
-            <Label htmlFor="directory-view-name">View name</Label>
-            <Input
-              id="directory-view-name"
-              maxLength={80}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </div>
+          <TextField
+            label="View name"
+            id="directory-view-name"
+            maxLength={80}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
         )}
         {validation && <p role="alert">{validation}</p>}
         <AuthFeedback error={action.error} />

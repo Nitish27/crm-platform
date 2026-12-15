@@ -11,7 +11,14 @@ import {
   type WorkflowTrigger,
   type WorkflowView,
 } from '@crm/contracts';
-import { Button, Input, Label, StatusMessage, toast } from '@crm/ui';
+import {
+  Button,
+  CheckboxField,
+  DateField,
+  SelectField,
+  StatusMessage,
+  toast,
+} from '@crm/ui';
 import { AuthFeedback } from '../auth/auth-feedback';
 import { AuthField } from '../auth/auth-field';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
@@ -138,29 +145,26 @@ export function WorkflowEditor({
         />
         <fieldset className="workflow-panel">
           <legend>Trigger</legend>
-          <div className="workflow-field">
-            <Label htmlFor="workflow-trigger">When to run</Label>
-            <select
-              id="workflow-trigger"
-              className="ui-input"
-              value={kind}
-              onChange={(event) =>
-                setKind(event.currentTarget.value as WorkflowTrigger['kind'])
-              }
-            >
-              {Object.entries(WORKFLOW_TRIGGER_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="When to run"
+            id="workflow-trigger"
+            value={kind}
+            onChange={(event) =>
+              setKind(event.currentTarget.value as WorkflowTrigger['kind'])
+            }
+          >
+            {Object.entries(WORKFLOW_TRIGGER_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
           {kind === 'SCHEDULED' && (
             <>
-              <AuthField
+              <DateField
                 id="workflow-scheduled-at"
                 label="Run once at (UTC)"
-                type="datetime-local"
+                time
                 value={at}
                 step="any"
                 required
@@ -177,47 +181,30 @@ export function WorkflowEditor({
         </fieldset>
         <fieldset className="workflow-panel">
           <legend>Condition</legend>
-          <div className="workflow-field">
-            {kind === 'DEAL_MOVED' ? (
-              <>
-                <Label htmlFor="workflow-stage">Destination stage type</Label>
-                <select
-                  id="workflow-stage"
-                  className="ui-input"
-                  value={stageKind}
-                  onChange={(event) =>
-                    setStageKind(event.currentTarget.value as DealStage | '')
-                  }
-                >
-                  <option value="">Any stage type</option>
-                  {Object.entries(DEAL_STAGE_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </>
-            ) : (
-              <>
-                <Label htmlFor="workflow-status">Lead status</Label>
-                <select
-                  id="workflow-status"
-                  className="ui-input"
-                  value={status}
-                  onChange={(event) =>
-                    setStatus(event.currentTarget.value as LeadStatus | '')
-                  }
-                >
-                  <option value="">Any status</option>
-                  {editableLeadStatusSchema.options.map((option) => (
-                    <option key={option} value={option}>
-                      {LEAD_STATUS_LABELS[option]}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
-          </div>
+          {kind === 'DEAL_MOVED' ? (
+            <SelectField
+              label="Destination stage type"
+              id="workflow-stage"
+              value={stageKind}
+              placeholder="Any stage type"
+              options={Object.entries(DEAL_STAGE_LABELS).map(
+                ([value, label]) => ({ value, label }),
+              )}
+              onValueChange={(value) => setStageKind(value as DealStage | '')}
+            />
+          ) : (
+            <SelectField
+              label="Lead status"
+              id="workflow-status"
+              value={status}
+              placeholder="Any status"
+              options={editableLeadStatusSchema.options.map((value) => ({
+                value,
+                label: LEAD_STATUS_LABELS[value],
+              }))}
+              onValueChange={(value) => setStatus(value as LeadStatus | '')}
+            />
+          )}
         </fieldset>
         <fieldset className="workflow-panel">
           <legend>Timing and approval</legend>
@@ -231,14 +218,11 @@ export function WorkflowEditor({
             value={Number.isNaN(delayMinutes) ? '' : delayMinutes}
             onChange={(event) => setDelay(event.currentTarget.valueAsNumber)}
           />
-          <label className="workflow-check">
-            <Input
-              type="checkbox"
-              checked={requireApproval}
-              onChange={(event) => setApproval(event.currentTarget.checked)}
-            />
-            Require approval before actions run
-          </label>
+          <CheckboxField
+            label="Require approval before actions run"
+            checked={requireApproval}
+            onCheckedChange={setApproval}
+          />
         </fieldset>
         <WorkflowActions
           context={context}

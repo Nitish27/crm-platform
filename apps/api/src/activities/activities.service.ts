@@ -123,6 +123,8 @@ export class ActivitiesService {
           ...(input.kind === 'TASK'
             ? {
                 dueDate: date(input.dueDate),
+                stage: input.status ?? 'TODO',
+                priority: input.priority ?? 'NORMAL',
                 assigneeMembershipId:
                   input.assigneeMembershipId === undefined
                     ? membershipId
@@ -159,10 +161,17 @@ export class ActivitiesService {
       let dueDate = current.dueDate;
       let completedAt = current.completedAt;
       let assigneeMembershipId = current.assigneeMembershipId;
+      let { stage, priority } = current;
       if (input.kind === 'TASK') {
+        priority = input.priority ?? priority;
+        // A finished task keeps its stage, so reopening it returns it there.
+        if (input.status && input.status !== 'DONE') stage = input.status;
+        const completed = input.status
+          ? input.status === 'DONE'
+          : input.completed;
         if (input.dueDate !== undefined) dueDate = date(input.dueDate);
-        if (input.completed !== undefined)
-          completedAt = input.completed ? (completedAt ?? new Date()) : null;
+        if (completed !== undefined)
+          completedAt = completed ? (completedAt ?? new Date()) : null;
         if (
           input.assigneeMembershipId !== undefined &&
           input.assigneeMembershipId !== assigneeMembershipId
@@ -182,6 +191,8 @@ export class ActivitiesService {
         fields.body === current.body &&
         dueDate?.getTime() === current.dueDate?.getTime() &&
         !completionChanged &&
+        stage === current.stage &&
+        priority === current.priority &&
         assigneeMembershipId === current.assigneeMembershipId
       )
         return activityResult(tx, scope.tenant, current);
@@ -197,6 +208,8 @@ export class ActivitiesService {
           completedAt,
           dueDate,
           assigneeMembershipId,
+          stage,
+          priority,
           revision: { increment: 1 },
         },
         include: activityDisplay,

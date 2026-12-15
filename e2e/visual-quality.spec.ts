@@ -52,16 +52,14 @@ test('all implemented surfaces are accessible in both themes', async ({
     }
   }
   await page
-    .getByRole('button', { name: 'Open command menu', exact: true })
+    .getByRole('button', { name: 'Search pages', exact: true })
     .first()
     .click();
   const dialog = page.getByRole('dialog', {
-    name: 'Command menu',
+    name: 'Search',
     exact: true,
   });
-  await expect(
-    dialog.getByRole('combobox', { name: 'Search commands' }),
-  ).toBeFocused();
+  await expect(dialog.getByRole('combobox', { name: 'Search' })).toBeFocused();
   expect(
     (
       await new AxeBuilder({ page })

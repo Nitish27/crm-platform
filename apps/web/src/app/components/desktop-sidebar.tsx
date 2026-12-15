@@ -35,7 +35,6 @@ export function DesktopSidebar() {
             <Icon size={18} aria-hidden="true" />
           </Button>
         </Tooltip>
-        <span className="shell-collapse-label">Keep things in focus</span>
       </div>
     </aside>
   );

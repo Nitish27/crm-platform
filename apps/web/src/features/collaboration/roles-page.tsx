@@ -1,8 +1,10 @@
+import { Badge } from '@crm/ui';
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { PermissionKey, RoleKey } from '@crm/contracts';
 import { Check } from 'lucide-react';
 import { PageHeader } from '../../app/components/page-header';
+import { SettingsLayout } from '../settings/settings-layout';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
   CollaborationAccess,
@@ -74,9 +76,11 @@ const descriptions: Record<RoleKey, string> = {
 };
 export function RolesPage() {
   return (
-    <CollaborationAccess permission="roles.read">
-      {(context) => <RolesContent context={context} />}
-    </CollaborationAccess>
+    <SettingsLayout>
+      <CollaborationAccess permission="roles.read">
+        {(context) => <RolesContent context={context} />}
+      </CollaborationAccess>
+    </SettingsLayout>
   );
 }
 function RolesContent({ context }: { context: CollaborationContext }) {
@@ -106,7 +110,7 @@ function RolesContent({ context }: { context: CollaborationContext }) {
               <h2 id={`role-${role.id}`}>
                 {role.name}
                 {role.id === context.access.role.id && (
-                  <span className="collaboration-you">Your role</span>
+                  <Badge tone="accent">Your role</Badge>
                 )}
               </h2>
               <p>{descriptions[role.key]}</p>

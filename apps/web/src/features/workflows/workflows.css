@@ -2,8 +2,6 @@
 .workflow-editor,
 .workflow-editor-fields,
 .workflow-panel,
-.workflow-field,
-.workflow-picker,
 .workflow-card > div {
   min-width: 0;
 }
@@ -60,8 +58,7 @@
 
 .workflow-card p,
 .workflow-note,
-.workflow-panel > p,
-.workflow-picker > p {
+.workflow-panel > p {
   color: var(--muted);
   font-size: 0.875rem;
 }
@@ -110,9 +107,7 @@
 }
 
 .workflow-panel,
-.workflow-action,
-.workflow-field,
-.workflow-picker {
+.workflow-action {
   display: grid;
   margin: 0;
   gap: 8px;
@@ -132,34 +127,16 @@
   max-width: 100%;
 }
 
-.workflow-editor input[type='datetime-local'] {
+.workflow-editor .ui-date {
   max-width: min(100%, 20rem);
 }
 
-.workflow-grid,
-.workflow-picker {
+.workflow-grid {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
 }
 
-.workflow-picker p {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
 .workflow-action {
   background: var(--background);
-}
-
-.workflow-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.workflow-check input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
 }

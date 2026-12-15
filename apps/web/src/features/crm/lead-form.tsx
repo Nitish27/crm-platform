@@ -10,13 +10,14 @@ import {
   type LeadView,
 } from '@crm/contracts';
 import type { z } from 'zod';
-import { Button, DialogClose, Label, toast } from '@crm/ui';
+import { Button, DialogClose, SelectField, toast } from '@crm/ui';
 import { AuthField } from '../auth/auth-field';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
 import { createLead, updateLead } from './api';
 import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
+import { splitName, type NewRecordProps } from './new-record';
 
 const fields = [
   { key: 'firstName', label: 'First name', max: 100, type: 'text' },
@@ -32,18 +33,22 @@ export function LeadForm({
   context,
   lead,
   close,
+  initialName,
+  returnFocus,
+  onAdded,
 }: {
   context: CollaborationContext;
   lead?: LeadView;
   close: () => void;
-}) {
+} & NewRecordProps) {
   const client = useQueryClient();
+  const typed = splitName(initialName);
   const [revision] = useState(lead?.revision);
   const form = useForm<z.input<typeof leadInputSchema>, unknown, LeadInput>({
     resolver: zodResolver(leadInputSchema),
     defaultValues: {
-      firstName: lead?.firstName ?? '',
-      lastName: lead?.lastName ?? '',
+      firstName: lead?.firstName ?? typed.firstName,
+      lastName: lead?.lastName ?? typed.lastName,
       email: lead?.email ?? '',
       phone: lead?.phone ?? '',
       title: lead?.title ?? '',
@@ -67,34 +72,33 @@ export function LeadForm({
       description="Save a potential customer and track their qualification status."
       close={close}
       pending={action.isPending}
-      returnFocus={lead ? 'crm-edit-lead' : 'crm-add-lead'}
+      returnFocus={returnFocus ?? (lead ? 'crm-edit-lead' : 'crm-add-lead')}
     >
       <form
         className="auth-form"
         noValidate
         onSubmit={form.handleSubmit((input) =>
           action.mutate(input, {
-            onSuccess: () => {
+            onSuccess: (result) => {
               close();
-              toast.success(lead ? 'Lead updated' : 'Lead added');
+              if (lead) toast.success('Lead updated');
+              else if (onAdded) onAdded(result.lead.id);
+              else toast.success('Lead added');
             },
           }),
         )}
       >
-        <div className="crm-filter-field">
-          <Label htmlFor="crm-edit-lead-status">Lead status</Label>
-          <select
-            id="crm-edit-lead-status"
-            className="workspace-select"
-            {...form.register('status')}
-          >
-            {editableLeadStatusSchema.options.map((status) => (
-              <option key={status} value={status}>
-                {LEAD_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          label="Lead status"
+          id="crm-edit-lead-status"
+          {...form.register('status')}
+        >
+          {editableLeadStatusSchema.options.map((status) => (
+            <option key={status} value={status}>
+              {LEAD_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </SelectField>
         {fields.map(({ key, label, max, type }) => (
           <AuthField
             key={key}

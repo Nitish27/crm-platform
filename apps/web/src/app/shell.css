@@ -12,7 +12,7 @@
   flex-direction: column;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
-  padding: 26px 16px 16px;
+  padding: 8px 12px 12px;
   transition: width var(--motion-duration);
 }
 .shell-brand {
@@ -20,13 +20,13 @@
   align-items: center;
   gap: 10px;
   padding: 0 8px;
-  min-height: 36px;
+  min-height: 44px;
   text-decoration: none;
 }
 .shell-brand-name {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.5px;
   white-space: nowrap;
 }
 .shell-brand-name > span {
@@ -34,24 +34,38 @@
   color: var(--muted);
   margin-left: 3px;
 }
-.shell-section-label {
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 1.1px;
-  font-weight: 550;
-  margin: 43px 12px 12px;
-}
 .shell-navigation {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 5px;
+  min-height: 0;
+  margin: 8px -4px 0;
+  padding: 2px 4px;
+  overflow-y: auto;
+}
+.shell-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.shell-nav-settings {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.shell-section-label {
+  margin: 0;
+  padding: 18px 10px 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 .shell-nav-link {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 11px;
-  min-height: 42px;
-  padding: 10px 12px;
+  gap: 10px;
+  min-height: 34px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   color: var(--secondary-foreground);
   text-decoration: none;
@@ -61,6 +75,9 @@
 .shell-nav-link:hover {
   background: var(--hover);
 }
+.shell-nav-link:focus-visible {
+  outline-offset: -2px;
+}
 .shell-nav-link.is-active {
   color: var(--accent);
   background: var(--accent-subtle);
@@ -69,40 +86,39 @@
 .shell-nav-link svg {
   flex-shrink: 0;
 }
-.shell-sidebar .shell-navigation {
-  overflow-y: auto;
-  padding: 3px;
-  margin-inline: -3px;
+.shell-nav-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.shell-nav-link.is-active .shell-nav-count {
+  color: inherit;
 }
 .shell-sidebar-bottom {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.shell-collapse-label {
-  font-size: 0.75rem;
-  color: var(--muted);
-  white-space: nowrap;
+  padding-top: 8px;
 }
 .shell-sidebar[data-collapsed='true'] {
   width: var(--sidebar-collapsed-width);
-  padding-inline: 12px;
 }
-.shell-sidebar[data-collapsed='true'] .shell-brand-name,
-.shell-sidebar[data-collapsed='true'] .shell-section-label,
-.shell-sidebar[data-collapsed='true'] .shell-nav-label,
-.shell-sidebar[data-collapsed='true'] .shell-collapse-label {
+.shell-sidebar[data-collapsed='true']
+  :is(.shell-brand-name, .shell-section-label, .shell-nav-label) {
   display: none;
 }
 .shell-sidebar[data-collapsed='true'] .shell-brand {
   padding: 0;
   justify-content: center;
 }
-.shell-sidebar[data-collapsed='true'] .shell-navigation {
-  margin-top: 42px;
+/* Without its label, a group keeps its place with a line. */
+.shell-sidebar[data-collapsed='true'] .shell-nav-group + .shell-nav-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.shell-sidebar[data-collapsed='true'] .shell-nav-group.shell-nav-settings {
+  margin-top: auto;
 }
 .shell-sidebar[data-collapsed='true'] .shell-nav-link {
   justify-content: center;
@@ -119,102 +135,78 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  height: 72px;
-  padding: 0 36px;
+  height: 60px;
+  padding: 0 32px;
   background: var(--background);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-.shell-location {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  gap: 10px;
-}
-.shell-location nav {
-  display: flex;
-  align-items: center;
   gap: 12px;
-  min-width: 0;
-  font-size: 0.875rem;
-}
-.shell-location nav > span:first-child,
-.shell-location nav svg {
-  color: var(--muted);
-}
-.shell-location nav > span:last-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .shell-tools {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  margin-left: auto;
   flex-shrink: 0;
 }
+.account-menu-trigger {
+  border-radius: 50%;
+}
 .command-trigger {
-  min-width: 210px;
+  flex: 0 1 420px;
+  min-width: 0;
   justify-content: flex-start;
   color: var(--muted);
+  font-weight: 400;
   border-color: var(--border);
   background: var(--surface);
 }
+.command-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .command-trigger kbd {
   margin-left: auto;
-  padding: 2px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 0.75rem;
   font-family: inherit;
+  font-size: 0.75rem;
 }
-.mobile-navigation-trigger {
+.mobile-navigation-trigger,
+.shell-topbar-workspace,
+.shell-bottom-bar {
   display: none;
 }
 .shell-content {
   width: 100%;
   max-width: 1280px;
-  padding: 48px 44px 28px;
+  padding: 36px 44px 28px;
   margin: 0 auto;
   min-width: 0;
 }
-.ui-menu {
-  min-width: 180px;
-  z-index: 80;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--elevated);
-  color: var(--foreground);
-  padding: 6px;
-  box-shadow: var(--shadow-overlay);
-}
-.ui-menu-label {
-  font-size: 0.75rem;
-  color: var(--muted);
-  padding: 8px 10px;
-}
-.ui-menu-item {
+.shell-bottom-bar :is(a, button) {
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 9px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 0.875rem;
-  cursor: pointer;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--secondary-foreground);
+  font-size: 0.75rem;
+  font-weight: 450;
+  text-decoration: none;
 }
-.ui-menu-item[data-highlighted] {
+.shell-bottom-bar :is(a, button):focus-visible {
+  outline-offset: -3px;
+}
+.shell-bottom-bar [aria-current='page'] {
   color: var(--accent);
-  background: var(--accent-subtle);
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-.ui-menu-indicator {
-  margin-left: auto;
-  display: flex;
+  font-weight: 550;
 }
 .command-dialog {
   padding: 0;
@@ -239,8 +231,12 @@
   font: inherit;
   font-size: 1rem;
 }
+/* The dialog holds one field, so its edge carries the focus mark. */
 .command-search input:focus-visible {
-  outline-offset: 1px;
+  outline: none;
+}
+.command-search:has(input:focus-visible) {
+  border-bottom-color: var(--focus);
 }
 .command-search input::placeholder {
   color: var(--muted);
@@ -270,10 +266,14 @@
   color: var(--muted);
   flex-shrink: 0;
 }
-[cmdk-item] kbd {
-  font: inherit;
-  color: var(--muted);
+[cmdk-item] > span {
+  overflow-wrap: anywhere;
+}
+.command-dialog [cmdk-item] > small {
   margin-left: auto;
+  color: var(--secondary-foreground);
+  font-size: 0.8125rem;
+  text-align: right;
 }
 [cmdk-item][data-selected='true'] {
   background: var(--accent-subtle);
@@ -282,32 +282,12 @@
 [cmdk-item][data-selected='true'] > svg {
   color: var(--accent);
 }
-[cmdk-empty] {
-  text-align: center;
-  padding: 34px 16px;
-}
-[cmdk-empty] p {
+.command-note {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--muted);
   font-size: 0.875rem;
-  font-weight: 550;
-  margin-bottom: 8px;
-}
-[cmdk-empty] span {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-.command-footer {
-  padding: 12px 20px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-.command-footer kbd {
-  font: inherit;
-  margin-right: 5px;
-  color: var(--foreground);
+  overflow-wrap: anywhere;
 }
 .command-loading-line {
   height: 32px;
@@ -342,7 +322,7 @@
 }
 @media (max-width: 1100px) {
   .shell-content {
-    padding: 36px 28px 24px;
+    padding: 32px 28px 24px;
   }
   .shell-topbar {
     padding-inline: 26px;
@@ -355,56 +335,84 @@
   .mobile-navigation-trigger {
     display: inline-flex;
   }
-  .shell-content {
-    padding-top: 36px;
+  .shell-topbar-workspace {
+    display: flex;
+    min-width: 0;
+  }
+  /* Search sits in the bottom bar, next to the thumb. */
+  .command-trigger[data-signed-in='true'] {
+    display: none;
+  }
+  :root:has(.shell-bottom-bar) {
+    --shortcuts-height: calc(61px + env(safe-area-inset-bottom));
+  }
+  .shell-bottom-bar {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    display: flex;
+    padding: 0 4px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .shell-frame[data-signed-in='true'] .shell-content {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   .ui-sheet .shell-brand {
     margin-right: 40px;
   }
-  .ui-sheet .shell-nav-link {
-    min-height: 46px;
+  /* Leaves room for the close button when no brand sits beside it. */
+  .ui-sheet:not(:has(.shell-brand)) .shell-navigation {
+    margin-top: 30px;
   }
-  .ui-sheet .shell-section-label {
-    margin-top: 36px;
+  .ui-sheet .shell-nav-link {
+    min-height: 44px;
   }
 }
 @media (max-width: 600px) {
   .shell-topbar {
-    height: 68px;
-    padding: 0 14px;
-    gap: 10px;
-  }
-  .shell-location {
+    padding: 0 12px;
     gap: 6px;
   }
-  .shell-location nav > span:first-child,
-  .shell-location nav > svg {
-    display: none;
-  }
   .shell-tools {
-    gap: 3px;
+    gap: 2px;
   }
   .command-trigger {
-    min-width: 44px;
+    flex: none;
     width: 44px;
+    margin-left: auto;
     padding: 0;
     justify-content: center;
     border-color: transparent;
     background: transparent;
     box-shadow: none;
   }
-  .command-trigger-label,
+  .shell-topbar:has(.command-trigger[data-signed-in='false']) .shell-tools {
+    margin-left: 0;
+  }
+  .command-trigger-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .command-trigger kbd {
     display: none;
   }
+  .new-menu-trigger {
+    width: 44px;
+    padding: 0;
+  }
+  .new-menu-trigger > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .shell-content {
-    padding: 32px 22px 24px;
-  }
-  .ui-menu-item {
-    min-height: 44px;
-  }
-  .command-footer {
-    gap: 12px;
+    padding: 24px 18px;
   }
   [cmdk-item] {
     min-height: 44px;

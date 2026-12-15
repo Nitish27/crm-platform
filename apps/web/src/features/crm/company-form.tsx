@@ -15,16 +15,20 @@ import type { CollaborationContext } from '../collaboration/collaboration-access
 import { createCompany, updateCompany } from './api';
 import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
+import { type NewRecordProps } from './new-record';
 
 export function CompanyForm({
   context,
   company,
   close,
+  initialName,
+  returnFocus,
+  onAdded,
 }: {
   context: CollaborationContext;
   company?: CompanyView;
   close: () => void;
-}) {
+} & NewRecordProps) {
   const client = useQueryClient();
   const [revision] = useState(company?.revision);
   const form = useForm<
@@ -34,7 +38,7 @@ export function CompanyForm({
   >({
     resolver: zodResolver(companyInputSchema),
     defaultValues: {
-      name: company?.name ?? '',
+      name: company?.name ?? initialName ?? '',
       industry: company?.industry ?? '',
       website: company?.website ?? '',
     },
@@ -49,9 +53,11 @@ export function CompanyForm({
   });
   const submit = form.handleSubmit((input) =>
     action.mutate(input, {
-      onSuccess: () => {
+      onSuccess: (result) => {
         close();
-        toast.success(company ? 'Company updated' : 'Company added');
+        if (company) toast.success('Company updated');
+        else if (onAdded) onAdded(result.company.id);
+        else toast.success('Company added');
       },
     }),
   );
@@ -62,7 +68,9 @@ export function CompanyForm({
       description="Save a company in this workspace."
       close={close}
       pending={action.isPending}
-      returnFocus={company ? 'crm-edit-company' : 'crm-add-company'}
+      returnFocus={
+        returnFocus ?? (company ? 'crm-edit-company' : 'crm-add-company')
+      }
     >
       <form className="auth-form" noValidate onSubmit={submit}>
         <AuthField

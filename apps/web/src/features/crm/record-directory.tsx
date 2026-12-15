@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { Button, StatusMessage } from '@crm/ui';
+import {
+  Button,
+  StatusMessage,
+  Table,
+  TableBody,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
@@ -140,24 +149,17 @@ export function RecordsTable({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="collaboration-table-scroll"
-      role="region"
-      aria-label={label + ' results'}
-      tabIndex={0}
-    >
-      <table className="collaboration-table crm-table" aria-label={label}>
-        <thead>
-          <tr>
+    <TableContainer label={label + ' results'}>
+      <Table className="crm-table" aria-label={label}>
+        <TableHeader>
+          <TableRow>
             {columns.map((column) => (
-              <th key={column} scope="col">
-                {column}
-              </th>
+              <TableHead key={column}>{column}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </TableContainer>
   );
 }

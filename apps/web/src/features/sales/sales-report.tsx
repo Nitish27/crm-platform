@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { DEAL_STAGE_LABELS, type SalesReport } from '@crm/contracts';
-import { Button, Label } from '@crm/ui';
+import {
+  Button,
+  SelectField,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 
 function formatMoney(currency: SalesReport['currency']) {
   const format = new Intl.NumberFormat(undefined, {
@@ -159,65 +169,61 @@ export function StageReport({ report }: { report: SalesReport }) {
           </p>
         </div>
         {pipelines.size > 1 && (
-          <div className="sales-field">
-            <Label htmlFor="sales-pipeline">Pipeline</Label>
-            <select
-              id="sales-pipeline"
-              className="ui-input"
-              value={selected}
-              onChange={(event) => setPipelineId(event.currentTarget.value)}
-            >
-              <option value="">All pipelines</option>
-              {[...pipelines].map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            label="Pipeline"
+            className="sales-field"
+            id="sales-pipeline"
+            value={selected}
+            onChange={(event) => setPipelineId(event.currentTarget.value)}
+          >
+            <option value="">All pipelines</option>
+            {[...pipelines].map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
         )}
       </div>
       {active ? (
-        <div
-          className="collaboration-table-scroll sales-table-scroll"
-          role="region"
-          aria-label="Sales by pipeline stage"
-          tabIndex={0}
+        <TableContainer
+          label="Sales by pipeline stage"
+          className="sales-table-scroll"
         >
-          <table className="collaboration-table crm-table">
-            <thead>
-              <tr>
-                <th scope="col">Stage</th>
-                <th scope="col">Status</th>
-                <th scope="col">Deals</th>
-                <th scope="col">Value</th>
-                <th scope="col">Probability</th>
-                <th scope="col">Forecast</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="crm-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Stage</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Deals</TableHead>
+                <TableHead>Value</TableHead>
+                <TableHead>Probability</TableHead>
+                <TableHead>Forecast</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {stages.map((stage) => (
-                <tr key={stage.id}>
-                  <th scope="row">
+                <TableRow key={stage.id}>
+                  <TableHead scope="row">
                     {stage.stageName}
                     <Link to="/deals" search={{ pipelineId: stage.pipelineId }}>
                       {stage.pipelineName}
                     </Link>
-                  </th>
-                  <td>{DEAL_STAGE_LABELS[stage.kind]}</td>
-                  <td>{stage.count.toLocaleString()}</td>
-                  <td>{money(stage.amount)}</td>
-                  <td>{stage.probability}%</td>
-                  <td>
+                  </TableHead>
+                  <TableCell>{DEAL_STAGE_LABELS[stage.kind]}</TableCell>
+                  <TableCell>{stage.count.toLocaleString()}</TableCell>
+                  <TableCell>{money(stage.amount)}</TableCell>
+                  <TableCell>{stage.probability}%</TableCell>
+                  <TableCell>
                     {stage.forecastAmount === null
                       ? '—'
                       : money(stage.forecastAmount)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       ) : (
         <p className="sales-no-deals">
           No deals match this period and currency.

@@ -9,6 +9,7 @@ import { OrganizationsModule } from './organizations/organizations.module.js';
 import { CollaborationModule } from './collaboration/collaboration.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { CrmModule } from './crm/crm.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DirectoryModule } from './directory/directory.module.js';
 import { WorkflowModule } from './workflows/workflow.module.js';
 import { ReportingModule } from './reporting/reporting.module.js';
@@ -63,6 +64,7 @@ import { CrmAssistantModule } from './assistant/crm-assistant.module.js';
     CollaborationModule,
     SettingsModule,
     CrmModule,
+    DashboardModule,
     DirectoryModule,
     CrmAssistantModule,
     McpModule,

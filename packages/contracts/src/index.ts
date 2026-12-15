@@ -38,6 +38,8 @@ export * from './directory';
 export * from './sales';
 export * from './sales-recommendations';
 export * from './deal-risk';
+export * from './today';
+export * from './dashboard';
 export * from './natural-search';
 export * from './workflows';
 export * from './reporting';

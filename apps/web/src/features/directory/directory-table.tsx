@@ -1,4 +1,14 @@
-import { Button } from '@crm/ui';
+import {
+  Button,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@crm/ui';
 import type {
   DirectoryField,
   DirectoryFilters,
@@ -31,53 +41,47 @@ export function DirectoryTable({
   displayTime: (value: string) => string;
 }) {
   const visible = columns.filter((column) => columnLabel(column, fields));
+  const someSelected = records.some((record) => selected.has(record.id));
+  const allSelected = records.every((record) => selected.has(record.id));
   return (
-    <div
-      className="collaboration-table-scroll"
-      role="region"
-      aria-label="Directory results"
-      tabIndex={0}
-    >
-      <table className="collaboration-table crm-table directory-table">
-        <thead>
-          <tr>
+    <TableContainer label="Directory results">
+      <Table className="crm-table directory-table">
+        <TableHeader>
+          <TableRow>
             {selectable && (
-              <th scope="col">
-                <input
-                  type="checkbox"
+              <TableHead>
+                <Checkbox
                   aria-label="Select page"
-                  checked={records.every((record) => selected.has(record.id))}
+                  checked={allSelected}
+                  indeterminate={someSelected && !allSelected}
                   onChange={() => togglePage(records)}
                 />
-              </th>
+              </TableHead>
             )}
-            <th scope="col">Record</th>
+            <TableHead>Record</TableHead>
             {visible.map((column) => (
-              <th scope="col" key={column}>
-                {columnLabel(column, fields)}
-              </th>
+              <TableHead key={column}>{columnLabel(column, fields)}</TableHead>
             ))}
-            <th scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {records.map((record) => (
-            <tr key={record.id}>
+            <TableRow key={record.id}>
               {selectable && (
-                <td>
-                  <input
-                    type="checkbox"
+                <TableCell>
+                  <Checkbox
                     aria-label={'Select ' + record.name}
                     checked={selected.has(record.id)}
                     onChange={() => toggle(record)}
                   />
-                </td>
+                </TableCell>
               )}
-              <td>
+              <TableCell>
                 <DirectoryRecordLink record={record} />
-              </td>
+              </TableCell>
               {visible.map((column) => (
-                <td key={column}>
+                <TableCell key={column}>
                   {column === 'summary'
                     ? record.summary || '—'
                     : column === 'owner'
@@ -85,9 +89,9 @@ export function DirectoryTable({
                       : column === 'createdAt'
                         ? displayTime(record.createdAt)
                         : formatCustomValue(record.values[column])}
-                </td>
+                </TableCell>
               ))}
-              <td>
+              <TableCell>
                 <div className="directory-actions">
                   {changeValues && fields.length > 0 && !record.locked && (
                     <Button
@@ -110,11 +114,11 @@ export function DirectoryTable({
                     </Button>
                   )}
                 </div>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }

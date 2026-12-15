@@ -30,9 +30,15 @@ The API owns environment validation, request IDs, structured logs, safe errors, 
 
 The web consumes relative `/api` URLs with same-origin cookies. Vite proxies local requests to the API. Authentication validates the exact configured web Origin and session-bound CSRF proof. Production must route the SPA/API through a shared HTTPS origin and validate proxy/cookie behavior; no broad proxy trust is enabled.
 
+## Workspace home
+
+`GET /api/v1/organizations/{organizationId}/today` returns the signed-in member's due tasks, their deals that need attention, and today's meetings in one bounded response. A section is `null` when the member lacks its read permission. "Today" uses the workspace time zone. Deal signals come from the same rules as [deal risk](DEAL_RISK_ANALYSIS.md), with no AI call. The read is passive, so refreshing it does not extend an idle session.
+
+`DashboardModule` serves the sales numbers on Home: totals for a period and its comparison, open pipeline, forecast, lead funnel and sources, team results, deals that need attention, and the records behind each number. Aggregates repeat the tenant and permission predicates in SQL and read from one database snapshot. Each member's layout is stored on the membership with a revision. [Dashboard architecture](DASHBOARD_ARCHITECTURE.md)
+
 ## Browser application
 
-`app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, and command dialog. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.
+`app/layouts/app-shell.tsx` owns the sidebar, topbar, main landmark, phone shortcut bar, search dialog, and quick create. `app/components` holds focused shell pieces and page loading/error states. Feature pages provide content only; the live foundation diagnostics retain their existing Query/API boundary.
 
 Public foundation routes are `/`, `/settings/appearance`, and `/design-system`. Appearance and the interface kit load through TanStack lazy route components; the command palette loads when opened. Stable React, Radix, and TanStack dependencies have separate production chunks with module execution order preserved. Production preview has the same local `/api` proxy as development, and the entire browser suite runs against both builds.
 
@@ -86,7 +92,7 @@ The frontend adds cohesive `settings`, `notifications` and `audit` features. Set
 
 The browser CRM feature reuses workspace access, request cancellation, shared forms and paged directory controls. Read cache keys include the account, workspace and relevant read grants. Mutations invalidate current workspace CRM and audit queries. Lead conversion and assignment use the same mutation locks and audit writer. The member-removal transaction clears CRM ownership before deleting the membership. Pipeline stage configuration and deal movement reuse the organization lock. Deal rows reference a stage by workspace, pipeline and stage ID together. The Kanban uses bounded scoped reads and an accessible move dialog alongside drag-and-drop. [CRM directory](CRM_DIRECTORY.md) · [Leads and ownership](LEADS.md) · [Deals and pipelines](DEALS_PIPELINES.md)
 
-Activities use current CRM record grants in the timeline, workspace feed, My Tasks, and file download. File bodies live in a separate PostgreSQL table so lists select metadata only. The upload endpoint has its own bounded JSON parser. [Activities](ACTIVITIES.md)
+Activities use current CRM record grants in the timeline, workspace feed, Tasks, and file download. File bodies live in a separate PostgreSQL table so lists select metadata only. The upload endpoint has its own bounded JSON parser. [Activities](ACTIVITIES.md)
 
 The directory module offers a shared scoped browse surface for leads, contacts, companies, and deals. Typed field definitions live per workspace and record type. Record values are keyed by field ID. Personal views belong to the membership. Bulk mutations, CSV imports, and merges reuse guarded workspace transactions. [Directory extensions](DIRECTORY_EXTENSIONS.md)
 
