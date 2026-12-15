@@ -4,10 +4,8 @@ import { Button, SelectField, StatusMessage } from '@crm/ui';
 import {
   ACTIVITY_LABELS,
   activityKindSchema,
-  taskStateSchema,
   type ActivityKind,
   type ActivityRecord,
-  type TaskState,
 } from '@crm/contracts';
 import { PageHeader } from '../../app/components/page-header';
 import { PageSkeleton } from '../../app/components/page-skeleton';
@@ -34,11 +32,6 @@ const addLabel = {
   TAG: 'Add tag',
   FILE: 'Upload file',
 } as const;
-const taskLabels: Record<TaskState, string> = {
-  open: 'Open',
-  completed: 'Completed',
-  overdue: 'Overdue',
-};
 
 export function ActivitiesPage() {
   return (
@@ -50,22 +43,6 @@ export function ActivitiesPage() {
             description={`Browse activity on CRM records in ${context.organizationName}.`}
           />
           <ActivityFeed context={context} />
-        </div>
-      )}
-    </CollaborationAccess>
-  );
-}
-
-export function MyTasksPage() {
-  return (
-    <CollaborationAccess permission="activities.read">
-      {(context) => (
-        <div className="collaboration-page crm-page">
-          <PageHeader
-            title="Tasks"
-            description={`Review your assigned follow-ups in ${context.organizationName}.`}
-          />
-          <ActivityFeed context={context} mine />
         </div>
       )}
     </CollaborationAccess>
@@ -148,71 +125,48 @@ export function RecordTimeline({
 function ActivityFeed({
   context,
   record,
-  mine = false,
 }: {
   context: CollaborationContext;
   record?: ActivityRecord;
-  mine?: boolean;
 }) {
   const state = useDirectoryState();
   const format = useRegionalFormat();
   const [kind, setKind] = useState<ActivityKind>();
-  const [taskState, setTaskState] = useState<TaskState>('open');
   const result = useQuery(
     activityOptions(context, {
       q: state.search,
       cursor: state.cursor,
       record,
-      mine,
-      kind: mine ? 'TASK' : kind,
-      taskState: mine ? taskState : undefined,
+      kind,
     }),
   );
-  const title = mine ? 'Tasks' : record ? 'Activity timeline' : 'Activities';
+  const title = record ? 'Activity timeline' : 'Activities';
 
   return (
     <>
       <DirectorySearch
         id="search-activities"
-        label={mine ? 'Search tasks' : 'Search activities'}
+        label="Search activities"
         state={state}
       />
       <div className="crm-directory-filters">
-        {mine ? (
-          <SelectField
-            label="Task status"
-            id="task-state"
-            value={taskState}
-            onChange={(event) => {
-              state.first();
-              setTaskState(taskStateSchema.parse(event.target.value));
-            }}
-          >
-            {taskStateSchema.options.map((value) => (
-              <option value={value} key={value}>
-                {taskLabels[value]}
-              </option>
-            ))}
-          </SelectField>
-        ) : (
-          <SelectField
-            label="Activity type"
-            id="activity-kind"
-            value={kind ?? ''}
-            onChange={(event) => {
-              const next = activityKindSchema.safeParse(event.target.value);
-              state.first();
-              setKind(next.success ? next.data : undefined);
-            }}
-          >
-            <option value="">All activities</option>
-            {activityKindSchema.options.map((value) => (
-              <option value={value} key={value}>
-                {ACTIVITY_LABELS[value]}
-              </option>
-            ))}
-          </SelectField>
-        )}
+        <SelectField
+          label="Activity type"
+          id="activity-kind"
+          value={kind ?? ''}
+          onChange={(event) => {
+            const next = activityKindSchema.safeParse(event.target.value);
+            state.first();
+            setKind(next.success ? next.data : undefined);
+          }}
+        >
+          <option value="">All activities</option>
+          {activityKindSchema.options.map((value) => (
+            <option value={value} key={value}>
+              {ACTIVITY_LABELS[value]}
+            </option>
+          ))}
+        </SelectField>
       </div>
       {result.isPending ? (
         <PageSkeleton />
@@ -225,13 +179,7 @@ function ActivityFeed({
         <>
           <p className="workspace-result-count" role="status">
             {result.data.total}{' '}
-            {mine
-              ? result.data.total === 1
-                ? 'task'
-                : 'tasks'
-              : result.data.total === 1
-                ? 'activity'
-                : 'activities'}
+            {result.data.total === 1 ? 'activity' : 'activities'}
           </p>
           {result.data.activities.length ? (
             <ol className="activity-list" aria-label={title}>
@@ -246,12 +194,8 @@ function ActivityFeed({
               ))}
             </ol>
           ) : (
-            <StatusMessage
-              title={mine ? 'No matching tasks' : 'No activities found'}
-            >
-              {mine
-                ? 'Assigned tasks matching this filter will appear here.'
-                : 'Add an activity from a CRM record or change your filters.'}
+            <StatusMessage title="No activities found">
+              Add an activity from a CRM record or change your filters.
             </StatusMessage>
           )}
           {(result.data.nextCursor || state.page > 1) && (

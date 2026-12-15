@@ -32,7 +32,12 @@ import {
   activityResultSchema,
   activityUpdateSchema,
   crmRevisionInputSchema,
+  taskDueSchema,
+  taskPrioritySchema,
   taskStateSchema,
+  taskStatusSchema,
+  taskSummaryQuerySchema,
+  taskSummarySchema,
 } from '@crm/contracts';
 import { SessionGuard } from '../auth/session.guard.js';
 import { validateInput } from '../auth/auth-validation.js';
@@ -84,11 +89,57 @@ export class ActivitiesController {
     enum: taskStateSchema.options,
   })
   @ApiQuery({ name: 'mine', required: false, enum: ['true'] })
-  @ApiQuery({ name: 'sort', required: false, enum: ['newest', 'due'] })
+  @ApiQuery({
+    name: 'taskStatus',
+    required: false,
+    enum: taskStatusSchema.options,
+  })
+  @ApiQuery({ name: 'due', required: false, enum: taskDueSchema.options })
+  @ApiQuery({
+    name: 'priority',
+    required: false,
+    enum: taskPrioritySchema.options,
+  })
+  @ApiQuery({
+    name: 'assignee',
+    required: false,
+    description: 'A membership ID, or "unassigned".',
+    type: String,
+  })
+  @ApiQuery({ name: 'completedDays', required: false, type: Number })
+  @ApiQuery({
+    name: 'sort',
+    required: false,
+    enum: ['newest', 'due', 'completed'],
+  })
   list(@Req() request: TenantRequest, @Query() query: unknown) {
     return this.repository.list(
       tenantContext(request),
       validateInput(activityQuerySchema, query),
+    );
+  }
+
+  @Get('tasks/summary')
+  @RequirePermission('activities.read')
+  @CollaborationRead(
+    'Count open, overdue and high-priority tasks',
+    taskSummarySchema,
+  )
+  @ApiQuery({ name: 'scope', required: false, enum: ['mine', 'all'] })
+  taskSummary(@Req() request: TenantRequest, @Query() query: unknown) {
+    return this.repository.taskSummary(
+      tenantContext(request),
+      validateInput(taskSummaryQuerySchema, query),
+    );
+  }
+
+  @Get(':id')
+  @RequirePermission('activities.read')
+  @CollaborationRead('Read one record activity', activityResultSchema)
+  read(@Req() request: TenantRequest, @Param('id') id: string) {
+    return this.repository.read(
+      tenantContext(request),
+      validateInput(z.uuid(), id),
     );
   }
 

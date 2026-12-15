@@ -32,6 +32,7 @@ export {
 } from './components/table';
 export { Tabs, TabsList, TabsTrigger, TabsContent } from './components/tabs';
 export { Badge, type BadgeTone } from './components/badge';
+export { FilterChip } from './components/filter-chip';
 export { Avatar, Person } from './components/avatar';
 export {
   Dialog,

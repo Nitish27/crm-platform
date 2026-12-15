@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { browserMutation, ownerWorkspace } from './collaboration-helpers';
+import { browserMutation, freshWorkspace } from './collaboration-helpers';
 import { chooseOption } from './field-helpers';
 
 test('creates, links, finds, edits and removes CRM records through real workspace screens', async ({
   page,
 }, testInfo) => {
   test.setTimeout(65000);
-  const { organizationId } = await ownerWorkspace(page);
+  const { organizationId } = await freshWorkspace(page);
   await page.goto('/companies');
   await page.getByRole('button', { name: 'Add company', exact: true }).click();
   const companyForm = page.getByRole('dialog', { name: 'Add company' });
@@ -155,7 +155,7 @@ test('CRM directories and create dialogs work at 320px in both themes', async ({
   page,
 }, testInfo) => {
   test.setTimeout(60000);
-  await ownerWorkspace(page);
+  await freshWorkspace(page);
   await page.setViewportSize({ width: 320, height: 740 });
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });

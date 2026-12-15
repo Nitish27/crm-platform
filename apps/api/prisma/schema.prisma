@@ -46,6 +46,19 @@ enum RecordActivityKind {
   FILE
 }
 
+/// Where an open task stands. A finished task has `completedAt` instead.
+enum TaskStage {
+  TODO
+  IN_PROGRESS
+  WAITING
+}
+
+enum TaskPriority {
+  HIGH
+  NORMAL
+  LOW
+}
+
 enum DirectoryKind {
   lead
   contact
@@ -485,6 +498,8 @@ model RecordActivity {
   body                 String                  @default("") @db.VarChar(8000)
   dueDate              DateTime?               @db.Date
   completedAt          DateTime?               @db.Timestamptz(3)
+  stage                TaskStage               @default(TODO)
+  priority             TaskPriority            @default(NORMAL)
   revision             Int                     @default(0)
   createdAt            DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt            DateTime                @updatedAt @db.Timestamptz(3)
@@ -499,6 +514,7 @@ model RecordActivity {
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
   @@index([organizationId, assigneeMembershipId, kind, dueDate])
+  @@index([organizationId, kind, completedAt])
   @@index([organizationId, leadId, createdAt, id])
   @@index([organizationId, contactId, createdAt, id])
   @@index([organizationId, companyId, createdAt, id])

@@ -10,9 +10,13 @@ import { recordKinds } from '../directory/record-kinds';
 /** Finds one lead, contact, company or deal by name. */
 export function RecordPicker({
   context,
+  id = 'activity-record',
+  error,
   onChange,
 }: {
   context: CollaborationContext;
+  id?: string;
+  error?: string | undefined;
   onChange: (record: ActivityRecord | null) => void;
 }) {
   const { input, setInput, search, settling } = useSearchInput();
@@ -21,8 +25,9 @@ export function RecordPicker({
   const records = result.data?.records ?? [];
   return (
     <ComboboxField
-      id="activity-record"
+      id={id}
       label="Record"
+      error={error}
       value={selected?.id ?? ''}
       selectedLabel={selected?.name}
       placeholder="Choose a lead, contact, company or deal"

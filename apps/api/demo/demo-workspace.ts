@@ -621,6 +621,11 @@ async function build(
       assigneeMembershipId,
       dueDate,
       completedAt,
+      // Spread the open work over the board without changing the random run.
+      ...(!completedAt && {
+        stage: at(content.TASK_STAGES, activities.length),
+        priority: at(content.TASK_PRIORITIES, activities.length),
+      }),
       ...(completedAt && {
         createdAt: random.between(record.createdAt, completedAt),
         updatedAt: completedAt,

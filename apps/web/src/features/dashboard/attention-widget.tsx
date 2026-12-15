@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   Badge,
   Button,
+  FilterChip,
   InfoTip,
   Table,
   TableBody,
@@ -79,21 +80,21 @@ export function AttentionWidget() {
                 role="group"
                 aria-label="Reason for attention"
               >
-                <Chip pressed={!signal} onClick={() => choose(undefined)}>
+                <FilterChip pressed={!signal} onClick={() => choose(undefined)}>
                   All reasons
-                </Chip>
+                </FilterChip>
                 {salesSignalSchema.options
                   .filter((key) => data.counts[key] || key === signal)
                   .sort((a, b) => data.counts[b] - data.counts[a])
                   .map((key) => (
-                    <Chip
+                    <FilterChip
                       key={key}
+                      count={format.number(data.counts[key])}
                       pressed={signal === key}
                       onClick={() => choose(signal === key ? undefined : key)}
                     >
-                      {signals[key].label}{' '}
-                      <span>{format.number(data.counts[key])}</span>
-                    </Chip>
+                      {signals[key].label}
+                    </FilterChip>
                   ))}
               </div>
               {data.items.length ? (
@@ -158,27 +159,6 @@ export function AttentionWidget() {
         />
       )}
     </Widget>
-  );
-}
-
-function Chip({
-  pressed,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="dash-chip"
-      aria-pressed={pressed}
-      onClick={onClick}
-    >
-      {children}
-    </button>
   );
 }
 

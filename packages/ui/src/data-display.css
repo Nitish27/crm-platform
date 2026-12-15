@@ -227,6 +227,29 @@
   color: var(--error);
 }
 
+.ui-chip {
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--secondary-foreground);
+  font-size: 0.8125rem;
+}
+.ui-chip:hover {
+  background: var(--hover);
+}
+.ui-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-weight: 550;
+}
+.ui-chip span {
+  margin-left: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
 .ui-avatar {
   flex: none;
   display: inline-grid;

@@ -34,7 +34,7 @@ Open **Leads**, **Contacts**, or **Companies** in a workspace. Qualify a lead, c
 
 Open **Deals** to move opportunities through the Kanban board. Configure stages in **Pipelines**. [Deals and pipelines guide](docs/DEALS_PIPELINES.md)
 
-Add tasks, notes, tags, and files from a CRM record. Browse **Activities** or open **My Tasks** to manage assigned follow-ups. [Activities guide](docs/ACTIVITIES.md)
+Add tasks, notes, tags, and files from a CRM record. Browse **Activity**, or plan follow-ups on the **Tasks** board. [Activities guide](docs/ACTIVITIES.md)
 
 Open **Directory** for cross-record search, saved views, custom fields, bulk changes, CSV workflows, and duplicate review. [Directory extensions guide](docs/DIRECTORY_EXTENSIONS.md)
 
