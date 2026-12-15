@@ -54,7 +54,8 @@ The **Add task** drawer replaced a form inside the column on 2026-12-15, after t
 
 - Type checking, lint, formatting and the 110 web unit tests passed.
 - The task, activity, Home, dashboard, recommendation and interface kit browser specs ran on desktop and mobile. One task case failed, which exposed the quick-choice defect below. After the fix, the affected task cases passed five times each on both.
-- The remaining browser specs, the integration tests and the build were not rerun before this was committed.
+- The full browser suite then passed on the committed code: 195 desktop and mobile cases, and 1 skipped (touch dragging). It ran from a temporary copy of the configuration on other ports, as above.
+- The integration tests and the build were not rerun after the drawer, which changed only the web app.
 
 Failures found and fixed on the way:
 
