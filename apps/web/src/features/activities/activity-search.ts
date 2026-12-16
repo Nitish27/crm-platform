@@ -7,12 +7,13 @@ import {
 } from '@crm/contracts';
 import { periodRange } from './activity-time';
 
+export const activityPeriodSchema = z.enum(['today', '7d', '30d']);
 const fields = {
   type: activityKindSchema,
   /** Yourself, workflows, or one member by membership ID. */
   people: z.union([z.literal('me'), z.literal('automation'), z.uuid()]),
   record: activityRecordKindSchema,
-  period: z.enum(['today', '7d', '30d']),
+  period: activityPeriodSchema,
   outcome: activityOutcomeSchema,
   view: z.enum(['compact', 'detailed']),
   /** The entry whose panel is open. */

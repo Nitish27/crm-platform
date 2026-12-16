@@ -131,7 +131,7 @@ const today: Today = {
   },
 };
 export const dashboard = dashboardFixtures(deal);
-const note: ActivityView = {
+export const note: ActivityView = {
   id: id(9),
   kind: 'NOTE',
   title: 'Call notes',
@@ -165,6 +165,11 @@ export const endpoints = {
   home: `${root}/home`,
   today: `${root}/today`,
   activities: `${root}/activities?q=&limit=20`,
+  /** The Activity feed and record timelines, with any filters. */
+  feed: `${root}/activities`,
+  counts: `${root}/activities/counts`,
+  entry: `${root}/activities/${id(9)}`,
+  summaryAccess: `${root}/activities/conversation-summary/access`,
   options: `${root}/dashboard/options`,
   preferences: `${root}/dashboard/preferences`,
   summary: `${root}/dashboard/summary`,
@@ -189,6 +194,12 @@ const bodies: Record<Endpoint, unknown> = {
   today,
   ...dashboard,
   activities: { total: 1, nextCursor: null, activities: [note] },
+  feed: { total: 1, nextCursor: null, activities: [note] },
+  counts: {
+    counts: { ALL: 1, NOTE: 1, TASK: 0, TAG: 0, FILE: 0, CALL: 0, MEETING: 0 },
+  },
+  entry: { activity: note },
+  summaryAccess: { available: false },
 };
 
 type Answer = (method: string) => Response | Promise<Response>;
@@ -199,6 +210,11 @@ export const requests: { url: string; method: string; body: unknown }[] = [];
 /** Answers one endpoint with another body until `restore` is called. */
 export function answer(endpoint: Endpoint, body: unknown) {
   overrides.set(endpoint, () => Response.json(body));
+}
+
+/** Answers one endpoint by method until `restore` is called. */
+export function respond(endpoint: Endpoint, reply: Answer) {
+  overrides.set(endpoint, reply);
 }
 
 /** Makes one endpoint fail with a status until `restore` is called. */

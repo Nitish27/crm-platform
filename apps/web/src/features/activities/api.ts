@@ -157,6 +157,30 @@ export const upNextOptions = (
     retry: false,
   });
 
+/** The note pinned to the top of a record, if any. */
+export const pinnedNoteOptions = (
+  scope: CollaborationContext,
+  record: ActivityRecord,
+) =>
+  queryOptions({
+    queryKey: [...feedKey(scope), 'pinned', record],
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams({
+        recordKind: record.kind,
+        recordId: record.id,
+        kind: 'NOTE',
+        pinned: 'true',
+        limit: '1',
+      });
+      return readApi(
+        `${activitiesRoot(scope)}?${params.toString()}`,
+        activityListSchema,
+        signal,
+      );
+    },
+    retry: false,
+  });
+
 export const readActivityOptions = (scope: CollaborationContext, id: string) =>
   queryOptions({
     queryKey: [...feedKey(scope), 'one', id],

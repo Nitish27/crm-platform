@@ -95,14 +95,14 @@ function RecordActivity() {
                       <DirectoryRecordLink record={item.record} />
                     </small>
                   </span>
-                  <time dateTime={item.createdAt}>
-                    {format.date(item.createdAt)}
+                  <time dateTime={item.occurredAt}>
+                    {format.date(item.occurredAt)}
                   </time>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>No notes, tasks or files yet.</Empty>
+            <Empty>No calls, meetings, notes or tasks yet.</Empty>
           )
         }
       </WidgetData>

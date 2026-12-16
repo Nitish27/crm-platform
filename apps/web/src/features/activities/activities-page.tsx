@@ -1,214 +1,206 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Button, SelectField, StatusMessage } from '@crm/ui';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { ChevronDown } from 'lucide-react';
 import {
-  ACTIVITY_LABELS,
-  activityKindSchema,
-  type ActivityKind,
-  type ActivityRecord,
-} from '@crm/contracts';
+  Button,
+  EmptyState,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@crm/ui';
+import { currentData } from '../../app/current-data';
 import { PageHeader } from '../../app/components/page-header';
-import { PageSkeleton } from '../../app/components/page-skeleton';
+import { useSearchInput } from '../../app/use-search-input';
 import {
   CollaborationAccess,
   type CollaborationContext,
 } from '../collaboration/collaboration-access';
-import {
-  DirectoryError,
-  DirectoryPaging,
-  DirectorySearch,
-} from '../collaboration/directory-controls';
-import { useDirectoryState } from '../collaboration/directory-state';
 import { useRegionalFormat } from '../settings/use-regional-format';
-import { ActivityForm } from './activity-form';
-import { ActivityFileDialog } from './activity-file-dialog';
-import { ActivityItem } from './activity-item';
-import { activityOptions, summaryAccessOptions } from './api';
-import { ConversationSummaryDialog } from './conversation-summary-dialog';
+import { TaskDrawer } from '../tasks/task-drawer';
+import { ActivityFeed } from './activity-feed';
+import { ActivityToolbar } from './activity-filters';
+import { KindMark } from './activity-kinds';
+import { ActivityPanel } from './activity-panel';
+import {
+  feedQuery,
+  parseActivitySearch,
+  type ActivitySearch,
+} from './activity-search';
+import { activityCountsOptions, type FeedFilters } from './api';
+import { LogActivityDrawer, type LogKind } from './log-activity-drawer';
+import { useActivityActions } from './use-activity-actions';
 
-const addLabel = {
-  NOTE: 'Add note',
-  TASK: 'Add task',
-  TAG: 'Add tag',
-  FILE: 'Upload file',
-} as const;
+const LOG_ID = 'activity-log';
+const logItems: [LogKind, string][] = [
+  ['CALL', 'Log a call'],
+  ['MEETING', 'Log a meeting'],
+  ['NOTE', 'Add a note'],
+  ['FILE', 'Upload a file'],
+];
 
 export function ActivitiesPage() {
   return (
     <CollaborationAccess permission="activities.read">
-      {(context) => (
-        <div className="collaboration-page crm-page">
-          <PageHeader
-            title="Activity"
-            description={`Browse activity on CRM records in ${context.organizationName}.`}
-          />
-          <ActivityFeed context={context} />
-        </div>
-      )}
+      {(context) => <Activities context={context} />}
     </CollaborationAccess>
   );
 }
 
-export function RecordTimeline({
-  context,
-  record,
-  revision,
-}: {
-  context: CollaborationContext;
-  record: ActivityRecord;
-  revision: number;
-}) {
-  const [adding, setAdding] = useState<
-    'NOTE' | 'TASK' | 'TAG' | 'FILE' | 'SUMMARY' | null
-  >(null);
-  const summaryAccess = useQuery(summaryAccessOptions(context));
-  return (
-    <section
-      className="activity-timeline"
-      aria-labelledby="record-activity-heading"
-    >
-      <header className="activity-timeline-header">
-        <h2 id="record-activity-heading">Activity timeline</h2>
-        {context.access.permissions.includes('activities.write') && (
-          <div className="activity-actions">
-            {(['TASK', 'NOTE', 'TAG', 'FILE'] as const).map((kind) => (
-              <Button
-                key={kind}
-                id={`activity-add-${kind}`}
-                size="sm"
-                variant="secondary"
-                onClick={() => setAdding(kind)}
-              >
-                {addLabel[kind]}
-              </Button>
-            ))}
-            {summaryAccess.isSuccess && summaryAccess.data.available && (
-              <Button
-                id="activity-add-summary"
-                size="sm"
-                variant="secondary"
-                onClick={() => setAdding('SUMMARY')}
-              >
-                Summarize conversation
-              </Button>
-            )}
-          </div>
-        )}
-      </header>
-      <ActivityFeed context={context} record={record} />
-      {adding === 'FILE' ? (
-        <ActivityFileDialog
-          context={context}
-          record={record}
-          close={() => setAdding(null)}
-        />
-      ) : adding === 'SUMMARY' ? (
-        <ConversationSummaryDialog
-          context={context}
-          record={record}
-          revision={revision}
-          close={() => setAdding(null)}
-        />
-      ) : (
-        adding && (
-          <ActivityForm
-            context={context}
-            record={record}
-            kind={adding}
-            returnFocus={`activity-add-${adding}`}
-            close={() => setAdding(null)}
-          />
-        )
-      )}
-    </section>
-  );
-}
-
-function ActivityFeed({
-  context,
-  record,
-}: {
-  context: CollaborationContext;
-  record?: ActivityRecord;
-}) {
-  const state = useDirectoryState();
+function Activities({ context }: { context: CollaborationContext }) {
+  const navigate = useNavigate();
+  const search = parseActivitySearch(useSearch({ strict: false }));
   const format = useRegionalFormat();
-  const [kind, setKind] = useState<ActivityKind>();
-  const result = useQuery(
-    activityOptions(context, {
-      q: state.search,
-      cursor: state.cursor,
-      record,
-      kind,
-    }),
+  const { input, setInput, search: q } = useSearchInput();
+  const [logging, setLogging] = useState<LogKind | null>(null);
+  const [addingTask, setAddingTask] = useState(false);
+  const go = (next: {
+    [Key in keyof ActivitySearch]?: ActivitySearch[Key] | undefined;
+  }) =>
+    void navigate({
+      to: '.',
+      // From the newest address, as two quick choices can share one drawing.
+      search: (latest: object) => parseActivitySearch({ ...latest, ...next }),
+      replace: true,
+      resetScroll: false,
+    });
+  const filters: FeedFilters = {
+    ...feedQuery(search, format.timeZone, new Date()),
+    ...(q ? { q } : {}),
+  };
+  const counts = useQuery(activityCountsOptions(context, filters));
+  const { actions, dialogs } = useActivityActions(context, {
+    leave: () => go({ activity: undefined }),
+  });
+  const canWrite = context.access.permissions.includes('activities.write');
+  const filtered = Boolean(
+    q ||
+    search.type ||
+    search.people ||
+    search.record ||
+    search.period ||
+    search.outcome,
   );
-  const title = record ? 'Activity timeline' : 'Activities';
 
   return (
-    <>
-      <DirectorySearch
-        id="search-activities"
-        label="Search activities"
-        state={state}
+    <div className="activity-page">
+      <PageHeader
+        title="Activity"
+        description="Calls, meetings, notes and files your team logged on customers."
+        actions={
+          canWrite && (
+            <Menu>
+              <MenuTrigger asChild>
+                <Button id={LOG_ID}>
+                  Log activity <ChevronDown size={16} aria-hidden="true" />
+                </Button>
+              </MenuTrigger>
+              <MenuContent align="end">
+                {logItems.map(([kind, label]) => (
+                  <MenuItem key={kind} onSelect={() => setLogging(kind)}>
+                    <KindMark kind={kind} size="sm" />
+                    {label}
+                  </MenuItem>
+                ))}
+                <MenuSeparator />
+                <MenuItem onSelect={() => setAddingTask(true)}>
+                  <KindMark kind="TASK" size="sm" />
+                  Add a task
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          )
+        }
       />
-      <div className="crm-directory-filters">
-        <SelectField
-          label="Activity type"
-          id="activity-kind"
-          value={kind ?? ''}
-          onChange={(event) => {
-            const next = activityKindSchema.safeParse(event.target.value);
-            state.first();
-            setKind(next.success ? next.data : undefined);
-          }}
-        >
-          <option value="">All activities</option>
-          {activityKindSchema.options.map((value) => (
-            <option value={value} key={value}>
-              {ACTIVITY_LABELS[value]}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-      {result.isPending ? (
-        <PageSkeleton />
-      ) : result.isError ? (
-        <DirectoryError
-          error={result.error}
-          retry={() => (state.cursor ? state.first() : void result.refetch())}
-        />
-      ) : (
-        <>
-          <p className="workspace-result-count" role="status">
-            {result.data.total}{' '}
-            {result.data.total === 1 ? 'activity' : 'activities'}
-          </p>
-          {result.data.activities.length ? (
-            <ol className="activity-list" aria-label={title}>
-              {result.data.activities.map((activity) => (
-                <ActivityItem
-                  key={activity.id}
-                  context={context}
-                  activity={activity}
-                  showRecord={!record}
-                  displayTime={format.date}
-                />
-              ))}
-            </ol>
+      <ActivityToolbar
+        context={context}
+        search={search}
+        counts={currentData(counts)?.counts}
+        locale={format.locale}
+        input={input}
+        setInput={setInput}
+        go={go}
+      />
+      <ActivityFeed
+        context={context}
+        filters={filters}
+        view={search.view ?? 'compact'}
+        selected={search.activity}
+        actions={actions}
+        onOpen={(activity) => go({ activity: activity.id })}
+        label="Activity"
+        empty={
+          filtered ? (
+            <EmptyState
+              title="No activity matches these filters"
+              action={
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setInput('');
+                    go({
+                      type: undefined,
+                      people: undefined,
+                      record: undefined,
+                      period: undefined,
+                      outcome: undefined,
+                    });
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            >
+              Try another person, type or time, or clear the filters.
+            </EmptyState>
           ) : (
-            <StatusMessage title="No activities found">
-              Add an activity from a CRM record or change your filters.
-            </StatusMessage>
-          )}
-          {(result.data.nextCursor || state.page > 1) && (
-            <DirectoryPaging
-              state={state}
-              nextCursor={result.data.nextCursor}
-              label={title}
-            />
-          )}
-        </>
+            <EmptyState title="No activity yet">
+              Calls, meetings and notes logged on any lead, contact, company or
+              deal appear here for the whole team.
+            </EmptyState>
+          )
+        }
+      />
+      {search.activity && (
+        <ActivityPanel
+          key={search.activity}
+          context={context}
+          id={search.activity}
+          actions={actions}
+          logAnother={
+            canWrite
+              ? (kind) => {
+                  go({ activity: undefined });
+                  setLogging(kind);
+                }
+              : undefined
+          }
+          close={() => go({ activity: undefined })}
+        />
       )}
-    </>
+      {logging && (
+        <LogActivityDrawer
+          context={context}
+          kind={logging}
+          returnFocus={LOG_ID}
+          close={() => setLogging(null)}
+        />
+      )}
+      {addingTask && (
+        <TaskDrawer
+          context={context}
+          today={undefined}
+          returnFocus={LOG_ID}
+          close={() => setAddingTask(false)}
+          openTask={(task) =>
+            void navigate({ to: '/tasks', search: { scope: 'all', task } })
+          }
+        />
+      )}
+      {dialogs}
+    </div>
   );
 }
