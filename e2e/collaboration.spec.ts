@@ -114,22 +114,30 @@ test('an owner invites a verified viewer who joins the workspace with read-only 
     });
     expect(note.status()).toBe(201);
     await recipient.goto('/contacts/' + id);
-    const timeline = recipient.getByRole('region', {
-      name: 'Activity timeline',
+    const activity = recipient.getByRole('region', {
+      name: 'Activity',
+      exact: true,
     });
+    const viewerNote = activity
+      .getByRole('region', { name: 'Activity timeline' })
+      .getByRole('button', { name: 'Viewer note', exact: true });
+    await expect(viewerNote).toBeVisible();
     await expect(
-      timeline.getByRole('heading', { name: 'Viewer note' }),
-    ).toBeVisible();
-    await expect(
-      timeline.getByRole('button', { name: 'Add note' }),
+      activity.getByRole('button', { name: 'Add note' }),
     ).toHaveCount(0);
-    await expect(
-      timeline.getByRole('button', { name: 'Edit note' }),
-    ).toHaveCount(0);
+    await viewerNote.click();
+    const panel = recipient.getByRole('dialog', { name: 'Viewer note' });
+    await expect(panel.getByText('Readable workspace context.')).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Edit note' })).toHaveCount(
+      0,
+    );
     await recipient.goto('/activities');
     await expect(
-      recipient.getByRole('heading', { name: 'Viewer note' }),
+      recipient.getByRole('button', { name: 'Viewer note', exact: true }),
     ).toBeVisible();
+    await expect(
+      recipient.getByRole('button', { name: 'Log activity' }),
+    ).toHaveCount(0);
     await page.reload();
     await expect(
       page.getByRole('row').filter({ hasText: email }).first(),

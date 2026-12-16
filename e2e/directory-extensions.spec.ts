@@ -87,7 +87,7 @@ test('searches across records and saves typed filters, columns, and a bulk tag',
   await expect(
     page
       .getByRole('region', { name: 'Activity timeline' })
-      .getByRole('heading', { name: 'Priority' }),
+      .getByRole('button', { name: 'Priority', exact: true }),
   ).toBeVisible();
 });
 

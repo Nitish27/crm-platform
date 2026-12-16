@@ -121,10 +121,13 @@ test('explains deal risk, prioritizes current factors, and refreshes after task 
     ).violations,
   ).toEqual([]);
 
-  const timeline = page.getByRole('region', { name: 'Activity timeline' });
-  await timeline
-    .getByRole('button', { name: 'Complete task', exact: true })
+  await page
+    .getByRole('region', { name: 'Activity', exact: true })
+    .getByRole('button', { name: 'Complete task Confirm the timeline' })
     .click();
+  // Hovering the toast pauses it, so Undo is still there to reopen the task.
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await undo.hover();
   await expect(risk.getByText('Medium risk', { exact: true })).toBeVisible();
   await expect(risk.getByText('Review overdue follow-ups')).toHaveCount(0);
   await expect(
@@ -132,9 +135,7 @@ test('explains deal risk, prioritizes current factors, and refreshes after task 
   ).toHaveCount(0);
 
   denyRiskRead = true;
-  await timeline
-    .getByRole('button', { name: 'Reopen task', exact: true })
-    .click();
+  await undo.click();
   await expect(risk.getByText('Unable to assess this deal')).toBeVisible();
   await expect(risk.getByText('Medium risk', { exact: true })).toHaveCount(0);
   denyRiskRead = false;

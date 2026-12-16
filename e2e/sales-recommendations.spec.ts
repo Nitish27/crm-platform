@@ -104,6 +104,6 @@ test('reviews a sales recommendation and saves an edited follow-up on its deal',
   await expect(editor).toBeHidden();
   await open.click();
   const timeline = page.getByRole('region', { name: 'Activity timeline' });
-  await expect(timeline.getByRole('heading', { name: taskName })).toBeVisible();
+  await expect(timeline.getByRole('link', { name: taskName })).toBeVisible();
   await page.unrouteAll({ behavior: 'wait' });
 });
