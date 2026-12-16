@@ -86,6 +86,49 @@ describe('demo workspace seed', () => {
     ).toHaveLength(1);
   });
 
+  it('logs calls and meetings by named teammates over the last two weeks', async () => {
+    const { organizationId } = await seed();
+    const now = Date.now();
+    const logged = await f.db.recordActivity.findMany({
+      where: { organizationId, kind: { in: ['CALL', 'MEETING'] } },
+    });
+    expect(logged.length).toBeGreaterThanOrEqual(24);
+    expect(new Set(logged.map(({ kind }) => kind))).toEqual(
+      new Set(['CALL', 'MEETING']),
+    );
+    for (const row of logged) {
+      expect(row.occurredAt.getTime()).toBeGreaterThan(now - 15 * 86_400_000);
+      expect(row.occurredAt.getTime()).toBeLessThanOrEqual(now);
+      expect(row.outcome).not.toBeNull();
+      expect(row.authorMembershipId).not.toBeNull();
+      expect(row.direction === null).toBe(row.kind === 'MEETING');
+    }
+    expect(logged.some((row) => row.createdAt > row.occurredAt)).toBe(true);
+
+    const everything = await f.db.recordActivity.findMany({
+      where: { organizationId },
+      select: {
+        kind: true,
+        authorName: true,
+        occurredAt: true,
+        createdAt: true,
+      },
+    });
+    expect(everything.every(({ authorName }) => authorName)).toBe(true);
+    expect(
+      everything
+        .filter(({ kind }) => kind !== 'CALL' && kind !== 'MEETING')
+        .every((row) => row.occurredAt.getTime() === row.createdAt.getTime()),
+    ).toBe(true);
+
+    const agent = await f.agent();
+    const counts = await agent
+      .get('/api/v1/' + f.path('activities/counts', organizationId))
+      .expect(200);
+    expect(counts.body.counts.CALL).toBeGreaterThan(0);
+    expect(counts.body.counts.MEETING).toBeGreaterThan(0);
+  });
+
   it('leaves nothing for the background workers to send or run', async () => {
     const { organizationId } = await seed();
     expect(
