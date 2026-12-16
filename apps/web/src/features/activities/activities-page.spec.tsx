@@ -147,6 +147,25 @@ const timeline = () => (
   />
 );
 
+it('starts the log drawer in its first field', async () => {
+  respond('feed', () => Response.json(list()));
+  renderAt(shell, timeline);
+  fireEvent.click(await screen.findByRole('button', { name: 'Add note' }));
+  const note = await screen.findByRole('dialog', { name: 'Log activity' });
+  await waitFor(() =>
+    expect(within(note).getByLabelText('Title')).toHaveFocus(),
+  );
+  fireEvent.click(within(note).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(note).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Log call' }));
+  const call = await screen.findByRole('dialog', { name: 'Log activity' });
+  await waitFor(() =>
+    expect(
+      within(call).getByRole('radio', { name: 'Connected' }),
+    ).toHaveFocus(),
+  );
+});
+
 it('logs a call with its outcome, direction, time and follow-up', async () => {
   respond('feed', (method) =>
     method === 'POST'

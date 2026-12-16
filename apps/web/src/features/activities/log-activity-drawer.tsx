@@ -245,6 +245,16 @@ export function LogActivityDrawer({
         side="right"
         closeLabel="Close"
         className="log-drawer"
+        onOpenAutoFocus={(event) => {
+          const first = (
+            event.currentTarget as HTMLElement
+          ).querySelector<HTMLElement>(
+            '.log-fields :is(input, textarea, button, [tabindex]):not([disabled]):not([tabindex="-1"])',
+          );
+          if (!first) return;
+          event.preventDefault();
+          first.focus();
+        }}
         onInteractOutside={(event) => {
           if (started) event.preventDefault();
         }}
