@@ -160,7 +160,7 @@ it('logs a call with its outcome, direction, time and follow-up', async () => {
   fireEvent.click(within(drawer).getByRole('radio', { name: 'No answer' }));
   fireEvent.click(within(drawer).getByRole('radio', { name: 'Inbound' }));
   fireEvent.click(within(drawer).getByRole('button', { name: '15 min ago' }));
-  fireEvent.change(within(drawer).getByLabelText(/^Length/), {
+  fireEvent.change(within(drawer).getByLabelText(/^Minutes/), {
     target: { value: '5' },
   });
   fireEvent.change(within(drawer).getByLabelText('Summary'), {

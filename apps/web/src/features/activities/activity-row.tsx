@@ -367,8 +367,10 @@ export function ActivityRow({
           <p className="activity-preview">{activity.body}</p>
         )}
       </div>
-      {time}
-      <RowMenu activity={activity} actions={actions} />
+      <div className="activity-side">
+        {time}
+        <RowMenu activity={activity} actions={actions} />
+      </div>
     </li>
   );
 }

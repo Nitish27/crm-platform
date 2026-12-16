@@ -331,7 +331,6 @@
   color: var(--secondary-foreground);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  white-space: pre-line;
 }
 
 /* Actions show on hover or focus, and always on touch screens. */
@@ -358,23 +357,25 @@
   top: 50%;
   transform: translateY(-50%);
 }
+/* Detailed rows stack a second time line, so the actions sit beside the time. */
+.activity-side {
+  position: relative;
+  pointer-events: none;
+}
+.activity-side .activity-row-actions {
+  top: -6px;
+  right: calc(100% + 8px);
+  pointer-events: auto;
+}
 .activity-row:hover .activity-row-actions,
 .activity-row:focus-within .activity-row-actions,
 .activity-row-actions:has([data-state='open']) {
   opacity: 1;
 }
+/* On touch screens an entry opens with a tap, and its panel has the actions. */
 @media (hover: none) {
   .activity-row-actions {
-    position: static;
-    grid-column: 2 / -1;
-    justify-self: start;
-    border: 0;
-    box-shadow: none;
-    background: none;
-    opacity: 1;
-  }
-  .activity-row[data-view='compact'] .activity-row-actions {
-    transform: none;
+    display: none;
   }
 }
 
@@ -715,6 +716,10 @@
     margin-inline: -4px;
     padding: 0 4px 4px;
     overflow-x: auto;
+  }
+  .activity-chips > .ui-chip {
+    flex: none;
+    white-space: nowrap;
   }
   .activity-row[data-view='compact'] {
     grid-template-columns: 20px minmax(0, 1fr) auto;

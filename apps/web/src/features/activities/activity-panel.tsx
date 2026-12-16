@@ -20,6 +20,7 @@ import { currentData } from '../../app/current-data';
 import { saveFile } from '../../app/download';
 import { AuthFeedback } from '../auth/auth-feedback';
 import type { CollaborationContext } from '../collaboration/collaboration-access';
+import { amountFormat } from '../dashboard/dashboard-format';
 import { recordKinds } from '../directory/record-kinds';
 import { recordTarget } from '../directory/record-target';
 import { useRegionalFormat } from '../settings/use-regional-format';
@@ -27,7 +28,6 @@ import {
   authorName,
   editable,
   fileSize,
-  recordText,
   rowButtonId,
 } from './activity-display';
 import { AuthorMark, KindMark } from './activity-kinds';
@@ -173,10 +173,18 @@ function PanelBody({
             <Icon size={16} aria-hidden="true" />
           </span>
           <span>
-            <b>{recordText(record, format.locale)}</b>
+            <b>{record.name}</b>
             <small>
-              {recordKinds[record.kind].title}
-              {record.deal && ` · ${record.deal.stage}`}
+              {[
+                recordKinds[record.kind].title,
+                record.deal?.amount &&
+                  amountFormat(format.locale, record.deal.currency).full(
+                    record.deal.amount,
+                  ),
+                record.deal?.stage,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </small>
           </span>
           <Link {...recordTarget(record)}>

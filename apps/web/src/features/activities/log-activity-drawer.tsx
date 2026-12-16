@@ -343,7 +343,7 @@ export function LogActivityDrawer({
                   />
                   <TextField
                     id="log-durationMinutes"
-                    label="Length (minutes)"
+                    label="Minutes"
                     optional
                     type="number"
                     inputMode="numeric"
