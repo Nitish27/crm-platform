@@ -44,6 +44,32 @@ enum RecordActivityKind {
   TASK
   TAG
   FILE
+  CALL
+  MEETING
+}
+
+/// Who added an activity: a member, or a workflow acting for the workspace.
+enum ActivitySource {
+  MEMBER
+  AUTOMATION
+}
+
+/// How a call or meeting went. Calls and meetings each use their own values.
+enum ActivityOutcome {
+  CONNECTED
+  LEFT_VOICEMAIL
+  NO_ANSWER
+  BUSY
+  WRONG_NUMBER
+  HELD
+  NO_SHOW
+  RESCHEDULED
+  CANCELLED
+}
+
+enum CallDirection {
+  OUTBOUND
+  INBOUND
 }
 
 /// Where an open task stands. A finished task has `completedAt` instead.
@@ -493,6 +519,10 @@ model RecordActivity {
   companyId            String?                 @db.Uuid
   dealId               String?                 @db.Uuid
   assigneeMembershipId String?                 @db.Uuid
+  /// Cleared when the member is removed; authorName keeps who it was.
+  authorMembershipId   String?                 @db.Uuid
+  authorName           String?                 @db.VarChar(100)
+  source               ActivitySource          @default(MEMBER)
   kind                 RecordActivityKind
   title                String                  @db.VarChar(140)
   body                 String                  @default("") @db.VarChar(8000)
@@ -500,6 +530,12 @@ model RecordActivity {
   completedAt          DateTime?               @db.Timestamptz(3)
   stage                TaskStage               @default(TODO)
   priority             TaskPriority            @default(NORMAL)
+  /// When it happened. Equal to createdAt unless a call or meeting was logged later.
+  occurredAt           DateTime                @default(now()) @db.Timestamptz(3)
+  outcome              ActivityOutcome?
+  direction            CallDirection?
+  durationMinutes      Int?
+  pinnedAt             DateTime?               @db.Timestamptz(3)
   revision             Int                     @default(0)
   createdAt            DateTime                @default(now()) @db.Timestamptz(3)
   updatedAt            DateTime                @updatedAt @db.Timestamptz(3)
@@ -508,17 +544,20 @@ model RecordActivity {
   contact              Contact?                @relation(fields: [organizationId, contactId], references: [organizationId, id], onDelete: Cascade)
   company              Company?                @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade)
   deal                 Deal?                   @relation(fields: [organizationId, dealId], references: [organizationId, id], onDelete: Cascade)
-  assigneeMembership   OrganizationMembership? @relation(fields: [organizationId, assigneeMembershipId], references: [organizationId, id], onDelete: NoAction)
+  assigneeMembership   OrganizationMembership? @relation("ActivityAssignee", fields: [organizationId, assigneeMembershipId], references: [organizationId, id], onDelete: NoAction)
+  authorMembership     OrganizationMembership? @relation("ActivityAuthor", fields: [organizationId, authorMembershipId], references: [organizationId, id], onDelete: NoAction)
   file                 ActivityAttachment?
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
+  @@index([organizationId, occurredAt, id])
   @@index([organizationId, assigneeMembershipId, kind, dueDate])
+  @@index([organizationId, authorMembershipId, occurredAt])
   @@index([organizationId, kind, completedAt])
-  @@index([organizationId, leadId, createdAt, id])
-  @@index([organizationId, contactId, createdAt, id])
-  @@index([organizationId, companyId, createdAt, id])
-  @@index([organizationId, dealId, createdAt, id])
+  @@index([organizationId, leadId, occurredAt, id])
+  @@index([organizationId, contactId, occurredAt, id])
+  @@index([organizationId, companyId, occurredAt, id])
+  @@index([organizationId, dealId, occurredAt, id])
 }
 
 model ActivityAttachment {
@@ -585,7 +624,8 @@ model OrganizationMembership {
 
   ownedDeals Deal[]
 
-  assignedActivities RecordActivity[]
+  assignedActivities RecordActivity[] @relation("ActivityAssignee")
+  authoredActivities RecordActivity[] @relation("ActivityAuthor")
 
   directoryViews      DirectorySavedView[]
   mcpGrants           McpGrant[]

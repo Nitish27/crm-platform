@@ -119,6 +119,17 @@ export class MembersService {
         },
         data: { assigneeMembershipId: null, revision: { increment: 1 } },
       });
+      // Their entries keep the name they had when they left, without a link.
+      await tx.recordActivity.updateMany({
+        where: {
+          organizationId: scope.tenant.organizationId,
+          authorMembershipId: id,
+        },
+        data: {
+          authorMembershipId: null,
+          authorName: person.name.slice(0, 100),
+        },
+      });
       await tx.deal.updateMany({ where: assignments, data: cleared });
       await tx.lead.updateMany({ where: assignments, data: cleared });
       await tx.contact.updateMany({ where: assignments, data: cleared });

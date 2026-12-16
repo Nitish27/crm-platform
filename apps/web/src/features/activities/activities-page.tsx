@@ -58,7 +58,9 @@ export function RecordTimeline({
   record: ActivityRecord;
   revision: number;
 }) {
-  const [adding, setAdding] = useState<ActivityKind | 'SUMMARY' | null>(null);
+  const [adding, setAdding] = useState<
+    'NOTE' | 'TASK' | 'TAG' | 'FILE' | 'SUMMARY' | null
+  >(null);
   const summaryAccess = useQuery(summaryAccessOptions(context));
   return (
     <section

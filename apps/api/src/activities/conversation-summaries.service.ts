@@ -23,6 +23,7 @@ import {
   activityDisplay,
   activityRecord,
   activityResult,
+  authorFields,
 } from './activity-presenter.js';
 import { parentKey, requireActivityParent } from './activity-scope.js';
 
@@ -192,6 +193,7 @@ export class ConversationSummariesService {
           id: draftId,
           organizationId,
           ...parentKey(record),
+          ...(await authorFields(db, scope.tenant)),
           kind: 'NOTE',
           title,
           body,

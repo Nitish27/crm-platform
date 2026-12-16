@@ -1,4 +1,5 @@
 import {
+  applyDecorators,
   Body,
   Controller,
   Delete,
@@ -23,10 +24,13 @@ import {
 import { z } from 'zod';
 import type { Response } from 'express';
 import {
+  activityCountsQuerySchema,
+  activityCountsSchema,
   activityFileInputSchema,
   activityInputSchema,
   activityKindSchema,
   activityListSchema,
+  activityOutcomeSchema,
   activityQuerySchema,
   activityRecordKindSchema,
   activityResultSchema,
@@ -58,6 +62,54 @@ import {
 import { ActivitiesRepository } from './activities.repository.js';
 import { ActivitiesService } from './activities.service.js';
 
+/** The filters the feed and its counts share. */
+function FeedQueries() {
+  return applyDecorators(
+    ApiQuery({
+      name: 'recordKind',
+      required: false,
+      enum: activityRecordKindSchema.options,
+    }),
+    ApiQuery({ name: 'recordId', required: false, type: String }),
+    ApiQuery({
+      name: 'related',
+      required: false,
+      enum: ['true'],
+      description:
+        "With a company or contact, include its contacts' and deals' activity.",
+    }),
+    ApiQuery({
+      name: 'author',
+      required: false,
+      type: String,
+      description:
+        '"me", "automation", or a membership ID (needs members.read).',
+    }),
+    ApiQuery({
+      name: 'recordType',
+      required: false,
+      enum: activityRecordKindSchema.options,
+    }),
+    ApiQuery({
+      name: 'from',
+      required: false,
+      type: String,
+      description: 'Happened at or after this ISO time.',
+    }),
+    ApiQuery({
+      name: 'to',
+      required: false,
+      type: String,
+      description: 'Happened before this ISO time.',
+    }),
+    ApiQuery({
+      name: 'outcome',
+      required: false,
+      enum: activityOutcomeSchema.options,
+    }),
+  );
+}
+
 @ApiTags('CRM activities')
 @ApiCookieAuth()
 @UseGuards(SessionGuard, TenantGuard, PermissionGuard)
@@ -76,12 +128,8 @@ export class ActivitiesController {
     activityListSchema,
     true,
   )
-  @ApiQuery({
-    name: 'recordKind',
-    required: false,
-    enum: activityRecordKindSchema.options,
-  })
-  @ApiQuery({ name: 'recordId', required: false, type: String })
+  @FeedQueries()
+  @ApiQuery({ name: 'pinned', required: false, enum: ['true'] })
   @ApiQuery({ name: 'kind', required: false, enum: activityKindSchema.options })
   @ApiQuery({
     name: 'taskState',
@@ -119,6 +167,21 @@ export class ActivitiesController {
     );
   }
 
+  @Get('counts')
+  @RequirePermission('activities.read')
+  @CollaborationRead(
+    'Count activities of each type under the feed filters',
+    activityCountsSchema,
+  )
+  @FeedQueries()
+  @ApiQuery({ name: 'q', required: false, type: String })
+  counts(@Req() request: TenantRequest, @Query() query: unknown) {
+    return this.repository.counts(
+      tenantContext(request),
+      validateInput(activityCountsQuerySchema, query),
+    );
+  }
+
   @Get('tasks/summary')
   @RequirePermission('activities.read')
   @CollaborationRead(
@@ -146,7 +209,7 @@ export class ActivitiesController {
   @Post()
   @RequirePermission('activities.write')
   @CollaborationMutation(
-    'Add a note, task, or tag to a record',
+    'Add a note, task, tag, call, or meeting to a record',
     activityInputSchema,
     201,
     activityResultSchema,
