@@ -1,8 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type {
-  ActivityQuery,
-  TaskSummary,
-  TaskSummaryQuery,
+import {
+  MAX_ACTIVITY_COUNT,
+  activityKindSchema,
+  type ActivityCounts,
+  type ActivityCountsQuery,
+  type ActivityQuery,
+  type TaskSummary,
+  type TaskSummaryQuery,
 } from '@crm/contracts';
 import {
   AuthorizationService,
@@ -19,11 +23,8 @@ import {
   activityResult,
   presentActivities,
 } from './activity-presenter.js';
-import {
-  activityScope,
-  parentKey,
-  requireActivityParent,
-} from './activity-scope.js';
+import { feedFilters } from './activity-filters.js';
+import { activityScope, requireActivityParent } from './activity-scope.js';
 import { taskFilters } from './task-filters.js';
 import { workspaceDay } from './workspace-day.js';
 
@@ -31,7 +32,7 @@ const MAX_SUMMARY_ASSIGNEES = 20;
 
 type Position = {
   id: string;
-  createdAt: Date;
+  occurredAt: Date;
   dueDate: Date | null;
   completedAt: Date | null;
 };
@@ -42,7 +43,7 @@ function afterActivity(
   sort: ActivityQuery['sort'],
 ): Prisma.RecordActivityWhereInput {
   if (!cursor) return {};
-  const { id, createdAt, dueDate, completedAt } = cursor;
+  const { id, occurredAt, dueDate, completedAt } = cursor;
   if (sort === 'completed')
     return completedAt
       ? {
@@ -54,7 +55,7 @@ function afterActivity(
       : {};
   if (sort === 'newest')
     return {
-      OR: [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }],
+      OR: [{ occurredAt: { lt: occurredAt } }, { occurredAt, id: { lt: id } }],
     };
   if (!dueDate) return { dueDate: null, id: { gt: id } };
   return {
@@ -67,7 +68,8 @@ function afterActivity(
 }
 
 const orders = {
-  newest: [{ createdAt: 'desc' }, { id: 'desc' }],
+  /** By when it happened, so an entry logged later sits on its own day. */
+  newest: [{ occurredAt: 'desc' }, { id: 'desc' }],
   due: [{ dueDate: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
   completed: [{ completedAt: 'desc' }, { id: 'desc' }],
 } satisfies Record<
@@ -83,32 +85,33 @@ export class ActivitiesRepository {
     private readonly authorization: AuthorizationService,
   ) {}
 
+  /** The feed's conditions, once the record and people filters are allowed. */
+  private async feedConditions(
+    context: TenantContext,
+    query: ActivityCountsQuery & { pinned?: 'true' | undefined },
+  ): Promise<Prisma.RecordActivityWhereInput[]> {
+    const db = this.database.client;
+    if (query.recordKind && query.recordId)
+      await requireActivityParent(db, context, {
+        kind: query.recordKind,
+        id: query.recordId,
+      });
+    if (query.author && query.author !== 'me' && query.author !== 'automation')
+      await this.authorization.require(context, 'members.read');
+    return feedFilters(context, query);
+  }
+
   async list(context: TenantContext, query: ActivityQuery) {
     await this.authorization.require(context, 'activities.read');
     const db = this.database.client;
-    const record =
-      query.recordKind && query.recordId
-        ? { kind: query.recordKind, id: query.recordId }
-        : null;
-    if (record) await requireActivityParent(db, context, record);
     if (query.assignee && query.assignee !== 'unassigned')
       await this.authorization.require(context, 'members.read');
     const where: Prisma.RecordActivityWhereInput = {
       ...activityScope(context),
-      ...(record ? parentKey(record) : {}),
       ...(query.kind ? { kind: query.kind } : {}),
       AND: [
+        ...(await this.feedConditions(context, query)),
         ...(await taskFilters(db, context, query)),
-        ...(query.q
-          ? [
-              {
-                OR: [
-                  { title: { contains: query.q, mode: 'insensitive' } },
-                  { body: { contains: query.q, mode: 'insensitive' } },
-                ],
-              } satisfies Prisma.RecordActivityWhereInput,
-            ]
-          : []),
       ],
     };
     const cursor = query.cursor
@@ -116,7 +119,7 @@ export class ActivitiesRepository {
           where: { ...where, id: query.cursor },
           select: {
             id: true,
-            createdAt: true,
+            occurredAt: true,
             dueDate: true,
             completedAt: true,
           },
@@ -140,6 +143,40 @@ export class ActivitiesRepository {
         context,
         rows.slice(0, query.limit),
       ),
+    };
+  }
+
+  /** How many entries of each type match the feed's other filters. */
+  async counts(
+    context: TenantContext,
+    query: ActivityCountsQuery,
+  ): Promise<ActivityCounts> {
+    await this.authorization.require(context, 'activities.read');
+    const db = this.database.client;
+    const where: Prisma.RecordActivityWhereInput = {
+      ...activityScope(context),
+      AND: await this.feedConditions(context, query),
+    };
+    const count = async (extra: Prisma.RecordActivityWhereInput) =>
+      (
+        await db.recordActivity.findMany({
+          where: { ...where, ...extra },
+          select: { id: true },
+          take: MAX_ACTIVITY_COUNT + 1,
+        })
+      ).length;
+    const kinds = activityKindSchema.options;
+    const [all, ...byKind] = await Promise.all([
+      count({}),
+      ...kinds.map((kind) => count({ kind })),
+    ]);
+    return {
+      counts: {
+        ALL: all!,
+        ...(Object.fromEntries(
+          kinds.map((kind, index) => [kind, byKind[index]!]),
+        ) as Omit<ActivityCounts['counts'], 'ALL'>),
+      },
     };
   }
 

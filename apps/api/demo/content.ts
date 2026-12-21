@@ -1,4 +1,4 @@
-import type { RoleKey } from '@crm/contracts';
+import type { CallOutcome, MeetingOutcome, RoleKey } from '@crm/contracts';
 
 // Fictional content. Every address uses the reserved `.example` domain, so
 // nothing here can reach a real person or company.
@@ -225,6 +225,96 @@ export const NOTES: [title: string, body: string][] = [
     'Competitor mentioned',
     'Currently trialing another tool. Price is similar, so support response time is likely to decide it.',
   ],
+];
+
+/** Calls logged on the Activity page, by outcome. */
+export const CALL_LOGS: Record<CallOutcome, [title: string, body: string][]> = {
+  CONNECTED: [
+    [
+      'Pricing walkthrough',
+      'Budget is approved for this quarter. They want revised pricing with the annual discount by Friday, and a security review with IT next week.',
+    ],
+    [
+      'Renewal check-in',
+      'Happy with adoption so far. Asked about adding the support team in February; send a quote for 15 more seats.',
+    ],
+    [
+      'Inbound after the webinar',
+      'Interested in pipeline reporting for 40 users. Qualified: budget in Q1, decision by the operations lead.',
+    ],
+    [
+      'Contract questions',
+      'Legal wants the liability cap reviewed. Agreed to send our standard terms with the changes marked.',
+    ],
+  ],
+  LEFT_VOICEMAIL: [
+    [
+      'Follow-up on proposal',
+      'Left a voicemail about the proposal. Sent a short email too.',
+    ],
+  ],
+  NO_ANSWER: [['First call', 'No answer. Will try again tomorrow morning.']],
+  BUSY: [['Quick check-in', 'Line busy. Trying again after lunch.']],
+  WRONG_NUMBER: [
+    [
+      'Intro call',
+      'Number belongs to someone else now. Asked for a new one by email.',
+    ],
+  ],
+};
+export const CALL_OUTCOME_ORDER: CallOutcome[] = [
+  'CONNECTED',
+  'CONNECTED',
+  'LEFT_VOICEMAIL',
+  'NO_ANSWER',
+  'CONNECTED',
+  'BUSY',
+  'CONNECTED',
+  'WRONG_NUMBER',
+];
+
+/** Meetings logged on the Activity page, by outcome. */
+export const MEETING_LOGS: Record<
+  MeetingOutcome,
+  [title: string, body: string][]
+> = {
+  HELD: [
+    [
+      'Quarterly business review',
+      'Reviewed adoption across their teams. They want to expand to two more regions in Q1.',
+    ],
+    [
+      'Onboarding kickoff',
+      'Admins trained. Go-live planned for early January, with weekly check-ins until then.',
+    ],
+    [
+      'Product demo',
+      'Walked through reporting and imports. Finance joined for the last 20 minutes.',
+    ],
+  ],
+  NO_SHOW: [
+    ['Discovery meeting', 'They did not join. Sent two new times by email.'],
+  ],
+  RESCHEDULED: [
+    [
+      'Security review',
+      'Their IT lead was out. Moved to next Monday at 10:00.',
+    ],
+  ],
+  CANCELLED: [
+    [
+      'Onsite visit',
+      'Cancelled by the customer while their budget is reviewed.',
+    ],
+  ],
+};
+export const MEETING_OUTCOME_ORDER: MeetingOutcome[] = [
+  'HELD',
+  'HELD',
+  'RESCHEDULED',
+  'HELD',
+  'NO_SHOW',
+  'CANCELLED',
 ];
 
 export const TASKS = [

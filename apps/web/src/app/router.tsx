@@ -17,6 +17,7 @@ import { RootLayout } from './layouts/root-layout';
 import { queryClient } from './query-client';
 import { authSessionOptions } from '../features/auth/api';
 import { parseSearch } from '../features/dashboard/dashboard-filters';
+import { parseActivitySearch } from '../features/activities/activity-search';
 import { parseTaskSearch } from '../features/tasks/task-search';
 import { PageSkeleton } from './components/page-skeleton';
 import { RouteError } from './components/route-error';
@@ -103,6 +104,7 @@ export const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: '/activities',
+      validateSearch: parseActivitySearch,
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
         () => import('../features/activities/activities-page'),

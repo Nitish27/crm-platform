@@ -11,7 +11,7 @@ import { refreshAfterConflict, refreshCrm } from './queries';
 import { CrmDialog } from './crm-dialog';
 import { deleteRecord, recordPaths, type CrmKind } from './api';
 import { RecordCustomFields } from '../directory/record-custom-fields';
-import { RecordTimeline } from '../activities/activities-page';
+import { RecordTimeline } from '../activities/record-timeline';
 import { OwnerDialog, type Owner } from './record-owner';
 
 const listRoutes = {
@@ -159,6 +159,7 @@ export function RecordDetails({
           key={'timeline-' + record.id}
           context={context}
           record={{ kind, id: record.id }}
+          name={name}
           revision={record.revision}
         />
       )}

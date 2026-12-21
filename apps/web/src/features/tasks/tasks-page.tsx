@@ -15,7 +15,7 @@ import type { ActivityView, TaskSummary } from '@crm/contracts';
 import { currentData } from '../../app/current-data';
 import { useSearchInput } from '../../app/use-search-input';
 import { ActivityForm } from '../activities/activity-form';
-import { RemoveActivity } from '../activities/activity-item';
+import { RemoveActivity } from '../activities/remove-activity';
 import {
   CollaborationAccess,
   type CollaborationContext,

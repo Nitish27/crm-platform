@@ -14,6 +14,7 @@ import {
 import { SafeProblem } from '../common/safe-problem.js';
 import { auditRecord, requireRevision } from '../crm/crm-records.js';
 import { requireOpenLead } from '../crm/lead-lifecycle.js';
+import { authorFields } from '../activities/activity-presenter.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { DatabaseService } from '../infrastructure/database.service.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
@@ -122,6 +123,10 @@ export class DirectoryActionsService {
             requireOpenLead(row.status);
           records.push(row);
         }
+        const author =
+          input.action === 'assign'
+            ? null
+            : await authorFields(db, scope.tenant);
         let changed = 0;
         for (const row of records) {
           if (input.action === 'assign') {
@@ -148,6 +153,7 @@ export class DirectoryActionsService {
               data: {
                 organizationId,
                 ...parent,
+                ...author,
                 kind: 'TAG',
                 title: input.title,
               },

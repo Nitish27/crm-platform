@@ -60,8 +60,12 @@ test('reviews an editable summary and saves the approved text on the record time
     name: 'Activity timeline',
     exact: true,
   });
-  await timeline
-    .getByRole('button', { name: 'Summarize conversation', exact: true })
+  await page
+    .getByRole('region', { name: 'Activity', exact: true })
+    .getByRole('button', { name: 'More ways to add', exact: true })
+    .click();
+  await page
+    .getByRole('menuitem', { name: 'Summarize conversation', exact: true })
     .click();
   const composer = page.getByRole('dialog', {
     name: 'Summarize conversation',
@@ -113,5 +117,5 @@ test('reviews an editable summary and saves the approved text on the record time
       exact: true,
     }),
   ).toBeVisible();
-  await expect(timeline.getByText('1 activity', { exact: true })).toBeVisible();
+  await expect(timeline.getByRole('status')).toHaveText('1 entry');
 });

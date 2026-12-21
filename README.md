@@ -26,7 +26,9 @@ To review the interface with realistic data, run `pnpm db:seed:demo` after you v
 
 Sign-in opens [workspace home](http://localhost:5174/workspace). First-time accounts create a workspace through details and review; existing members can use the sidebar workspace menu or [workspace directory](http://localhost:5174/workspaces) to select one. Creation and switching use real membership-scoped APIs. Selection is saved in the server session. [Tenancy guide](docs/TENANCY.md).
 
-**Home** shows sales results for a chosen period, deals that need attention and your own priorities. Filter it, open the records behind a number, or select **Customize** to arrange your own layout. [Dashboard design](docs/DASHBOARD_DESIGN.md) · [Metric definitions](docs/METRIC_DEFINITIONS.md)
+**Home** is a sales dashboard with four views: Overview, Team, My work and Workspace. It shows key numbers against an earlier period, won deals against target, the forecast, the open pipeline, lead results, deals that need attention with the action that fixes each one, and your own priorities. Choose a period and filters, open the records behind any number, or select **Customize** to arrange your own layout. [Dashboard design](docs/DASHBOARD_DESIGN.md) · [Metric definitions](docs/METRIC_DEFINITIONS.md)
+
+**Tasks** is a board or a list of follow-ups, grouped by status (To do, In progress, Waiting, Done), due date or assignee, for you or everyone. Drag a card or use its **Move** button, and undo any change. Select a task to edit it in a panel beside the board, or **Add task** to plan a new one in a drawer. Filter by overdue, due today or high priority, or search. [Tasks design](docs/TASKS_DESIGN.md)
 
 Use Members to invite verified recipients, change eligible roles and remove memberships; Teams supports real team and assignment management. Owners and Admins manage eligible people. Managers can manage teams. Members and Viewers can browse people and teams. The Roles page explains fixed mappings for permitted users. [Authorization guide](docs/AUTHORIZATION.md).
 
@@ -34,7 +36,7 @@ Open **Leads**, **Contacts**, or **Companies** in a workspace. Qualify a lead, c
 
 Open **Deals** to move opportunities through the Kanban board. Configure stages in **Pipelines**. [Deals and pipelines guide](docs/DEALS_PIPELINES.md)
 
-Add tasks, notes, tags, and files from a CRM record. Browse **Activity**, or plan follow-ups on the **Tasks** board. [Activities guide](docs/ACTIVITIES.md)
+Log calls and meetings with their outcome, add notes, tasks, tags, and files from a CRM record, and follow the team's log in **Activity**. [Activities guide](docs/ACTIVITIES.md) · [Activity design](docs/ACTIVITY_DESIGN.md)
 
 Open **Directory** for cross-record search, saved views, custom fields, bulk changes, CSV workflows, and duplicate review. [Directory extensions guide](docs/DIRECTORY_EXTENSIONS.md)
 
@@ -52,7 +54,7 @@ Open a lead to generate or refresh its **AI lead score** when the workspace has 
 
 Open **Integrations → Email → Draft with AI** to generate an editable draft for a contact. Review and approve the text to queue delivery. [AI email assistant guide](docs/AI_EMAIL_ASSISTANT.md)
 
-Open a record’s **Activity timeline** to summarize a pasted conversation and save a reviewed note. [AI conversation summaries guide](docs/AI_CONVERSATION_SUMMARIES.md)
+Open **More ways to add** in a record’s **Activity** section to summarize a pasted conversation and save a reviewed note. [AI conversation summaries guide](docs/AI_CONVERSATION_SUMMARIES.md)
 
 Open a completed Calendar meeting to transcribe a clip or paste a transcript, then review and save its recap. [AI meeting intelligence guide](docs/AI_MEETING_INTELLIGENCE.md)
 
@@ -72,11 +74,19 @@ Open **Directory → Ask AI assistant** to combine workspace record lookups and 
 
 The local app running with sample workspaces. The names and numbers are not real.
 
-### Workspace home
+### Home dashboard
 
 ![Sales overview of the Brightwave Software demo workspace, with key numbers, won deals against target, a forecast, deals that need attention and the member's priorities](docs/screenshots/workspace-home.png)
 
 ![Team performance in dark mode, with a table of results for each member above the won deals chart](docs/screenshots/workspace-home-team.png)
+
+### Tasks
+
+![Tasks board grouped by status, with To do, In progress, Waiting and Done columns. Cards show the record, deal value, how late each task is and its priority](docs/screenshots/tasks-board.png)
+
+![The same tasks in dark mode, grouped by due date into Overdue, Today, Next 7 days and Later](docs/screenshots/tasks-board-due-dark.png)
+
+![The Add task drawer beside the board, with title, record, status, priority, due date, assignee and details, and fixed Add task and Cancel buttons](docs/screenshots/tasks-add.png)
 
 ### Teams
 
@@ -130,6 +140,7 @@ Use [Profile](http://localhost:5174/settings/profile), [Preferences](http://loca
 - [Product](docs/PRODUCT.md) · [Roadmap](docs/ROADMAP.md) · [Progress](docs/PROGRESS.md)
 - [Design system](docs/DESIGN_SYSTEM.md) · [Database](docs/DATABASE.md) · [Security](docs/SECURITY.md)
 - [Dashboard design](docs/DASHBOARD_DESIGN.md) · [Dashboard architecture](docs/DASHBOARD_ARCHITECTURE.md) · [Metric definitions](docs/METRIC_DEFINITIONS.md)
+- [Tasks design](docs/TASKS_DESIGN.md) · [Activities](docs/ACTIVITIES.md) · [Activity design](docs/ACTIVITY_DESIGN.md)
 - [Foundation decision](docs/adr/0001-foundation.md) · [Shell decision](docs/adr/0002-application-shell.md) · [Authentication decision](docs/adr/0003-authentication.md)
 - [Settings/audit decision](docs/adr/0006-settings-audit.md) · [Settings/audit guide](docs/SETTINGS_AUDIT.md) · [Milestone 1.6 handoff](.planning/plans/01-06-SUMMARY.md)
 - [Tenancy decision](docs/adr/0004-tenancy-onboarding.md) · [Authorization decision](docs/adr/0005-authorization-collaboration.md) · [Milestone 1.5 handoff](.planning/plans/01-05-SUMMARY.md)

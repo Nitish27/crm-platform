@@ -73,6 +73,17 @@ const mailbox = (first: string, last: string) =>
     .replace(/[^a-z.]/gi, '')
     .toLowerCase();
 
+/** An outcome by position, and a summary written for it. */
+function pickLog<Outcome extends string>(
+  order: readonly Outcome[],
+  logs: Record<Outcome, [title: string, body: string][]>,
+  index: number,
+) {
+  const outcome = at(order, index);
+  const [title, body] = at(logs[outcome], index);
+  return { outcome, title, body };
+}
+
 export async function removeDemoWorkspace(tx: Tx) {
   const marker = await tx.organizationCreation.findFirst({
     where: { requestKey: DEMO_REQUEST_KEY },
@@ -185,6 +196,17 @@ async function build(
     });
   const owner = await addMember(ownerUserId, 'OWNER', createdAt);
   const members = [owner];
+  const names = new Map([
+    [
+      owner.id,
+      (
+        await tx.user.findUniqueOrThrow({
+          where: { id: ownerUserId },
+          select: { name: true },
+        })
+      ).name,
+    ],
+  ]);
   for (const [index, { name, role }] of content.TEAMMATES.entries()) {
     const email = `${mailbox(name.replace(' ', '.'), '')}@${content.DEMO_DOMAIN}`;
     const user = await tx.user.upsert({
@@ -192,7 +214,9 @@ async function build(
       update: {},
       create: { email, name, passwordHash, emailVerifiedAt: createdAt },
     });
-    members.push(await addMember(user.id, role, ago(230 - index * 18)));
+    const member = await addMember(user.id, role, ago(230 - index * 18));
+    members.push(member);
+    names.set(member.id, name);
   }
   // The Viewer is last and never owns work.
   const sellers = members.slice(0, -1);
@@ -588,29 +612,45 @@ async function build(
 
   // Notes, tasks, tags and files
   const activities: Prisma.RecordActivityCreateManyInput[] = [];
+  // Authors follow the record's owner, else a seller by position, so the
+  // random run that shapes everything else stays the same.
+  const author = (
+    record: { ownerMembershipId?: string | null },
+    index: number,
+  ) => {
+    const id = record.ownerMembershipId ?? at(sellers, index).id;
+    return { authorMembershipId: id, authorName: names.get(id)! };
+  };
   const addActivity = (
     key: ParentKey,
-    record: { id: string; createdAt: Date },
+    record: { id: string; createdAt: Date; ownerMembershipId?: string | null },
     data: Pick<Prisma.RecordActivityCreateManyInput, 'kind' | 'title'> &
       Partial<Prisma.RecordActivityCreateManyInput>,
   ) => {
     const created = random.between(record.createdAt, now);
-    activities.push({
+    const row: Prisma.RecordActivityCreateManyInput = {
       id: randomUUID(),
       organizationId,
       [key]: record.id,
       createdAt: created,
       updatedAt: created,
+      ...author(record, activities.length),
       ...data,
-    });
+    };
+    activities.push({ ...row, occurredAt: row.createdAt! });
   };
-  const addNote = (key: ParentKey, record: { id: string; createdAt: Date }) => {
+  type Parent = {
+    id: string;
+    createdAt: Date;
+    ownerMembershipId?: string | null;
+  };
+  const addNote = (key: ParentKey, record: Parent) => {
     const [title, body] = random.pick(content.NOTES);
     addActivity(key, record, { kind: 'NOTE', title, body });
   };
   const addTask = (
     key: ParentKey,
-    record: { id: string; createdAt: Date },
+    record: Parent,
     assigneeMembershipId: string | null,
     dueDate: Date | null,
     completedAt: Date | null = null,
@@ -631,7 +671,7 @@ async function build(
         updatedAt: completedAt,
       }),
     });
-  const groups: [ParentKey, { id: string; createdAt: Date }[]][] = [
+  const groups: [ParentKey, Parent[]][] = [
     ['leadId', leads],
     ['contactId', contacts],
     ['companyId', companies],
@@ -677,6 +717,52 @@ async function build(
   // One busy record shows a long timeline.
   const busy = at(mine, 0);
   for (let count = 0; count < 12; count++) addNote('dealId', busy);
+  // Calls and meetings over the last two weeks, placed by position only.
+  const parents: [ParentKey, Parent[]][] = [
+    ['dealId', [busy, ...mine.slice(1), ...openDeals]],
+    ['contactId', contacts],
+    ['leadId', leads],
+    ['companyId', companies],
+  ];
+  for (let index = 0; index < 36; index++) {
+    const meeting = index % 3 === 2;
+    const [key, records] = at(parents, index);
+    const record = at(records, index * 7);
+    const occurredAt = new Date(
+      now.getTime() - (index % 14) * DAY - (1 + ((index * 5) % 9)) * HOUR,
+    );
+    const { outcome, title, body } = meeting
+      ? pickLog(content.MEETING_OUTCOME_ORDER, content.MEETING_LOGS, index)
+      : pickLog(content.CALL_OUTCOME_ORDER, content.CALL_LOGS, index);
+    // Every fifth one was logged 40 minutes after it ended.
+    const createdAt = new Date(
+      occurredAt.getTime() + (index % 5 === 0 ? 40 * 60_000 : 0),
+    );
+    const spoke = outcome === 'CONNECTED' || outcome === 'HELD';
+    activities.push({
+      id: randomUUID(),
+      organizationId,
+      [key]: record.id,
+      ...author(record, index),
+      kind: meeting ? 'MEETING' : 'CALL',
+      title,
+      body,
+      outcome,
+      direction: meeting ? null : index % 4 === 3 ? 'INBOUND' : 'OUTBOUND',
+      durationMinutes: meeting
+        ? spoke
+          ? at([30, 45, 60], index)
+          : null
+        : spoke
+          ? 4 + ((index * 7) % 35)
+          : outcome === 'LEFT_VOICEMAIL'
+            ? 1
+            : null,
+      occurredAt,
+      createdAt,
+      updatedAt: createdAt,
+    });
+  }
   await tx.recordActivity.createMany({ data: activities });
   for (const [index, [title, text]] of content.FILES.entries()) {
     const bytes = new TextEncoder().encode(text);
@@ -688,7 +774,9 @@ async function build(
           : { dealId: busy.id }),
         kind: 'FILE',
         title,
+        ...author(index % 2 ? at(companies, index) : busy, index),
         createdAt: ago(index + 1),
+        occurredAt: ago(index + 1),
         file: { create: { size: bytes.length, content: bytes } },
       },
     });

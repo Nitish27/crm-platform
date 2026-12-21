@@ -220,6 +220,7 @@ export class WorkflowRunner implements OnModuleInit, OnModuleDestroy {
             organizationId,
             ...(lead ? { leadId: recordId } : { dealId: recordId }),
             kind: 'TASK',
+            source: 'AUTOMATION',
             title: action.title,
             assigneeMembershipId: assignee,
             dueDate,
