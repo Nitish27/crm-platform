@@ -1,6 +1,6 @@
 # AI conversation summaries
 
-Open a lead, contact, company, or deal in an enabled workspace. In the **Activity timeline**, choose **Summarize conversation**, paste a text conversation, and select **Generate summary**. Review the recap, key points, and action items. Edit the note title or text and select **Save summary note** to add it to the timeline. Action items are recorded as note text.
+Open a lead, contact, company, or deal in an enabled workspace. In its **Activity** section, open **More ways to add** and choose **Summarize conversation**, paste a text conversation, and select **Generate summary**. Review the recap, key points, and action items. Edit the note title or text and select **Save summary note** to add it to the timeline. Action items are recorded as note text.
 
 The model receives the pasted text. Paste only material you can share with the configured provider. The CRM keeps the source and editable draft in the open dialog. Saving writes only the approved note. If the record changes while you are drafting, generate a fresh summary for the current record.
 

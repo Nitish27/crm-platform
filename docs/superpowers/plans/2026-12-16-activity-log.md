@@ -35,9 +35,11 @@
 ### Task 1: Contracts
 
 **Files:**
+
 - Modify: `packages/contracts/src/activities.ts`
 
 **Interfaces:**
+
 - Produces:
   - `activityKindSchema` = `NOTE | TASK | TAG | FILE | CALL | MEETING`; `ACTIVITY_LABELS` adds `CALL: 'Call'`, `MEETING: 'Meeting'`.
   - `CALL_OUTCOMES`, `MEETING_OUTCOMES` (readonly tuples), `activityOutcomeSchema`, `ACTIVITY_OUTCOME_LABELS`, `callDirectionSchema` (`OUTBOUND | INBOUND`), `CALL_DIRECTION_LABELS`, `activitySourceSchema` (`MEMBER | AUTOMATION`), `MAX_ACTIVITY_COUNT = 1000`.
@@ -54,10 +56,12 @@
 ### Task 2: Database
 
 **Files:**
+
 - Modify: `apps/api/prisma/schema.prisma`
 - Create: `apps/api/prisma/migrations/202612160001_activity_log/migration.sql`
 
 **Interfaces:**
+
 - Produces Prisma fields on `RecordActivity`: `authorMembershipId String? @db.Uuid` (compound FK to membership, `onDelete: NoAction`), `authorName String? @db.VarChar(100)`, `source ActivitySource @default(MEMBER)`, `occurredAt DateTime @default(now()) @db.Timestamptz(3)`, `outcome ActivityOutcome?`, `direction CallDirection?`, `durationMinutes Int?`, `pinnedAt DateTime? @db.Timestamptz(3)`. Enums `ActivitySource`, `ActivityOutcome`, `CallDirection`; kinds `CALL`, `MEETING`.
 - Indexes: `(organizationId, occurredAt, id)`, `(organizationId, authorMembershipId, occurredAt)`, and per parent `(organizationId, xId, occurredAt, id)` replacing the four `createdAt` parent indexes.
 
@@ -69,12 +73,14 @@
 ### Task 3: API
 
 **Files:**
+
 - Modify: `apps/api/src/activities/activity-presenter.ts`, `activities.service.ts`, `activities.repository.ts`, `activities.controller.ts`, `conversation-summaries.service.ts`, `activity-scope.ts`
 - Create: `apps/api/src/activities/activity-filters.ts` (non-task filters and roll-up)
 - Modify: `apps/api/src/workflows/workflow-runner.ts` (source AUTOMATION), `apps/api/src/directory/directory-actions.service.ts` (author on bulk tags), `apps/api/src/collaboration/members.service.ts` (clear author link on removal)
 - Test: `apps/api/test/activity-log.integration.spec.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1 schemas, Task 2 fields.
 - Produces: `GET /organizations/{id}/activities/counts` → `activityCountsSchema`; list accepts the new filters; `sort=newest` orders by `occurredAt desc, id desc`.
 - `authorFields(tx, tenant): Promise<{ authorMembershipId: string; authorName: string }>` in `activity-presenter.ts`, used by every member-created activity.
@@ -97,10 +103,12 @@
 ### Task 4: Web foundations
 
 **Files:**
+
 - Create: `apps/web/src/features/activities/activity-time.ts` (+ `.spec.ts`), `activity-text.ts` (+ `.spec.ts`), `activity-search.ts` (+ `.spec.ts`)
 - Modify: `apps/web/src/features/activities/api.ts`, `apps/web/src/app/router.tsx` (`validateSearch: parseActivitySearch`)
 
 **Interfaces:**
+
 - `zonedDay(iso: string, timeZone: string): string` (YYYY-MM-DD); `startOfZonedDay(day: string, timeZone: string): string` (ISO); `zonedInputToIso(local: 'YYYY-MM-DDTHH:mm', timeZone): string`; `isoToZonedInput(iso, timeZone): string`; `periodRange(period: 'today'|'7d'|'30d', now: Date, timeZone): { from: string }`.
 - `activitySentence(a: ActivityView): string` verbs: "logged a call", "logged a meeting", "added a note", "uploaded a file", "added a tag", "created a task", "completed a task"; `outcomeTone(outcome): BadgeTone` (CONNECTED/HELD success; LEFT_VOICEMAIL/RESCHEDULED warning; NO_SHOW/CANCELLED/WRONG_NUMBER error; NO_ANSWER/BUSY neutral); `countText(n, locale)` → "1,000+" above 1,000; `loggedLater(a)` true when createdAt − occurredAt > 60 s.
 - `ActivitySearch = { type?, people?: 'me'|'automation'|uuid, record?: kind, period?: 'today'|'7d'|'30d', outcome?, view?: 'compact'|'detailed', activity?: uuid }`; `parseActivitySearch(search)`.
@@ -112,12 +120,14 @@
 ### Task 5: Activity page
 
 **Files:**
+
 - Create: `activity-feed.tsx` (day groups, Load more), `activity-row.tsx` (compact + detailed, hover actions), `activity-panel.tsx` (details sheet), `log-activity-drawer.tsx` (Call/Meeting/Note/File, edit mode, follow-up), `activity-filters.tsx` (chips, people, record, period, outcome menus, view switch), `remove-activity.tsx` (moved `RemoveActivity`)
 - Modify: `activities-page.tsx` (page only), `activities.css` (rewrite), `apps/web/src/features/tasks/tasks-page.tsx` (import path of `RemoveActivity`), `apps/web/src/features/dashboard/workspace-widgets.tsx` (use occurredAt)
 - Delete: `activity-item.tsx`, `activity-file-dialog.tsx`, `task-assignee-dialog.tsx`
 - Test: `apps/web/src/features/activities/activities-page.spec.tsx`
 
 **Interfaces:**
+
 - Consumes: Task 4.
 - `ActivityFeed({ context, filters, view, record?, onOpen })`, `LogActivityDrawer({ context, kind, record?, activity?, returnFocus, close })`, `ActivityPanel({ context, id, close, onEdit })`.
 
@@ -129,6 +139,7 @@
 ### Task 6: Record timeline
 
 **Files:**
+
 - Create: `apps/web/src/features/activities/record-timeline.tsx` (moved out of `activities-page.tsx`)
 - Modify: `apps/web/src/features/crm/record-details.tsx` (import)
 

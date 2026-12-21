@@ -11,7 +11,7 @@ Choose a dataset and a rolling 7-, 30-, or 90-day UTC period. Preview the data, 
 | Lead sources       | Leads created in the period, grouped by recorded source. The first 100 sources are ranked by lead count.                                                                           |
 | Lead conversion    | Current statuses of leads created in the period, including converted leads.                                                                                                        |
 | Team deal outcomes | Currently won or lost deals with a recorded close date in the period, grouped by the current owner’s team memberships. A deal with an owner in multiple teams counts in each team. |
-| Workspace activity | Notes, tasks, tags, and attachments created in the period.                                                                                                                         |
+| Workspace activity | Calls, meetings, notes, tasks, tags, and files logged in the period, one row per type.                                                                                             |
 
 Daily and weekly schedules generate the latest snapshot at midnight UTC on their scheduled days. Snapshots are available in **Latest snapshot**. The scheduler checks the saving member’s current grants before every run. If those grants lapse, an authorized manager can save the report again to resume scheduling. The API generates one current snapshot when it catches up after downtime.
 

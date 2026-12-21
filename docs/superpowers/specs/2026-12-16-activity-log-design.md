@@ -27,6 +27,7 @@ Activity was a flat list of cards. It could not say who did something or when it
   - A **Log activity** drawer for a call, meeting, note or file.
 
   The address keeps everything except the search text. Counts stop at 1,000 and then read "1,000+".
+
 - **Record pages** open in Detailed view. Below the record's fields they show, in order:
   - A composer.
   - "Up next": the record's open tasks.
@@ -34,6 +35,7 @@ Activity was a flat list of cards. It could not say who did something or when it
   - Type chips and the history.
 
   A company's history includes its contacts' and deals' activity, and a contact's includes its deals', with a switch to show only the record itself. Entries from a related record say which record they came from.
+
 - **Tasks appear as events** (created, completed) and open in Tasks. They are never managed twice.
 - **Days and periods use the person's time zone**, the one their dates are already shown in.
 - **Phone:** below 680 px, filters move behind a Filters button. The page never scrolls sideways.

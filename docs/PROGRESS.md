@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-15 (Asia/Kolkata).
+Updated 2026-12-21 (Asia/Kolkata).
 
 ## Current state
 
@@ -23,6 +23,44 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Activity log
+
+On `feat/activity-log`, based on `feat/app-shell`. Activity is now the team's log of what happened with customers. See [Activity design](ACTIVITY_DESIGN.md) and [Activities](ACTIVITIES.md).
+
+- Calls and meetings can be logged with an outcome, a direction for calls and an optional length. Logging one can add a follow-up task in the same transaction.
+- Every activity stores its author, a copy of the author's name, its source (a member or an automation) and when it happened. Other members' names follow the `members.read` grant. A removed member's entries keep the name. Existing activities take their author from the audit history.
+- A record has at most one pinned note.
+- **Activity** groups entries by day in the person's time zone. It has type chips with counts, People, Record, When and Outcome filters, Compact and Detailed views, a details panel and a **Log activity** drawer. The address keeps the filters.
+- Record pages show a composer, Up next, the pinned note and the history. Companies and contacts include their related records' activity, with a switch to leave it out.
+- The API gains list filters, `activities/counts`, calls and meetings on create and update, and note pinning. One additive migration, `202612160001_activity_log`, has been applied to the local test database only. **The development database still needs `pnpm db:migrate`.** Until then its activity requests fail, because the development API already runs the new client.
+- The demo seeder adds 36 calls and meetings by named teammates over 14 days.
+- No package was added.
+
+From 2026-12-16 to 2026-12-21 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                                               |
+| ----------------------- | -------------------------------------------------------------------- |
+| `pnpm lint`             | Passed                                                               |
+| `pnpm format:check`     | Passed, after formatting this branch's plan and design notes         |
+| `pnpm typecheck`        | Passed                                                               |
+| `pnpm test`             | Passed: 52 API and 127 web                                           |
+| `pnpm test:integration` | Passed on the fourth full run: 221, with 10 for the activity log     |
+| `pnpm build`            | Passed                                                               |
+| Browser suite           | Passed: 197 desktop and mobile cases, and 1 skipped (touch dragging) |
+
+The browser suite ran from a temporary copy of the configuration on ports 4400 and 5400, because development servers were using the usual ones. `pnpm test:e2e` itself and `pnpm test:e2e:preview` were not run.
+
+Three earlier full integration runs failed. The first overlapped with a screenshot server of this work, still running against the test database, and its demo workspace. With the server stopped and its data removed, the second failed 3 tests and the third failed 1, all on five-second timeouts in setup or in the collaboration, workflow and demo workspace suites. Those runs took 35 and 8 minutes, against under 3 for the run that passed. Each failing suite passed when run alone: collaboration 22, workflows 10 and demo workspace 5. No code changed between the failed runs and the passing one.
+
+Failures found and fixed on the way:
+
+- The log drawer sent its record with a name, which the strict request schema rejected. A web test caught it before any browser run.
+- The log drawer focused the type switch in its header instead of its first field, which the old note dialog had focused. A test covers it.
+- On phones, the one-line type chips stretched a record's activity section to 557 px at a 320 px width. Mobile Chrome then zoomed out, and the drawer's scrolling body covered its buttons. The browser reflow check caught it.
+- In Detailed view, a row's hover actions covered the "logged" time beneath it.
+
+Not verified: Safari, Firefox, real phones, screen readers by hand, the production-preview browser suite, and the migration on the development database.
 
 ## Tasks board
 
