@@ -18,6 +18,7 @@ import { LeadScoringService } from './lead-scoring.service.js';
 import { LeadsService } from './leads.service.js';
 import { LeadSettingsController } from './lead-settings.controller.js';
 import { LeadSettingsService } from './lead-settings.service.js';
+import { LeadReopenRunner } from './lead-reopen.runner.js';
 import { RecordAssignmentController } from './record-assignment.controller.js';
 import { RecordAssignmentService } from './record-assignment.service.js';
 
@@ -71,6 +72,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     LeadsService,
     LeadScoringService,
     LeadSettingsService,
+    LeadReopenRunner,
     RecordAssignmentService,
     DealsRepository,
     DealsService,

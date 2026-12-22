@@ -1,4 +1,5 @@
 import { SettingsFixture } from './settings-fixture.js';
+import { LeadReopenRunner } from '../src/crm/lead-reopen.runner.js';
 
 describe('leads inbox', () => {
   const f = new SettingsFixture();
@@ -837,5 +838,146 @@ describe('leads inbox', () => {
       '/api/v1/' + f.path(`leads/${record.id}/history`, f.organizations[1]!),
     );
     expect(other.status).toBe(404);
+  });
+
+  async function disqualify(
+    record: { id: string; revision: number },
+    reopenOn: string | null,
+    index = 0,
+    organizationId = f.organizations[0]!,
+  ) {
+    const noResponse = await reason('No response', organizationId);
+    const response = await f.mutate(
+      index,
+      f.path('leads/' + record.id, organizationId),
+      {
+        revision: record.revision,
+        status: 'DISQUALIFIED',
+        disqualification: { reasonId: noResponse.id, reopenOn },
+      },
+    );
+    expect(response.status).toBe(200);
+    return response.body.lead as { id: string; revision: number };
+  }
+  const reopenRunner = () => f.app.get(LeadReopenRunner);
+  const tasksFor = (leadId: string) =>
+    f.db.recordActivity.findMany({ where: { leadId, kind: 'TASK' } });
+
+  it('reopens due leads with a task for the owner', async () => {
+    const record = await disqualify(await lead(), day(0));
+    await reopenRunner().flush();
+    expect(await leadRow(record.id)).toMatchObject({
+      status: 'NEW',
+      reopenCount: 1,
+      reopenOn: null,
+      disqualifyReasonId: null,
+      ownerMembershipId: f.memberships[0],
+    });
+    const change = await f.db.leadStatusChange.findFirstOrThrow({
+      where: { leadId: record.id, cause: 'REOPEN' },
+    });
+    expect(change).toMatchObject({
+      fromStatus: 'DISQUALIFIED',
+      toStatus: 'NEW',
+      actorMembershipId: f.memberships[0],
+    });
+    const tasks = await tasksFor(record.id);
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({
+      title: 'Reconnect with Morgan Lee',
+      source: 'AUTOMATION',
+      completedAt: null,
+      assigneeMembershipId: f.memberships[0],
+    });
+    expect(tasks[0]!.dueDate?.toISOString().slice(0, 10)).toBe(day(0));
+  });
+
+  it("reopens on the workspace's local date", async () => {
+    await f.db.organizationSetting.update({
+      where: { organizationId: f.organizations[0]! },
+      data: { timeZone: 'Asia/Kolkata' },
+    });
+    const now = new Date(day(0) + 'T20:00:00.000Z');
+    const record = await lead();
+    await f.db.lead.update({
+      where: { id: record.id },
+      data: {
+        status: 'DISQUALIFIED',
+        disqualifyReasonId: (await reason('No response')).id,
+        reopenOn: new Date(day(1) + 'T00:00:00.000Z'),
+      },
+    });
+    await reopenRunner().flush(new Date(day(0) + 'T10:00:00.000Z'));
+    expect((await leadRow(record.id)).status).toBe('DISQUALIFIED');
+    await reopenRunner().flush(now);
+    expect((await leadRow(record.id)).status).toBe('NEW');
+    const [reconnect] = await tasksFor(record.id);
+    expect(reconnect!.dueDate?.toISOString().slice(0, 10)).toBe(day(1));
+  });
+
+  it('leaves leads that changed or are not due', async () => {
+    const later = await disqualify(await lead(), day(1));
+    const reopened = await disqualify(await lead(), day(0));
+    expect(
+      (
+        await f.mutate(0, f.path('leads/' + reopened.id), {
+          revision: reopened.revision,
+          status: 'NEW',
+        })
+      ).status,
+    ).toBe(200);
+    const suspended = await disqualify(
+      await lead(2, {}, f.organizations[1]!),
+      day(0),
+      2,
+      f.organizations[1]!,
+    );
+    await f.db.organization.update({
+      where: { id: f.organizations[1]! },
+      data: { suspendedAt: new Date() },
+    });
+    await reopenRunner().flush();
+    expect(await leadRow(later.id)).toMatchObject({
+      status: 'DISQUALIFIED',
+      reopenCount: 0,
+    });
+    expect(await leadRow(reopened.id)).toMatchObject({
+      status: 'NEW',
+      reopenCount: 0,
+    });
+    expect(await tasksFor(reopened.id)).toEqual([]);
+    expect((await leadRow(suspended.id)).status).toBe('DISQUALIFIED');
+    expect(await tasksFor(suspended.id)).toEqual([]);
+    await f.db.organization.update({
+      where: { id: f.organizations[1]! },
+      data: { suspendedAt: null },
+    });
+  });
+
+  it('asks the owner to decide on the third reopen', async () => {
+    const record = await disqualify(await lead(), day(0));
+    await f.db.lead.update({
+      where: { id: record.id },
+      data: { reopenCount: 2 },
+    });
+    await reopenRunner().flush();
+    expect(await leadRow(record.id)).toMatchObject({
+      status: 'DISQUALIFIED',
+      reopenOn: null,
+      reopenCount: 2,
+      revision: record.revision,
+    });
+    const tasks = await tasksFor(record.id);
+    expect(tasks.map((task) => task.title)).toEqual([
+      'Decide whether to keep Morgan Lee',
+    ]);
+  });
+
+  it('does not reopen twice', async () => {
+    const record = await disqualify(await lead(), day(0));
+    await reopenRunner().flush();
+    expect(await reopenRunner().flush()).toBe(0);
+    expect(await tasksFor(record.id)).toHaveLength(1);
+    expect((await leadRow(record.id)).reopenCount).toBe(1);
   });
 });
