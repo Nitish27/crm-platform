@@ -295,4 +295,118 @@ describe('leads inbox', () => {
       cause: 'CREATED',
     });
   });
+
+  const minutesAgo = (minutes: number) =>
+    new Date(Date.now() - minutes * 60_000).toISOString();
+  async function logCall(
+    index: number,
+    leadId: string,
+    outcome: string,
+    occurredAt = minutesAgo(1),
+  ) {
+    const response = await f.mutate(
+      index,
+      f.path('activities'),
+      {
+        kind: 'CALL',
+        record: { kind: 'lead', id: leadId },
+        title: 'Intro call',
+        occurredAt,
+        outcome,
+        direction: 'OUTBOUND',
+      },
+      'post',
+    );
+    expect(response.status).toBe(201);
+    return response.body.activity as { id: string; revision: number };
+  }
+  const leadRow = (id: string) =>
+    f.db.lead.findUniqueOrThrow({ where: { id } });
+
+  it('advances a lead from logged calls', async () => {
+    const record = await lead();
+    const call = await logCall(0, record.id, 'NO_ANSWER');
+    expect(await leadRow(record.id)).toMatchObject({
+      status: 'ATTEMPTING',
+      revision: 1,
+    });
+    const change = await f.db.leadStatusChange.findFirstOrThrow({
+      where: { leadId: record.id, cause: 'ACTIVITY' },
+    });
+    expect(change).toMatchObject({
+      fromStatus: 'NEW',
+      toStatus: 'ATTEMPTING',
+      activityId: call.id,
+      actorMembershipId: f.memberships[0],
+    });
+    const edited = await f.mutate(0, f.path('activities/' + call.id), {
+      kind: 'CALL',
+      revision: call.revision,
+      outcome: 'CONNECTED',
+    });
+    expect(edited.status).toBe(200);
+    expect(await leadRow(record.id)).toMatchObject({
+      status: 'CONNECTED',
+      revision: 2,
+    });
+    await logCall(0, record.id, 'NO_ANSWER');
+    expect(await leadRow(record.id)).toMatchObject({
+      status: 'CONNECTED',
+      revision: 2,
+    });
+  });
+
+  it('leaves the status to members without lead updates', async () => {
+    await f.db.rolePermission.deleteMany({
+      where: {
+        roleId: f.roles.get('MEMBER')!,
+        permission: { key: 'leads.update' },
+      },
+    });
+    const record = await lead();
+    await logCall(1, record.id, 'CONNECTED');
+    const row = await leadRow(record.id);
+    expect(row).toMatchObject({ status: 'NEW', revision: 0 });
+    expect(row.firstTouchAt).not.toBeNull();
+  });
+
+  it('never dates first touch before the lead', async () => {
+    const record = await lead();
+    await logCall(0, record.id, 'CONNECTED', minutesAgo(24 * 60));
+    const row = await leadRow(record.id);
+    expect(row.firstTouchAt?.toISOString()).toBe(row.createdAt.toISOString());
+  });
+
+  it('recomputes first touch when a call is deleted', async () => {
+    const record = await lead();
+    await f.db.lead.update({
+      where: { id: record.id },
+      data: { createdAt: new Date(minutesAgo(24 * 60)) },
+    });
+    const earlier = await logCall(0, record.id, 'NO_ANSWER', minutesAgo(180));
+    const later = await logCall(0, record.id, 'NO_ANSWER', minutesAgo(60));
+    const occurred = async (activity: { id: string }) =>
+      (
+        await f.db.recordActivity.findUniqueOrThrow({
+          where: { id: activity.id },
+        })
+      ).occurredAt.toISOString();
+    expect((await leadRow(record.id)).firstTouchAt?.toISOString()).toBe(
+      await occurred(earlier),
+    );
+    const remove = (activity: { id: string; revision: number }) =>
+      f.mutate(
+        0,
+        f.path('activities/' + activity.id),
+        { revision: activity.revision },
+        'delete',
+      );
+    const laterAt = await occurred(later);
+    expect((await remove(earlier)).status).toBe(200);
+    expect((await leadRow(record.id)).firstTouchAt?.toISOString()).toBe(
+      laterAt,
+    );
+    expect((await remove(later)).status).toBe(200);
+    expect((await leadRow(record.id)).firstTouchAt).toBeNull();
+  });
 });

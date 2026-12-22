@@ -33,6 +33,7 @@ import {
   requireActivityParent,
 } from './activity-scope.js';
 import { attachmentContent } from './attachment-content.js';
+import { applyActivityToLead, refreshLeadTouch } from '../crm/lead-touch.js';
 
 const MAX_WORKSPACE_ATTACHMENT_BYTES = 64 * MAX_ATTACHMENT_BYTES;
 const date = (value: string | null) =>
@@ -146,6 +147,9 @@ export class ActivitiesService {
         include: activityDisplay,
       });
       await auditRecord(tx, scope, 'activity.created', row.id);
+      await applyActivityToLead(tx, this.authorization, scope, row, {
+        move: true,
+      });
       if (
         (input.kind === 'CALL' || input.kind === 'MEETING') &&
         input.followUp
@@ -307,6 +311,13 @@ export class ActivitiesService {
           : 'activity.updated',
         id,
       );
+      if (
+        occurredAt.getTime() !== current.occurredAt.getTime() ||
+        outcome !== current.outcome
+      )
+        await applyActivityToLead(tx, this.authorization, scope, row, {
+          move: outcome !== current.outcome,
+        });
       return activityResult(tx, scope.tenant, row);
     });
   }
@@ -316,7 +327,7 @@ export class ActivitiesService {
       await this.authorization.require(scope.tenant, 'activities.read', tx);
       const current = await tx.recordActivity.findFirst({
         where: { ...activityScope(scope.tenant), id },
-        select: { revision: true },
+        select: { revision: true, leadId: true },
       });
       if (!current) throw new NotFoundException();
       requireRevision(current, revision);
@@ -329,6 +340,8 @@ export class ActivitiesService {
         },
       });
       await auditRecord(tx, scope, 'activity.deleted', id);
+      if (current.leadId)
+        await refreshLeadTouch(tx, scope.tenant.organizationId, current.leadId);
       return { ok: true as const };
     });
   }
