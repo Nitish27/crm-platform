@@ -361,7 +361,7 @@ describe('dashboard analytics', () => {
     const open = await contact();
     const none = await contact();
     await lead('NEW');
-    await lead('WORKING', { source: ' website ' });
+    await lead('ATTEMPTING', { source: ' website ' });
     await lead('DISQUALIFIED', { source: '' });
     await lead('QUALIFIED');
     await lead('CONVERTED', { convertedContactId: won });

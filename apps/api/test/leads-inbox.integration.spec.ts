@@ -980,4 +980,36 @@ describe('leads inbox', () => {
     expect(await tasksFor(record.id)).toHaveLength(1);
     expect((await leadRow(record.id)).reopenCount).toBe(1);
   });
+
+  it('keeps the author name on status history after removal', async () => {
+    const record = await lead(1);
+    await f.mutate(1, f.path('leads/' + record.id), {
+      revision: 0,
+      status: 'ATTEMPTING',
+    });
+    const removed = await f.mutate(
+      0,
+      f.path('members/' + f.memberships[1]),
+      {},
+      'delete',
+    );
+    expect(removed.status).toBe(200);
+    const changes = await f.db.leadStatusChange.findMany({
+      where: { leadId: record.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(
+      changes.map((change) => [change.actorMembershipId, change.actorName]),
+    ).toEqual([
+      [null, 'Settings tester'],
+      [null, 'Settings tester'],
+    ]);
+    const history = await (
+      await f.agent()
+    ).get('/api/v1/' + f.path(`leads/${record.id}/history`));
+    expect(history.body.changes[0]).toMatchObject({
+      to: 'ATTEMPTING',
+      actorName: 'Settings tester',
+    });
+  });
 });

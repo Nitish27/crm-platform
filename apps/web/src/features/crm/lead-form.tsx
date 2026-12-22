@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   editableLeadStatusSchema,
+  isOpenLeadStatus,
   LEAD_STATUS_LABELS,
   leadInputSchema,
   type LeadInput,
@@ -54,7 +55,7 @@ export function LeadForm({
       title: lead?.title ?? '',
       companyName: lead?.companyName ?? '',
       source: lead?.source ?? '',
-      status: lead && lead.status !== 'CONVERTED' ? lead.status : 'NEW',
+      status: lead && isOpenLeadStatus(lead.status) ? lead.status : 'NEW',
     },
   });
   const action = useMutation({

@@ -32,7 +32,11 @@ for (const args of [
     jest,
     '--config',
     'test/jest-integration.config.mjs',
-    '--runInBand',
+    // One worker keeps suites sequential against the shared test database.
+    // Each suite's module graph stays on the heap under VM modules, so the
+    // worker is replaced once it grows past the limit.
+    '--maxWorkers=1',
+    '--workerIdleMemoryLimit=1GB',
   ],
 ]) {
   const result = spawnSync(process.execPath, args, { env, stdio: 'inherit' });

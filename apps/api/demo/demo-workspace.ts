@@ -18,6 +18,7 @@ import { createDefaultRoles } from '../src/authorization/default-roles.js';
 import { newTrialEnd } from '../src/billing/entitlements.js';
 import { estimateLeadScore } from '../src/crm/lead-score-model.js';
 import { createStarterPipeline } from '../src/crm/pipeline-defaults.js';
+import { createDefaultLeadSettings } from '../src/crm/lead-settings-defaults.js';
 import type { Prisma, PrismaClient } from '../src/generated/prisma/client.js';
 import { computeReport } from '../src/reporting/report-data.js';
 import { nextReportAt } from '../src/reporting/reporting.service.js';
@@ -179,6 +180,31 @@ async function build(
     },
   });
   const roles = await createDefaultRoles(tx, organizationId);
+  await createDefaultLeadSettings(tx, organizationId);
+  // The demo's own sources join the defaults, as the migration adds sources in use.
+  const listed = new Set(
+    (await tx.leadSource.findMany({ where: { organizationId } })).map(
+      (source) => source.name.toLowerCase(),
+    ),
+  );
+  await tx.leadSource.createMany({
+    data: content.LEAD_SOURCES.filter(
+      (name) => !listed.has(name.toLowerCase()),
+    ).map((name, index) => ({
+      organizationId,
+      name,
+      position: listed.size + index,
+    })),
+  });
+  const reasons = await tx.leadDisqualifyReason.findMany({
+    where: { organizationId },
+    orderBy: { position: 'asc' },
+  });
+  const reasonNamed = (name: string) => {
+    const reason = reasons.find((entry) => entry.name === name);
+    if (!reason) throw new Error(`The ${name} reason is missing`);
+    return reason;
+  };
   const roleId = (key: string) => {
     const role = roles.find((entry) => entry.key === key);
     if (!role) throw new Error(`The ${key} role is missing`);
@@ -416,7 +442,8 @@ async function build(
   // Leads
   const statuses: [LeadStatus, number][] = [
     ['NEW', 22],
-    ['WORKING', 18],
+    ['ATTEMPTING', 10],
+    ['CONNECTED', 8],
     ['QUALIFIED', 10],
     ['DISQUALIFIED', 12],
     ['CONVERTED', 18],
@@ -438,6 +465,16 @@ async function build(
         directoryValues: { [budgetField]: random.chance(0.4) },
         createdAt: created,
         updatedAt,
+        statusChangedAt: updatedAt,
+        // Reasons follow position, so the random run stays the same. The first
+        // disqualified lead returns to New in two weeks.
+        ...(status === 'DISQUALIFIED' && {
+          disqualifyReasonId:
+            index === 0 ? reasonNamed('No response').id : at(reasons, index).id,
+          disqualifyNote:
+            index % 3 === 1 ? 'Asked us to check back later.' : '',
+          reopenOn: index === 0 ? date(14) : null,
+        }),
       };
       if (status === 'CONVERTED') {
         const contact = at(contacts, index * 4 + 1);
@@ -475,27 +512,66 @@ async function build(
     }),
   );
   await tx.lead.createMany({ data: leads });
+  // Each lead's history: created as New, then moved to where it is now.
+  await tx.leadStatusChange.createMany({
+    data: leads.flatMap((lead) => {
+      const actorMembershipId = lead.ownerMembershipId ?? owner.id;
+      const actor = {
+        actorMembershipId,
+        actorName: names.get(actorMembershipId) ?? null,
+      };
+      const created = {
+        organizationId,
+        leadId: lead.id,
+        fromStatus: null,
+        toStatus: 'NEW' as const,
+        cause: 'CREATED' as const,
+        ...actor,
+        createdAt: lead.createdAt,
+      };
+      if (lead.status === 'NEW') return [created];
+      return [
+        created,
+        {
+          organizationId,
+          leadId: lead.id,
+          fromStatus: 'NEW' as const,
+          toStatus: lead.status,
+          cause:
+            lead.status === 'CONVERTED'
+              ? ('CONVERSION' as const)
+              : ('MEMBER' as const),
+          ...actor,
+          reasonId:
+            'disqualifyReasonId' in lead ? lead.disqualifyReasonId : null,
+          createdAt: lead.statusChangedAt,
+        },
+      ];
+    }),
+  });
   const withStatus = (status: LeadStatus) =>
     leads.filter((lead) => lead.status === status);
   const converted = withStatus('CONVERTED');
   const disqualified = withStatus('DISQUALIFIED');
   await tx.leadScore.createMany({
-    data: [...withStatus('WORKING'), ...withStatus('QUALIFIED')].map(
-      (lead) => ({
-        organizationId,
-        leadId: lead.id,
-        snapshot: leadScoreSnapshotSchema.parse({
-          model: LEAD_SCORE_MODEL,
-          ...estimateLeadScore(lead, converted, disqualified),
-          leadRevision: 0,
-          generatedAt: now.toISOString(),
-          history: {
-            converted: converted.length,
-            disqualified: disqualified.length,
-          },
-        }),
+    data: [
+      ...withStatus('ATTEMPTING'),
+      ...withStatus('CONNECTED'),
+      ...withStatus('QUALIFIED'),
+    ].map((lead) => ({
+      organizationId,
+      leadId: lead.id,
+      snapshot: leadScoreSnapshotSchema.parse({
+        model: LEAD_SCORE_MODEL,
+        ...estimateLeadScore(lead, converted, disqualified),
+        leadRevision: 0,
+        generatedAt: now.toISOString(),
+        history: {
+          converted: converted.length,
+          disqualified: disqualified.length,
+        },
       }),
-    ),
+    })),
   });
 
   // Pipelines and deals
@@ -764,6 +840,19 @@ async function build(
     });
   }
   await tx.recordActivity.createMany({ data: activities });
+  // First touch, as the migration computes it for existing leads.
+  await tx.$executeRaw`
+    UPDATE "Lead" AS lead
+    SET "firstTouchAt" = GREATEST(lead."createdAt", touch."first")
+    FROM (
+      SELECT "leadId", MIN("occurredAt") AS "first"
+      FROM "RecordActivity"
+      WHERE "organizationId" = ${organizationId}::uuid AND "leadId" IS NOT NULL
+        AND "kind" IN ('CALL', 'MEETING') AND "source" = 'MEMBER'
+      GROUP BY "leadId"
+    ) AS touch
+    WHERE lead."organizationId" = ${organizationId}::uuid
+      AND lead."id" = touch."leadId"`;
   for (const [index, [title, text]] of content.FILES.entries()) {
     const bytes = new TextEncoder().encode(text);
     await tx.recordActivity.create({
