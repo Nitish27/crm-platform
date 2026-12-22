@@ -71,6 +71,7 @@ export function RecordDetails({
   edit,
   locked = false,
   extraActions,
+  header,
   pipelineId,
   children,
 }: {
@@ -80,6 +81,8 @@ export function RecordDetails({
   edit: () => void;
   locked?: boolean;
   extraActions?: ReactNode;
+  /** Replaces the standard header; it receives the record's own actions. */
+  header?: (actions: ReactNode) => ReactNode;
   pipelineId?: string;
   record: {
     id: string;
@@ -96,52 +99,51 @@ export function RecordDetails({
   useEffect(() => {
     document.querySelector<HTMLElement>('#main h1')?.focus();
   }, [record.id]);
+  const actions = (
+    <>
+      {context.access.permissions.includes(`${path}.update`) && !locked && (
+        <Button id={`crm-edit-${kind}`} variant="secondary" onClick={edit}>
+          <Pencil size={15} aria-hidden="true" />
+          Edit {kind}
+        </Button>
+      )}
+      {extraActions}
+      {!locked &&
+        context.access.permissions.includes(`${path}.update`) &&
+        context.access.permissions.includes('crm.assign') &&
+        context.access.permissions.includes('members.read') && (
+          <Button
+            id={`crm-owner-${kind}`}
+            variant="secondary"
+            onClick={() => setAssigning(true)}
+          >
+            Change owner
+          </Button>
+        )}
+      {context.access.permissions.includes(`${path}.delete`) && !locked && (
+        <Button
+          id={`crm-delete-${kind}`}
+          variant="ghost"
+          onClick={() => setRemoving(true)}
+        >
+          <Trash2 size={15} aria-hidden="true" />
+          Delete {kind}
+        </Button>
+      )}
+    </>
+  );
   return (
     <div className="collaboration-page crm-page">
       <BackLink kind={kind} pipelineId={pipelineId} />
-      <PageHeader
-        title={name}
-        description={`Updated ${format.date(record.updatedAt)} · ${format.timeZone}`}
-        actions={
-          <>
-            {context.access.permissions.includes(`${path}.update`) &&
-              !locked && (
-                <Button
-                  id={`crm-edit-${kind}`}
-                  variant="secondary"
-                  onClick={edit}
-                >
-                  <Pencil size={15} aria-hidden="true" />
-                  Edit {kind}
-                </Button>
-              )}
-            {extraActions}
-            {!locked &&
-              context.access.permissions.includes(`${path}.update`) &&
-              context.access.permissions.includes('crm.assign') &&
-              context.access.permissions.includes('members.read') && (
-                <Button
-                  id={`crm-owner-${kind}`}
-                  variant="secondary"
-                  onClick={() => setAssigning(true)}
-                >
-                  Change owner
-                </Button>
-              )}
-            {context.access.permissions.includes(`${path}.delete`) &&
-              !locked && (
-                <Button
-                  id={`crm-delete-${kind}`}
-                  variant="ghost"
-                  onClick={() => setRemoving(true)}
-                >
-                  <Trash2 size={15} aria-hidden="true" />
-                  Delete {kind}
-                </Button>
-              )}
-          </>
-        }
-      />
+      {header ? (
+        header(actions)
+      ) : (
+        <PageHeader
+          title={name}
+          description={`Updated ${format.date(record.updatedAt)} · ${format.timeZone}`}
+          actions={actions}
+        />
+      )}
       <section className="crm-record-panel" aria-label="Record details">
         {children}
       </section>

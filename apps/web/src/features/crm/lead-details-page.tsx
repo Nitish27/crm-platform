@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { Button } from '@crm/ui';
-import { LEAD_STATUS_LABELS } from '@crm/contracts';
 import { PageSkeleton } from '../../app/components/page-skeleton';
 import {
   CollaborationAccess,
@@ -11,10 +9,11 @@ import {
 import { useRegionalFormat } from '../settings/use-regional-format';
 import { leadOptions } from './queries';
 import { DetailError, RecordDetails } from './record-details';
-import { OwnerField } from './record-owner';
-import { LeadConversion } from './lead-conversion';
 import { LeadScoring } from './lead-scoring';
 import { LeadDrawer } from '../leads/lead-drawer';
+import { leadName } from '../leads/lead-format';
+import { LeadHeader } from '../leads/lead-header';
+import { LeadHistory } from '../leads/lead-history';
 
 export function LeadDetailsPage() {
   const { leadId } = useParams({ from: '/leads/$leadId' });
@@ -34,44 +33,26 @@ function LeadDetails({
 }) {
   const result = useQuery(leadOptions(context, id));
   const [editing, setEditing] = useState(false);
-  const [converting, setConverting] = useState(false);
   const format = useRegionalFormat();
   if (result.isPending) return <PageSkeleton />;
   if (result.isError)
     return <DetailError kind="lead" retry={() => void result.refetch()} />;
 
   const { lead } = result.data;
-  const canConvert =
-    lead.status === 'QUALIFIED' &&
-    context.access.permissions.includes('leads.convert') &&
-    context.access.permissions.includes('contacts.create');
 
   return (
     <RecordDetails
       context={context}
       kind="lead"
       record={lead}
-      name={[lead.firstName, lead.lastName].filter(Boolean).join(' ')}
+      name={leadName(lead)}
       edit={() => setEditing(true)}
       locked={lead.status === 'CONVERTED'}
-      extraActions={
-        canConvert && (
-          <Button id="crm-convert-lead" onClick={() => setConverting(true)}>
-            Convert lead
-          </Button>
-        )
-      }
+      header={(actions) => (
+        <LeadHeader context={context} lead={lead} more={actions} />
+      )}
     >
       <dl className="crm-fields">
-        <div>
-          <dt>Lead status</dt>
-          <dd>{LEAD_STATUS_LABELS[lead.status]}</dd>
-        </div>
-        <OwnerField context={context} owner={lead.owner} />
-        <div>
-          <dt>Source</dt>
-          <dd>{lead.source || '—'}</dd>
-        </div>
         <div>
           <dt>Email address</dt>
           <dd>{lead.email || '—'}</dd>
@@ -122,18 +103,16 @@ function LeadDetails({
         )}
       </dl>
       <LeadScoring key={lead.id} context={context} lead={lead} />
+      <LeadHistory
+        key={'history-' + lead.id}
+        context={context}
+        leadId={lead.id}
+      />
       {editing && (
         <LeadDrawer
           context={context}
           lead={lead}
           close={() => setEditing(false)}
-        />
-      )}
-      {converting && (
-        <LeadConversion
-          context={context}
-          lead={lead}
-          close={() => setConverting(false)}
         />
       )}
     </RecordDetails>

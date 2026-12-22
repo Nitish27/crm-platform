@@ -22,6 +22,7 @@ import type {
 import { TooltipProvider } from '@crm/ui';
 import { queryClient } from '../app/query-client';
 import { dashboardFixtures } from './dashboard-fixtures';
+import { leadView } from './lead-fixtures';
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
 export const userId = id(1);
@@ -183,6 +184,9 @@ export const endpoints = {
   leadMatches: `${root}/leads/matches`,
   leadStatus: `${root}/leads/status`,
   leadCounts: `${root}/leads/counts`,
+  /** The fixture lead, read and edited on its own. */
+  lead: `${root}/leads/${leadView().id}`,
+  leadHistory: `${root}/leads/${leadView().id}/history`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -225,6 +229,8 @@ const bodies: Record<Endpoint, unknown> = {
     },
     statuses: { NEW: 0, ATTEMPTING: 0, CONNECTED: 0, QUALIFIED: 0 },
   },
+  lead: { lead: leadView() },
+  leadHistory: { changes: [] },
   leadSettings: {
     revision: 0,
     responseTargetMinutes: 60,
