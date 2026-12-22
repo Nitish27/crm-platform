@@ -18,10 +18,20 @@ enum RoleKey {
 
 enum LeadStatus {
   NEW
-  WORKING
+  ATTEMPTING
+  CONNECTED
   QUALIFIED
   DISQUALIFIED
   CONVERTED
+}
+
+/// What moved a lead to a status.
+enum LeadStatusCause {
+  CREATED
+  MEMBER
+  ACTIVITY
+  REOPEN
+  CONVERSION
 }
 
 enum DealStageKind {
@@ -178,6 +188,8 @@ model Organization {
   companies          Company[]
   contacts           Contact[]
   leads              Lead[]
+  leadSources        LeadSource[]
+  disqualifyReasons  LeadDisqualifyReason[]
   salesPipelines     SalesPipeline[]
   deals              Deal[]
   salesTargets       SalesTarget[]
@@ -264,6 +276,16 @@ model Lead {
   companyName        String                  @default("") @db.VarChar(120)
   source             String                  @default("") @db.VarChar(100)
   status             LeadStatus              @default(NEW)
+  /// When the lead entered its current status.
+  statusChangedAt    DateTime                @default(now()) @db.Timestamptz(3)
+  /// The earliest call or meeting a member logged, never before createdAt.
+  firstTouchAt       DateTime?               @db.Timestamptz(3)
+  disqualifyReasonId String?                 @db.Uuid
+  disqualifyNote     String                  @default("") @db.VarChar(1000)
+  /// The workspace day a disqualified lead returns to New.
+  reopenOn           DateTime?               @db.Date
+  /// Scheduled reopens so far; the third one asks the owner instead.
+  reopenCount        Int                     @default(0)
   convertedAt        DateTime?               @db.Timestamptz(3)
   directoryValues    Json                    @default("{}")
   revision           Int                     @default(0)
@@ -273,9 +295,11 @@ model Lead {
   ownerMembership    OrganizationMembership? @relation(fields: [organizationId, ownerMembershipId], references: [organizationId, id], onDelete: NoAction)
   convertedContact   Contact?                @relation("ConvertedContact", fields: [organizationId, convertedContactId], references: [organizationId, id], onDelete: NoAction)
   convertedCompany   Company?                @relation("ConvertedCompany", fields: [organizationId, convertedCompanyId], references: [organizationId, id], onDelete: NoAction)
+  disqualifyReason   LeadDisqualifyReason?   @relation(fields: [organizationId, disqualifyReasonId], references: [organizationId, id], onDelete: NoAction)
 
   recordActivities RecordActivity[]
   score            LeadScore?
+  statusChanges    LeadStatusChange[]
 
   @@unique([organizationId, id])
   @@index([organizationId, createdAt, id])
@@ -284,6 +308,66 @@ model Lead {
   @@index([organizationId, ownerMembershipId, createdAt, id])
   @@index([organizationId, convertedContactId])
   @@index([organizationId, convertedCompanyId])
+  @@index([organizationId, status, statusChangedAt, id])
+  @@index([organizationId, ownerMembershipId, status, statusChangedAt, id])
+  @@index([organizationId, status, reopenOn])
+  @@index([organizationId, disqualifyReasonId])
+}
+
+/// A source people pick for a lead. Leads keep the name as text.
+model LeadSource {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String       @db.VarChar(100)
+  position       Int
+  archivedAt     DateTime?    @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, position])
+}
+
+/// Why a lead was disqualified. Archived reasons stay on their leads.
+model LeadDisqualifyReason {
+  id                String             @id @default(uuid()) @db.Uuid
+  organizationId    String             @db.Uuid
+  name              String             @db.VarChar(80)
+  suggestReopenDays Int?
+  position          Int
+  archivedAt        DateTime?          @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads             Lead[]
+  statusChanges     LeadStatusChange[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, position])
+}
+
+/// Every status move of a lead, from this release on.
+model LeadStatusChange {
+  id                String                  @id @default(uuid()) @db.Uuid
+  organizationId    String                  @db.Uuid
+  leadId            String                  @db.Uuid
+  fromStatus        LeadStatus?
+  toStatus          LeadStatus
+  cause             LeadStatusCause
+  /// Cleared when the member is removed; actorName keeps who it was.
+  actorMembershipId String?                 @db.Uuid
+  actorName         String?                 @db.VarChar(100)
+  reasonId          String?                 @db.Uuid
+  activityId        String?                 @db.Uuid
+  createdAt         DateTime                @default(now()) @db.Timestamptz(3)
+  lead              Lead                    @relation(fields: [organizationId, leadId], references: [organizationId, id], onDelete: Cascade)
+  actorMembership   OrganizationMembership? @relation(fields: [organizationId, actorMembershipId], references: [organizationId, id], onDelete: NoAction)
+  reason            LeadDisqualifyReason?   @relation(fields: [organizationId, reasonId], references: [organizationId, id], onDelete: NoAction)
+
+  @@index([organizationId, leadId, createdAt, id])
+  @@index([organizationId, actorMembershipId])
+  @@index([organizationId, reasonId])
 }
 
 model LeadScore {
@@ -624,8 +708,9 @@ model OrganizationMembership {
 
   ownedDeals Deal[]
 
-  assignedActivities RecordActivity[] @relation("ActivityAssignee")
-  authoredActivities RecordActivity[] @relation("ActivityAuthor")
+  assignedActivities RecordActivity[]   @relation("ActivityAssignee")
+  authoredActivities RecordActivity[]   @relation("ActivityAuthor")
+  leadStatusChanges  LeadStatusChange[]
 
   directoryViews      DirectorySavedView[]
   mcpGrants           McpGrant[]
@@ -840,15 +925,19 @@ model UserPreference {
 }
 
 model OrganizationSetting {
-  id             String       @id @default(uuid()) @db.Uuid
-  organizationId String       @unique @db.Uuid
-  defaultLocale  String       @default("en") @db.VarChar(20)
-  timeZone       String       @default("UTC") @db.VarChar(80)
-  revision       Int          @default(0)
-  reviewedAt     DateTime?    @db.Timestamptz(3)
-  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime     @updatedAt @db.Timestamptz(3)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @unique @db.Uuid
+  defaultLocale        String       @default("en") @db.VarChar(20)
+  timeZone             String       @default("UTC") @db.VarChar(80)
+  revision             Int          @default(0)
+  /// Minutes a new lead may wait for a first touch, in calendar time.
+  leadResponseMinutes  Int          @default(60)
+  /// Revision of the lead sources, reasons and response target together.
+  leadSettingsRevision Int          @default(0)
+  reviewedAt           DateTime?    @db.Timestamptz(3)
+  createdAt            DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @db.Timestamptz(3)
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model AuditLog {

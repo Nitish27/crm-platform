@@ -130,6 +130,13 @@ export class MembersService {
           authorName: person.name.slice(0, 100),
         },
       });
+      await tx.leadStatusChange.updateMany({
+        where: {
+          organizationId: scope.tenant.organizationId,
+          actorMembershipId: id,
+        },
+        data: { actorMembershipId: null },
+      });
       await tx.deal.updateMany({ where: assignments, data: cleared });
       await tx.lead.updateMany({ where: assignments, data: cleared });
       await tx.contact.updateMany({ where: assignments, data: cleared });

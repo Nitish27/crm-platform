@@ -21,6 +21,7 @@ import {
 import { OrganizationError } from './organization-error.js';
 import { createDefaultRoles } from '../authorization/default-roles.js';
 import { createStarterPipeline } from '../crm/pipeline-defaults.js';
+import { createDefaultLeadSettings } from '../crm/lead-settings-defaults.js';
 import { writeAudit } from '../audit/audit-writer.js';
 import { newTrialEnd } from '../billing/entitlements.js';
 import { requireOpenWorkspace } from './workspace-state.js';
@@ -132,6 +133,7 @@ export class OrganizationsService {
         });
         await createStarterPipeline(tx, organization.id);
         const roles = await createDefaultRoles(tx, organization.id);
+        await createDefaultLeadSettings(tx, organization.id);
         const role = roles.find((entry) => entry.key === 'OWNER')!;
         const member = await tx.organizationMembership.create({
           data: {
