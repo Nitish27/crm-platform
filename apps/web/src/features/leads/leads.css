@@ -85,3 +85,59 @@
     white-space: nowrap;
   }
 }
+
+/* Settings → Leads: ordered choice lists. */
+.lead-settings .settings-section > h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.lead-settings .settings-section > .ui-field {
+  max-width: 320px;
+}
+.lead-choice-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.lead-choice-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.lead-choice-list > li[data-archived] {
+  background: var(--muted-surface);
+}
+.lead-choice-list > li > .ui-field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.lead-choice-list > li > .ui-badge {
+  align-self: center;
+}
+.lead-choice-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lead-choice-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.lead-settings-error {
+  margin: 0 0 8px;
+  color: var(--error);
+  font-size: 0.85rem;
+}
+.lead-settings-save {
+  justify-self: start;
+}

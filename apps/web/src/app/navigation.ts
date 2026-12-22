@@ -35,6 +35,7 @@ export function getPageTitle(pathname: string) {
     '/settings/profile': 'Profile',
     '/settings/preferences': 'Preferences',
     '/settings/workspace': 'General',
+    '/settings/leads': 'Lead settings',
     '/settings/billing': 'Billing',
     '/settings/activity': 'My activity',
     '/settings/audit': 'Audit history',

@@ -306,6 +306,15 @@ export const router = createRouter({
     }),
     createRoute({
       getParentRoute: () => rootRoute,
+      path: '/settings/leads',
+      beforeLoad: requireAccount,
+      component: lazyRouteComponent(
+        () => import('../features/leads/lead-settings-page'),
+        'LeadSettingsPage',
+      ),
+    }),
+    createRoute({
+      getParentRoute: () => rootRoute,
       path: '/settings/workspace',
       beforeLoad: requireAccount,
       component: lazyRouteComponent(

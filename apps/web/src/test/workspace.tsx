@@ -177,6 +177,7 @@ export const endpoints = {
   forecast: `${root}/dashboard/forecast`,
   attention: `${root}/dashboard/attention`,
   records: `${root}/dashboard/records`,
+  leadSettings: `${root}/lead-settings`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -200,6 +201,12 @@ const bodies: Record<Endpoint, unknown> = {
   },
   entry: { activity: note },
   summaryAccess: { available: false },
+  leadSettings: {
+    revision: 0,
+    responseTargetMinutes: 60,
+    sources: [],
+    reasons: [],
+  },
 };
 
 type Answer = (method: string) => Response | Promise<Response>;

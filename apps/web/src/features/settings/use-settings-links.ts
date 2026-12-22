@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   UserRound,
+  UserRoundSearch,
   UsersRound,
 } from 'lucide-react';
 import { authSessionOptions } from '../auth/api';
@@ -44,6 +45,12 @@ const workspace = [
     title: 'Pipelines',
     icon: ListOrdered,
     permission: 'pipelines.read',
+  },
+  {
+    to: '/settings/leads',
+    title: 'Leads',
+    icon: UserRoundSearch,
+    permission: 'leads.read',
   },
   {
     to: '/settings/billing',
