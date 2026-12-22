@@ -36,6 +36,7 @@ export const PERMISSION_KEYS = [
   'leads.update',
   'leads.delete',
   'leads.convert',
+  'leads.configure',
   'crm.assign',
   'deals.read',
   'deals.create',

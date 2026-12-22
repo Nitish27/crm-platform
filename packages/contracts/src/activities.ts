@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CALL_OUTCOMES, MEETING_OUTCOMES } from './activity-outcomes';
 import { crmRecordSummarySchema, crmRevisionInputSchema } from './crm';
 import { DEAL_CURRENCIES, dealAmountSchema } from './deals';
 import { organizationDirectoryQuerySchema } from './organizations';
@@ -29,19 +30,7 @@ export const ACTIVITY_LABELS = {
   CALL: 'Call',
   MEETING: 'Meeting',
 } as const;
-export const CALL_OUTCOMES = [
-  'CONNECTED',
-  'LEFT_VOICEMAIL',
-  'NO_ANSWER',
-  'BUSY',
-  'WRONG_NUMBER',
-] as const;
-export const MEETING_OUTCOMES = [
-  'HELD',
-  'NO_SHOW',
-  'RESCHEDULED',
-  'CANCELLED',
-] as const;
+export { CALL_OUTCOMES, MEETING_OUTCOMES };
 export const callOutcomeSchema = z.enum(CALL_OUTCOMES);
 export const meetingOutcomeSchema = z.enum(MEETING_OUTCOMES);
 export const activityOutcomeSchema = z.enum([

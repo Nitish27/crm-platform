@@ -38,6 +38,8 @@ const labels: Record<PermissionKey, string> = {
   'leads.update': 'Edit CRM leads',
   'leads.delete': 'Delete CRM leads',
   'leads.convert': 'Convert qualified CRM leads',
+  'leads.configure':
+    'Manage lead sources, disqualify reasons and the response target',
   'crm.assign': 'Assign CRM record ownership',
   'deals.read': 'View deals',
   'deals.create': 'Create deals',

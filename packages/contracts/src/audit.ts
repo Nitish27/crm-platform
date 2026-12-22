@@ -354,6 +354,16 @@ export const AUDIT_ACTIONS = {
     scope: 'workspace',
     resourceType: 'lead',
   },
+  'lead.status_changed': {
+    label: 'Lead status changed',
+    scope: 'workspace',
+    resourceType: 'lead',
+  },
+  'lead_settings.updated': {
+    label: 'Lead settings updated',
+    scope: 'workspace',
+    resourceType: 'workspace',
+  },
   'company.created': {
     label: 'Company created',
     scope: 'workspace',

@@ -10,6 +10,8 @@ export * from './notifications';
 export * from './home';
 export * from './audit';
 export * from './crm';
+export * from './leads';
+export * from './activity-outcomes';
 export * from './lead-scoring';
 export * from './crm-errors';
 
