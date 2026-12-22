@@ -181,6 +181,7 @@ export const endpoints = {
   /** Lead list and create. */
   leads: `${root}/leads`,
   leadMatches: `${root}/leads/matches`,
+  leadStatus: `${root}/leads/status`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -212,6 +213,7 @@ const bodies: Record<Endpoint, unknown> = {
     responseTargetMinutes: 60,
   },
   leadMatches: { leads: [], contacts: [] },
+  leadStatus: { updated: 1 },
   leadSettings: {
     revision: 0,
     responseTargetMinutes: 60,

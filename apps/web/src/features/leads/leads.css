@@ -176,3 +176,34 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Disqualify dialog. */
+.disqualify-reasons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.disqualify-reasons > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.disqualify-reopen {
+  display: grid;
+  gap: 6px;
+}
+.disqualify-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.lead-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lead-quick .ui-button {
+  color: var(--accent);
+}
