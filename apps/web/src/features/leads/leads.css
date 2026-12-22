@@ -141,3 +141,38 @@
 .lead-settings-save {
   justify-self: start;
 }
+
+/* Add and edit drawer. */
+.lead-drawer-fields {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.lead-duplicates {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--warning-subtle);
+  color: var(--foreground);
+  font-size: 0.85rem;
+}
+.lead-duplicates ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lead-duplicates a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lead-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -14,7 +14,7 @@ import { DetailError, RecordDetails } from './record-details';
 import { OwnerField } from './record-owner';
 import { LeadConversion } from './lead-conversion';
 import { LeadScoring } from './lead-scoring';
-import { LeadForm } from './lead-form';
+import { LeadDrawer } from '../leads/lead-drawer';
 
 export function LeadDetailsPage() {
   const { leadId } = useParams({ from: '/leads/$leadId' });
@@ -123,7 +123,7 @@ function LeadDetails({
       </dl>
       <LeadScoring key={lead.id} context={context} lead={lead} />
       {editing && (
-        <LeadForm
+        <LeadDrawer
           context={context}
           lead={lead}
           close={() => setEditing(false)}

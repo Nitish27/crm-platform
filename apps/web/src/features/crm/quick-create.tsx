@@ -13,7 +13,7 @@ import { CrmDialog } from './crm-dialog';
 import { DealForm } from './deal-form';
 import { firstOpenStage } from './deal-format';
 import { pipelinesOptions } from './deals-api';
-import { LeadForm } from './lead-form';
+import { LeadDrawer } from '../leads/lead-drawer';
 import type { NewRecordProps } from './new-record';
 
 /** Creates a record from any page without leaving it. */
@@ -46,7 +46,7 @@ export function QuickCreate({
     case 'company':
       return <CompanyForm {...form} onAdded={added('Company', 'company')} />;
     case 'lead':
-      return <LeadForm {...form} onAdded={added('Lead', 'lead')} />;
+      return <LeadDrawer {...form} onAdded={added('Lead', 'lead')} />;
     case 'deal':
       return <NewDeal {...form} onAdded={added('Deal', 'deal')} />;
     case 'task':

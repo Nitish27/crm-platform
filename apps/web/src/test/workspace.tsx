@@ -178,6 +178,9 @@ export const endpoints = {
   attention: `${root}/dashboard/attention`,
   records: `${root}/dashboard/records`,
   leadSettings: `${root}/lead-settings`,
+  /** Lead list and create. */
+  leads: `${root}/leads`,
+  leadMatches: `${root}/leads/matches`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -201,6 +204,14 @@ const bodies: Record<Endpoint, unknown> = {
   },
   entry: { activity: note },
   summaryAccess: { available: false },
+  leads: {
+    total: 0,
+    nextCursor: null,
+    leads: [],
+    today: '2026-12-14',
+    responseTargetMinutes: 60,
+  },
+  leadMatches: { leads: [], contacts: [] },
   leadSettings: {
     revision: 0,
     responseTargetMinutes: 60,

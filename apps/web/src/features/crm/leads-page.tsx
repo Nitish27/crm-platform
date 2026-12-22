@@ -17,7 +17,7 @@ import { useDirectoryState } from '../collaboration/directory-state';
 import { leadsOptions } from './queries';
 import { OwnerFilter } from './record-filters';
 import { RecordDirectory, RecordsTable } from './record-directory';
-import { LeadForm } from './lead-form';
+import { LeadDrawer } from '../leads/lead-drawer';
 
 export function LeadsPage() {
   return (
@@ -125,7 +125,9 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
           </RecordsTable>
         )}
       </RecordDirectory>
-      {adding && <LeadForm context={context} close={() => setAdding(false)} />}
+      {adding && (
+        <LeadDrawer context={context} close={() => setAdding(false)} />
+      )}
     </>
   );
 }
