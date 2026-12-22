@@ -31,7 +31,11 @@ function LeadsDirectory({ context }: { context: CollaborationContext }) {
   const [adding, setAdding] = useState(false);
   // Home links here with filters already chosen.
   const initial = useSearch({ from: '/leads' });
-  const [owner, setOwner] = useState<CrmOwnerFilter | undefined>(initial.owner);
+  const [owner, setOwner] = useState<CrmOwnerFilter | undefined>(
+    initial.view === 'mine' || initial.view === 'unassigned'
+      ? initial.view
+      : undefined,
+  );
   const [status, setStatus] = useState<LeadStatus | undefined>(initial.status);
   const state = useDirectoryState();
   const result = useQuery(

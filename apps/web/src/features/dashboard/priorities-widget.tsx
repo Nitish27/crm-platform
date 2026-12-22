@@ -108,7 +108,7 @@ function Priorities({ today }: { today: Today }) {
       )}
       {unassigned > 0 && (
         <p className="dash-unassigned">
-          <Link to="/leads" search={{ owner: 'unassigned', status: 'NEW' }}>
+          <Link to="/leads" search={{ view: 'unassigned', status: 'NEW' }}>
             {plural(format.locale, unassigned, 'new lead')} without an owner
           </Link>
         </p>

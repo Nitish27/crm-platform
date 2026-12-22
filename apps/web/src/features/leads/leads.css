@@ -1,0 +1,87 @@
+/* Status path: New → Attempting → Connected → Qualified → Converted. */
+.lead-path {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lead-path > li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--muted-surface);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.lead-path > li > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lead-path > li[data-state='done'] {
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+.lead-path > li[data-state='current'] {
+  background: var(--accent);
+  color: var(--primary-foreground);
+}
+.lead-path-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.lead-path > li[data-state='done'] .lead-path-mark {
+  background: currentColor;
+}
+.lead-path > li[data-state='done'] .lead-path-mark svg {
+  color: var(--accent-subtle);
+}
+
+/* Compact: a bar of five segments with the current label. */
+.lead-path[data-size='compact'] {
+  gap: 3px;
+}
+.lead-path[data-size='compact'] > li {
+  flex: 0 0 18px;
+  height: 6px;
+  padding: 0;
+  border-radius: 3px;
+}
+.lead-path[data-size='compact'] > li[data-state='current'] {
+  flex: 0 0 auto;
+  height: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.lead-path[data-size='compact'] .lead-path-mark {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .lead-path[data-size='full'] > li:not([data-state='current']) {
+    flex: 0 0 auto;
+  }
+  .lead-path[data-size='full']
+    > li:not([data-state='current'])
+    > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
