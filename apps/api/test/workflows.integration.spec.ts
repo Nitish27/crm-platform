@@ -71,7 +71,7 @@ describe('workspace workflows', () => {
     const lead = await addLead();
     const path = f.path('leads/' + lead);
     expect(
-      (await f.mutate(1, path, { status: 'WORKING', revision: 0 })).status,
+      (await f.mutate(1, path, { status: 'ATTEMPTING', revision: 0 })).status,
     ).toBe(200);
     expect((await recentRuns(id)).body.runs).toEqual([]);
     expect(

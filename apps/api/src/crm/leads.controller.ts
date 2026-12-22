@@ -24,6 +24,8 @@ import {
   leadScoreResultSchema,
   leadUpdateSchema,
   leadQuerySchema,
+  leadStatusBatchSchema,
+  leadStatusBatchResultSchema,
   crmRevisionInputSchema,
 } from '@crm/contracts';
 import { SessionGuard } from '../auth/session.guard.js';
@@ -120,6 +122,21 @@ export class LeadsController {
     return this.service.create(
       collaborationScope(request),
       validateInput(leadInputSchema, body),
+    );
+  }
+  @Post('status')
+  @HttpCode(200)
+  @RequirePermission('leads.update')
+  @CollaborationMutation(
+    'Change the status of up to 50 leads, all or none',
+    leadStatusBatchSchema,
+    200,
+    leadStatusBatchResultSchema,
+  )
+  changeStatuses(@Req() request: TenantRequest, @Body() body: unknown) {
+    return this.service.changeStatuses(
+      collaborationScope(request),
+      validateInput(leadStatusBatchSchema, body),
     );
   }
   @Patch(':id')

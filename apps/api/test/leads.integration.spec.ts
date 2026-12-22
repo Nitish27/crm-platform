@@ -54,7 +54,8 @@ describe('lead lifecycle and CRM ownership', () => {
       .get('/api/v1/' + f.path('leads/' + record.id, f.organizations[1]!))
       .expect(404);
     expect(
-      (await f.mutate(0, path, { revision: 0, status: 'WORKING' })).body.code,
+      (await f.mutate(0, path, { revision: 0, status: 'ATTEMPTING' })).body
+        .code,
     ).toBe('CRM_RECORD_CONFLICT');
     expect(
       (await f.mutate(0, path, { revision: 1, status: 'CONVERTED' })).status,

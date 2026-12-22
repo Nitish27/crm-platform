@@ -3,6 +3,8 @@ import type {
   CrmErrorCode,
   LeadConvert,
   LeadInput,
+  LeadStatusBatch,
+  LeadStatusBatchResult,
   LeadUpdate,
 } from '@crm/contracts';
 import { AuthorizationService } from '../authorization/authorization.service.js';
@@ -15,6 +17,14 @@ import { auditRecord, requireRevision } from './crm-records.js';
 import { requireOpenLead } from './lead-lifecycle.js';
 import { leadResult } from './leads.presenter.js';
 import { enqueueWorkflows } from '../workflows/workflow-events.js';
+import { normalizeLeadSource } from './lead-sources.js';
+import {
+  disqualificationColumns,
+  leadActor,
+  leadDisqualification,
+  moveLeadStatus,
+  recordLeadCreated,
+} from './lead-transitions.js';
 
 @Injectable()
 export class LeadsService {
@@ -28,9 +38,25 @@ export class LeadsService {
   create(scope: CollaborationScope, input: LeadInput) {
     return this.transactions.run(scope, 'leads.create', async (tx) => {
       const { organizationId, membershipId } = scope.tenant;
+      const source = await normalizeLeadSource(
+        tx,
+        organizationId,
+        input.source,
+      );
       const row = await tx.lead.create({
-        data: { ...input, organizationId, ownerMembershipId: membershipId },
+        data: {
+          ...input,
+          source,
+          organizationId,
+          ownerMembershipId: membershipId,
+        },
       });
+      await recordLeadCreated(
+        tx,
+        organizationId,
+        row,
+        await leadActor(tx, scope),
+      );
       await auditRecord(tx, scope, 'lead.created', row.id);
       await enqueueWorkflows(tx, organizationId, row, {
         kind: 'LEAD_CREATED',
@@ -42,9 +68,8 @@ export class LeadsService {
 
   update(scope: CollaborationScope, id: string, input: LeadUpdate) {
     return this.transactions.run(scope, 'leads.update', async (tx) => {
-      const where = {
-        organizationId_id: { organizationId: scope.tenant.organizationId, id },
-      };
+      const { organizationId } = scope.tenant;
+      const where = { organizationId_id: { organizationId, id } };
       const current = await tx.lead.findUnique({ where });
       if (!current) throw new NotFoundException();
       requireRevision(current, input.revision);
@@ -56,24 +81,90 @@ export class LeadsService {
         phone: input.phone ?? current.phone,
         title: input.title ?? current.title,
         companyName: input.companyName ?? current.companyName,
-        source: input.source ?? current.source,
-        status: input.status ?? current.status,
+        source:
+          input.source === undefined
+            ? current.source
+            : await normalizeLeadSource(tx, organizationId, input.source),
       };
-      const changed = (Object.keys(changes) as (keyof typeof changes)[]).some(
+      const edited = (Object.keys(changes) as (keyof typeof changes)[]).some(
         (field) => changes[field] !== current[field],
       );
-      if (!changed) return leadResult(tx, scope.tenant, current);
-      const row = await tx.lead.update({
-        where,
-        data: { ...changes, revision: { increment: 1 } },
-      });
-      await auditRecord(tx, scope, 'lead.updated', id);
-      if (input.status && input.status !== current.status)
-        await enqueueWorkflows(tx, scope.tenant.organizationId, row, {
-          kind: 'LEAD_STATUS_CHANGED',
-          status: input.status,
-        });
+      const status = input.status ?? current.status;
+      const disqualification =
+        input.disqualification && leadDisqualification(input.disqualification);
+      // Disqualifying a disqualified lead again changes its reason or date.
+      const requalified = status === current.status && disqualification;
+      if (!edited && status === current.status && !requalified)
+        return leadResult(tx, scope.tenant, current);
+      const row =
+        status !== current.status
+          ? await moveLeadStatus(tx, {
+              organizationId,
+              lead: current,
+              to: status,
+              cause: 'MEMBER',
+              actor: await leadActor(tx, scope),
+              disqualification,
+              changes,
+            })
+          : await tx.lead.update({
+              where,
+              data: {
+                ...changes,
+                ...(requalified
+                  ? await disqualificationColumns(
+                      tx,
+                      organizationId,
+                      requalified,
+                    )
+                  : {}),
+                revision: { increment: 1 },
+              },
+            });
+      if (edited || requalified)
+        await auditRecord(tx, scope, 'lead.updated', id);
       return leadResult(tx, scope.tenant, row);
+    });
+  }
+
+  /** Moves every listed lead, or none when any changed or is unavailable. */
+  changeStatuses(
+    scope: CollaborationScope,
+    input: LeadStatusBatch,
+  ): Promise<LeadStatusBatchResult> {
+    return this.transactions.run(scope, 'leads.update', async (tx) => {
+      const { organizationId } = scope.tenant;
+      const rows = await tx.lead.findMany({
+        where: {
+          organizationId,
+          id: { in: input.leads.map((lead) => lead.id) },
+        },
+      });
+      if (rows.length !== input.leads.length) throw new NotFoundException();
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      for (const entry of input.leads) {
+        const row = byId.get(entry.id)!;
+        requireOpenLead(row.status);
+        requireRevision(row, entry.revision);
+      }
+      const actor = await leadActor(tx, scope);
+      const disqualification =
+        input.disqualification && leadDisqualification(input.disqualification);
+      let updated = 0;
+      for (const entry of input.leads) {
+        const lead = byId.get(entry.id)!;
+        if (lead.status === input.status) continue;
+        await moveLeadStatus(tx, {
+          organizationId,
+          lead,
+          to: input.status,
+          cause: 'MEMBER',
+          actor,
+          disqualification,
+        });
+        updated += 1;
+      }
+      return { updated };
     });
   }
 
@@ -151,14 +242,16 @@ export class LeadsService {
         },
       });
       await auditRecord(tx, scope, 'contact.created', contact.id);
-      const row = await tx.lead.update({
-        where,
-        data: {
-          status: 'CONVERTED',
+      const row = await moveLeadStatus(tx, {
+        organizationId,
+        lead: current,
+        to: 'CONVERTED',
+        cause: 'CONVERSION',
+        actor: await leadActor(tx, scope),
+        changes: {
           convertedAt: new Date(),
           convertedContactId: contact.id,
           convertedCompanyId: companyId,
-          revision: { increment: 1 },
         },
       });
       await auditRecord(tx, scope, 'lead.converted', id);

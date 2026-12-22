@@ -83,4 +83,20 @@ export class AuthorizationService {
       throw new CollaborationError('FORBIDDEN');
     return member;
   }
+  /** The current member's grants, or none when they are not a member. */
+  async permissions(
+    context: TenantContext,
+    tx: Pick<Prisma.TransactionClient, 'organizationMembership'> = this.database
+      .client,
+  ): Promise<PermissionKey[]> {
+    const member = await tx.organizationMembership.findFirst({
+      where: {
+        id: context.membershipId,
+        organizationId: context.organizationId,
+        userId: context.userId,
+      },
+      include: { role: { include: roleGrantsInclude } },
+    });
+    return member ? roleAuthority(member.role).permissions : [];
+  }
 }

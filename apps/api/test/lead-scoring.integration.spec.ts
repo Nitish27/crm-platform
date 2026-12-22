@@ -55,13 +55,26 @@ describe('AI lead scoring', () => {
         'post',
       );
       expect(converted.status).toBe(200);
-      const disqualified = await f.mutate(
+      const added = await f.mutate(
         0,
         f.path('leads'),
-        { firstName: 'Disqualified ' + index, status: 'DISQUALIFIED' },
+        { firstName: 'Disqualified ' + index },
         'post',
       );
-      expect(disqualified.status).toBe(201);
+      expect(added.status).toBe(201);
+      const reason = await f.db.leadDisqualifyReason.findFirstOrThrow({
+        where: { organizationId: f.organizations[0]!, name: 'Not a fit' },
+      });
+      const disqualified = await f.mutate(
+        0,
+        f.path('leads/' + added.body.lead.id),
+        {
+          revision: 0,
+          status: 'DISQUALIFIED',
+          disqualification: { reasonId: reason.id },
+        },
+      );
+      expect(disqualified.status).toBe(200);
     }
     const otherWorkspace = f.organizations[1]!;
     const target = await f.mutate(
@@ -171,8 +184,22 @@ describe('AI lead scoring', () => {
       });
 
     expect(
-      (await f.mutate(0, record, { revision: 1, status: 'DISQUALIFIED' }))
-        .status,
+      (
+        await f.mutate(0, record, {
+          revision: 1,
+          status: 'DISQUALIFIED',
+          disqualification: {
+            reasonId: (
+              await f.db.leadDisqualifyReason.findFirstOrThrow({
+                where: {
+                  organizationId: f.organizations[0]!,
+                  name: 'No budget',
+                },
+              })
+            ).id,
+          },
+        })
+      ).status,
     ).toBe(200);
     expect((await score(2)).body.code).toBe('LEAD_SCORING_CLOSED');
     expect((await f.mutate(0, record, { revision: 2 }, 'delete')).status).toBe(

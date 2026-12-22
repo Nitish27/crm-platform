@@ -27,6 +27,8 @@ import {
 import { SafeProblem } from '../common/safe-problem.js';
 import { auditRecord } from '../crm/crm-records.js';
 import { enqueueWorkflows } from '../workflows/workflow-events.js';
+import { normalizeLeadSource } from '../crm/lead-sources.js';
+import { leadActor, recordLeadCreated } from '../crm/lead-transitions.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { TenantContext } from '../organizations/organizations.repository.js';
 import { formatCsv, parseCsv } from './csv-format.js';
@@ -223,16 +225,30 @@ export class DirectoryCsvService {
         }
         if (input.preview || errors.length)
           return { rows: rows.length, imported: 0, errors };
+        const actor = input.kind === 'lead' ? await leadActor(db, scope) : null;
         for (const row of validated) {
+          if (row.kind === 'lead')
+            row.fields.source = await normalizeLeadSource(
+              db,
+              scope.tenant.organizationId,
+              row.fields.source,
+            );
           const created = await createRow(db, scope.tenant, row);
           await auditRecord(db, scope, `${row.kind}.created`, created.id);
-          if (row.kind === 'lead')
+          if (row.kind === 'lead') {
+            await recordLeadCreated(
+              db,
+              scope.tenant.organizationId,
+              { id: created.id, status: row.fields.status },
+              actor,
+            );
             await enqueueWorkflows(
               db,
               scope.tenant.organizationId,
               { ...created, revision: 0 },
               { kind: 'LEAD_CREATED', status: row.fields.status },
             );
+          }
         }
         await auditRecord(
           db,

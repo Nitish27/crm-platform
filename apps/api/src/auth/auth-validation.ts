@@ -54,6 +54,8 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'recordId',
         'recordKind',
         'taskState',
+        'disqualification',
+        'leads',
       ].includes(field) &&
       !fields[field]
     )

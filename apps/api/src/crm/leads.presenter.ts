@@ -40,6 +40,20 @@ export async function presentLeads(
         })
       : [],
   ]);
+  const reasonIds = [
+    ...new Set(rows.flatMap((row) => row.disqualifyReasonId ?? [])),
+  ];
+  const reasons = reasonIds.length
+    ? await db.leadDisqualifyReason.findMany({
+        where: {
+          organizationId,
+          id: { in: reasonIds },
+          organization: scopedOrganization(context, 'leads.read'),
+        },
+        select: { id: true, name: true },
+      })
+    : [];
+  const reasonById = new Map(reasons.map((reason) => [reason.id, reason]));
   const scores = rows.length
     ? await db.leadScore.findMany({
         where: {
@@ -80,6 +94,19 @@ export async function presentLeads(
     convertedContact: contactById.get(row.convertedContactId ?? '') ?? null,
     convertedCompany: companyById.get(row.convertedCompanyId ?? '') ?? null,
     owner: owner(row),
+    statusChangedAt: row.statusChangedAt.toISOString(),
+    firstTouchAt: row.firstTouchAt?.toISOString() ?? null,
+    reopenCount: row.reopenCount,
+    disqualification:
+      row.status === 'DISQUALIFIED'
+        ? {
+            reason: reasonById.get(row.disqualifyReasonId ?? '') ?? null,
+            note: row.disqualifyNote,
+            reopenOn: row.reopenOn?.toISOString().slice(0, 10) ?? null,
+          }
+        : null,
+    lastTouch: null,
+    nextTask: null,
     revision: row.revision,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
