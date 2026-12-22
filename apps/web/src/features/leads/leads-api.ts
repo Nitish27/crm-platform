@@ -20,14 +20,8 @@ import type { CollaborationContext } from '../collaboration/collaboration-access
 import { crmRoot } from '../crm/api';
 import { crmReadKey } from '../crm/queries';
 
-/** Lead rows show the last touch and next task only with `activities.read`. */
 const key = (scope: CollaborationContext) =>
-  [
-    ...crmReadKey(scope),
-    'leads',
-    scope.access.membershipId,
-    scope.access.permissions.includes('activities.read'),
-  ] as const;
+  [...crmReadKey(scope), 'leads', scope.access.membershipId] as const;
 
 const settingsPath = (scope: Scope) =>
   `organizations/${encodeURIComponent(scope.organizationId)}/lead-settings`;

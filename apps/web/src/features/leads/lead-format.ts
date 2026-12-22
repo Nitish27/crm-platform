@@ -2,6 +2,7 @@ import {
   ACTIVITY_OUTCOME_LABELS,
   ACTIVITY_LABELS,
   MAX_LEAD_COUNT,
+  type LeadCounts,
   type LeadView,
 } from '@crm/contracts';
 
@@ -60,4 +61,51 @@ export function countText(count: number, locale: string): string {
   return count > MAX_LEAD_COUNT
     ? `${format.format(MAX_LEAD_COUNT)}+`
     : format.format(count);
+}
+
+/** Response targets for the settings choices: "1 hour", "2 days". */
+export function responseTargetLabel(minutes: number): string {
+  if (minutes % DAY === 0) {
+    const days = minutes / DAY;
+    return days === 1 ? '1 day' : `${days} days`;
+  }
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return hours === 1 ? '1 hour' : `${hours} hours`;
+  }
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+}
+
+/** The target before a noun, as in "the 1 hour target". */
+export function targetText(minutes: number): string {
+  if (minutes % DAY === 0) return `${minutes / DAY} day`;
+  if (minutes % 60 === 0) return `${minutes / 60} hour`;
+  return `${minutes} minute`;
+}
+
+/**
+ * "3 of your leads wait for a first touch, 1 over the 1 hour target. 2
+ * follow-ups due." Parts that are zero are left out; null when all are.
+ */
+export function inboxSummary(
+  counts: LeadCounts,
+  targetMinutes: number,
+  locale: string,
+): string | null {
+  const { first_touch: first, over_target: over } = counts.queues;
+  const due = counts.queues.follow_up_due;
+  const parts: string[] = [];
+  if (first > 0) {
+    const waiting = `${countText(first, locale)} of your leads ${first === 1 ? 'waits' : 'wait'} for a first touch`;
+    parts.push(
+      over > 0
+        ? `${waiting}, ${countText(over, locale)} over the ${targetText(targetMinutes)} target.`
+        : `${waiting}.`,
+    );
+  }
+  if (due > 0)
+    parts.push(
+      `${countText(due, locale)} ${due === 1 ? 'follow-up' : 'follow-ups'} due.`,
+    );
+  return parts.length ? parts.join(' ') : null;
 }

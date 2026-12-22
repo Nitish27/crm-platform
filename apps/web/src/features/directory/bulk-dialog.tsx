@@ -30,7 +30,8 @@ export function BulkDialog({
   context: CollaborationContext;
   kind: DirectoryKind;
   actionType: 'assign' | 'tag';
-  records: DirectoryRecord[];
+  /** Only the ID and revision of each record are sent. */
+  records: readonly Pick<DirectoryRecord, 'id' | 'revision'>[];
   close: () => void;
   applied: () => void;
 }) {

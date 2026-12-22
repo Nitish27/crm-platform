@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   countText,
+  inboxSummary,
   isOverTarget,
+  targetText,
   lastTouchText,
   leadName,
   waitText,
@@ -73,5 +75,39 @@ describe('lead wording', () => {
         occurredAt: at,
       }),
     ).toBe('Meeting');
+  });
+});
+
+describe('inbox summary', () => {
+  const counts = (first: number, over: number, due: number) => ({
+    views: { mine: 0, unassigned: 0, open: 0, closed: 0 },
+    queues: {
+      first_touch: first,
+      over_target: over,
+      no_next_step: 0,
+      follow_up_due: due,
+    },
+    statuses: { NEW: 0, ATTEMPTING: 0, CONNECTED: 0, QUALIFIED: 0 },
+  });
+
+  it('names the target as people say it', () => {
+    expect(targetText(15)).toBe('15 minute');
+    expect(targetText(60)).toBe('1 hour');
+    expect(targetText(1440)).toBe('1 day');
+    expect(targetText(45)).toBe('45 minute');
+  });
+
+  it('leaves out the parts that are zero', () => {
+    expect(inboxSummary(counts(3, 1, 2), 60, 'en')).toBe(
+      '3 of your leads wait for a first touch, 1 over the 1 hour target. 2 follow-ups due.',
+    );
+    expect(inboxSummary(counts(1, 0, 1), 60, 'en')).toBe(
+      '1 of your leads waits for a first touch. 1 follow-up due.',
+    );
+    expect(inboxSummary(counts(0, 0, 4), 60, 'en')).toBe('4 follow-ups due.');
+    expect(inboxSummary(counts(0, 0, 0), 60, 'en')).toBeNull();
+    expect(inboxSummary(counts(1001, 0, 0), 60, 'en')).toBe(
+      '1,000+ of your leads wait for a first touch.',
+    );
   });
 });

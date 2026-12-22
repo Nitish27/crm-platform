@@ -182,6 +182,7 @@ export const endpoints = {
   leads: `${root}/leads`,
   leadMatches: `${root}/leads/matches`,
   leadStatus: `${root}/leads/status`,
+  leadCounts: `${root}/leads/counts`,
 } as const;
 type Endpoint = keyof typeof endpoints;
 const bodies: Record<Endpoint, unknown> = {
@@ -214,6 +215,16 @@ const bodies: Record<Endpoint, unknown> = {
   },
   leadMatches: { leads: [], contacts: [] },
   leadStatus: { updated: 1 },
+  leadCounts: {
+    views: { mine: 0, unassigned: 0, open: 0, closed: 0 },
+    queues: {
+      first_touch: 0,
+      over_target: 0,
+      no_next_step: 0,
+      follow_up_due: 0,
+    },
+    statuses: { NEW: 0, ATTEMPTING: 0, CONNECTED: 0, QUALIFIED: 0 },
+  },
   leadSettings: {
     revision: 0,
     responseTargetMinutes: 60,
@@ -222,7 +233,7 @@ const bodies: Record<Endpoint, unknown> = {
   },
 };
 
-type Answer = (method: string) => Response | Promise<Response>;
+type Answer = (method: string, url: string) => Response | Promise<Response>;
 const overrides = new Map<Endpoint, Answer>();
 /** Every request since the workspace started, newest last. */
 export const requests: { url: string; method: string; body: unknown }[] = [];
@@ -294,7 +305,9 @@ export function startWorkspace() {
       names.find((key) => endpoints[key] === url) ??
       names.find((key) => endpoints[key] === url.split('?')[0]);
     if (!endpoint) return new Response('{}', { status: 503 });
-    return overrides.get(endpoint)?.(method) ?? Response.json(bodies[endpoint]);
+    return (
+      overrides.get(endpoint)?.(method, url) ?? Response.json(bodies[endpoint])
+    );
   });
 }
 

@@ -27,18 +27,10 @@ import {
 import { refreshCrm } from '../crm/queries';
 import { SettingsLayout } from '../settings/settings-layout';
 import { currentAccount } from '../settings/queries';
+import { responseTargetLabel } from './lead-format';
 import { leadSettingsOptions, saveLeadSettings } from './leads-api';
 import './leads.css';
 
-const TARGET_LABELS: Record<(typeof LEAD_RESPONSE_TARGETS)[number], string> = {
-  15: '15 minutes',
-  30: '30 minutes',
-  60: '1 hour',
-  120: '2 hours',
-  240: '4 hours',
-  1440: '1 day',
-  2880: '2 days',
-};
 const REOPEN_CHOICES = [30, 60, 90, 180];
 
 type Source = { key: string; id?: string; name: string; archived: boolean };
@@ -195,7 +187,7 @@ function LeadSettingsForm({
           disabled={!canEdit}
           options={LEAD_RESPONSE_TARGETS.map((minutes) => ({
             value: minutes,
-            label: TARGET_LABELS[minutes],
+            label: responseTargetLabel(minutes),
           }))}
           onValueChange={(value) =>
             edit((previous) => ({

@@ -193,7 +193,7 @@ export const router = createRouter({
       validateSearch: parseLeadSearch,
       beforeLoad: requireAccount,
       component: lazyRouteComponent(
-        () => import('../features/crm/leads-page'),
+        () => import('../features/leads/leads-page'),
         'LeadsPage',
       ),
     }),

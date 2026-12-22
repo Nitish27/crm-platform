@@ -22,6 +22,8 @@ export const crmReadKey = (scope: CollaborationContext) =>
     scope.access.permissions.includes('contacts.read'),
     scope.access.permissions.includes('companies.read'),
     scope.access.permissions.includes('members.read'),
+    // Leads carry their last touch and next task only with this grant.
+    scope.access.permissions.includes('activities.read'),
   ] as const;
 export const companiesOptions = (
   scope: CollaborationContext,
