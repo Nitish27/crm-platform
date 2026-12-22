@@ -409,4 +409,166 @@ describe('leads inbox', () => {
     expect((await remove(later)).status).toBe(200);
     expect((await leadRow(record.id)).firstTouchAt).toBeNull();
   });
+
+  type Settings = {
+    revision: number;
+    responseTargetMinutes: number;
+    sources: { id: string; name: string; archived: boolean }[];
+    reasons: {
+      id: string;
+      name: string;
+      suggestReopenDays: number | null;
+      archived: boolean;
+    }[];
+  };
+  async function readSettings(index = 0, organizationId = f.organizations[0]!) {
+    const agent = await f.agent(index);
+    return agent.get('/api/v1/' + f.path('lead-settings', organizationId));
+  }
+  const saveSettings = (index: number, body: object) =>
+    f.mutate(index, f.path('lead-settings'), body, 'put');
+
+  it('lets only owners and admins change lead settings', async () => {
+    const read = await readSettings(1);
+    expect(read.status).toBe(200);
+    const settings = read.body as Settings;
+    expect(settings).toMatchObject({ revision: 0, responseTargetMinutes: 60 });
+    expect(settings.sources).toHaveLength(7);
+    expect(settings.reasons[2]).toMatchObject({
+      name: 'Bad timing',
+      suggestReopenDays: 90,
+      archived: false,
+    });
+    const change = { ...settings, responseTargetMinutes: 30 };
+    expect((await saveSettings(1, change)).status).toBe(403);
+    await f.db.organizationMembership.update({
+      where: { id: f.memberships[1]! },
+      data: { roleId: f.roles.get('ADMIN')! },
+    });
+    const saved = await saveSettings(1, change);
+    expect(saved.status).toBe(200);
+    expect(saved.body).toMatchObject({
+      revision: 1,
+      responseTargetMinutes: 30,
+    });
+    expect(
+      await f.db.auditLog.count({
+        where: {
+          organizationId: f.organizations[0]!,
+          action: 'lead_settings.updated',
+        },
+      }),
+    ).toBe(1);
+  });
+
+  it('normalizes and renames sources regardless of case', async () => {
+    const record = await lead(0, { source: 'website' });
+    expect((await leadRow(record.id)).source).toBe('Website');
+    const kept = await lead(0, { source: 'Trade show' });
+    expect((await leadRow(kept.id)).source).toBe('Trade show');
+    await f.db.lead.create({
+      data: {
+        organizationId: f.organizations[0]!,
+        firstName: 'Legacy',
+        source: ' WEBSITE ',
+      },
+    });
+    const settings = (await readSettings()).body as Settings;
+    const saved = await saveSettings(0, {
+      ...settings,
+      sources: settings.sources.map((source) =>
+        source.name === 'Website' ? { ...source, name: 'Web site' } : source,
+      ),
+    });
+    expect(saved.status).toBe(200);
+    expect((await leadRow(record.id)).source).toBe('Web site');
+    expect(
+      await f.db.lead.count({
+        where: { organizationId: f.organizations[0]!, source: 'Web site' },
+      }),
+    ).toBe(2);
+    expect((await leadRow(kept.id)).source).toBe('Trade show');
+    const archived = (saved.body as Settings).sources.map((source) => ({
+      ...source,
+      archived: source.name === 'Web site',
+    }));
+    const hidden = await saveSettings(0, {
+      ...(saved.body as Settings),
+      sources: archived,
+    });
+    expect(hidden.status).toBe(200);
+    expect(
+      (hidden.body as Settings).sources.find(
+        (source) => source.name === 'Web site',
+      ),
+    ).toMatchObject({ archived: true });
+    expect((await leadRow(record.id)).source).toBe('Web site');
+  });
+
+  it('refuses removing a choice or reusing a name', async () => {
+    const settings = (await readSettings()).body as Settings;
+    const removed = await saveSettings(0, {
+      ...settings,
+      reasons: settings.reasons.slice(1),
+    });
+    expect(removed.status).toBe(409);
+    expect(removed.body.code).toBe('LEAD_SETTINGS_IN_USE');
+    const reused = await saveSettings(0, {
+      ...settings,
+      sources: [...settings.sources, { name: 'event', archived: false }],
+    });
+    expect(reused.status).toBe(400);
+    const unknown = await saveSettings(0, {
+      ...settings,
+      sources: [
+        ...settings.sources,
+        {
+          id: '00000000-0000-4000-8000-000000000000',
+          name: 'Ghost',
+          archived: false,
+        },
+      ],
+    });
+    expect(unknown.status).toBe(404);
+    const added = await saveSettings(0, {
+      ...settings,
+      sources: [{ name: 'Webinar', archived: false }, ...settings.sources],
+      reasons: [
+        ...settings.reasons,
+        { name: 'Moved on', suggestReopenDays: 180, archived: false },
+      ],
+    });
+    expect(added.status).toBe(200);
+    expect((added.body as Settings).sources[0]).toMatchObject({
+      name: 'Webinar',
+      archived: false,
+    });
+    expect((added.body as Settings).reasons.at(-1)).toMatchObject({
+      name: 'Moved on',
+      suggestReopenDays: 180,
+    });
+  });
+
+  it('refuses a stale settings revision', async () => {
+    const settings = (await readSettings()).body as Settings;
+    expect((await saveSettings(0, settings)).status).toBe(200);
+    const stale = await saveSettings(0, {
+      ...settings,
+      responseTargetMinutes: 240,
+    });
+    expect(stale.status).toBe(409);
+    expect(stale.body.code).toBe('LEAD_SETTINGS_CONFLICT');
+  });
+
+  it("hides another workspace's settings", async () => {
+    expect((await readSettings(0, f.organizations[1]!)).status).toBe(404);
+    const settings = (await readSettings()).body as Settings;
+    const foreign = await f.mutate(
+      0,
+      f.path('lead-settings', f.organizations[1]!),
+      settings,
+      'put',
+    );
+    expect(foreign.status).toBe(404);
+  });
 });

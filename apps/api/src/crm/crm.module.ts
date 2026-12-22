@@ -16,6 +16,8 @@ import { LeadsController } from './leads.controller.js';
 import { LeadsRepository } from './leads.repository.js';
 import { LeadScoringService } from './lead-scoring.service.js';
 import { LeadsService } from './leads.service.js';
+import { LeadSettingsController } from './lead-settings.controller.js';
+import { LeadSettingsService } from './lead-settings.service.js';
 import { RecordAssignmentController } from './record-assignment.controller.js';
 import { RecordAssignmentService } from './record-assignment.service.js';
 
@@ -50,6 +52,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     CompaniesController,
     ContactsController,
     LeadsController,
+    LeadSettingsController,
     RecordAssignmentController,
     DealsController,
     PipelinesController,
@@ -67,6 +70,7 @@ import { ConversationSummariesService } from '../activities/conversation-summari
     LeadsRepository,
     LeadsService,
     LeadScoringService,
+    LeadSettingsService,
     RecordAssignmentService,
     DealsRepository,
     DealsService,
