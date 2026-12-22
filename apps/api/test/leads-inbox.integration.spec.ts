@@ -571,4 +571,271 @@ describe('leads inbox', () => {
     );
     expect(foreign.status).toBe(404);
   });
+
+  async function list(
+    query: Record<string, string | number>,
+    index = 0,
+  ): Promise<{
+    leads: { id: string; lastTouch: unknown; nextTask: unknown }[];
+    nextCursor: string | null;
+    today: string;
+    responseTargetMinutes: number;
+  }> {
+    const response = await (
+      await f.agent(index)
+    )
+      .get('/api/v1/' + f.path('leads'))
+      .query(query);
+    expect(response.status).toBe(200);
+    return response.body;
+  }
+  const ids = async (query: Record<string, string>) =>
+    (await list(query)).leads.map((row) => row.id).sort();
+  const sorted = (...values: string[]) => [...values].sort();
+  async function task(leadId: string, dueDate: string | null) {
+    return f.db.recordActivity.create({
+      data: {
+        organizationId: f.organizations[0]!,
+        leadId,
+        kind: 'TASK',
+        title: 'Follow up',
+        dueDate: dueDate ? new Date(dueDate + 'T00:00:00.000Z') : null,
+      },
+    });
+  }
+
+  it('filters by view and queue', async () => {
+    const fresh = await lead();
+    const waiting = await lead();
+    const attempted = await lead();
+    const unassigned = await lead();
+    const closed = await lead();
+    await f.db.lead.update({
+      where: { id: waiting.id },
+      data: {
+        createdAt: new Date(minutesAgo(120)),
+        statusChangedAt: new Date(minutesAgo(120)),
+      },
+    });
+    await f.db.lead.update({
+      where: { id: attempted.id },
+      data: { status: 'ATTEMPTING', ownerMembershipId: f.memberships[1]! },
+    });
+    await f.db.lead.update({
+      where: { id: unassigned.id },
+      data: { status: 'CONNECTED', ownerMembershipId: null },
+    });
+    await task(unassigned.id, day(0));
+    await f.db.lead.update({
+      where: { id: closed.id },
+      data: { status: 'DISQUALIFIED' },
+    });
+    expect(await ids({ view: 'mine' })).toEqual(sorted(fresh.id, waiting.id));
+    expect(await ids({ view: 'unassigned' })).toEqual([unassigned.id]);
+    expect(await ids({ view: 'open' })).toEqual(
+      sorted(fresh.id, waiting.id, attempted.id, unassigned.id),
+    );
+    expect(await ids({ view: 'closed' })).toEqual([closed.id]);
+    expect(await ids({ view: 'all' })).toHaveLength(5);
+    expect(await ids({ view: 'all', queue: 'first_touch' })).toEqual(
+      sorted(fresh.id, waiting.id),
+    );
+    expect(await ids({ view: 'all', queue: 'over_target' })).toEqual([
+      waiting.id,
+    ]);
+    expect(await ids({ view: 'all', queue: 'no_next_step' })).toEqual([
+      attempted.id,
+    ]);
+    expect(await ids({ view: 'all', queue: 'follow_up_due' })).toEqual([
+      unassigned.id,
+    ]);
+    expect(await ids({ view: 'mine', queue: 'no_next_step' })).toEqual([]);
+    const attention = await list({ view: 'open', sort: 'attention' });
+    expect(attention.leads.map((row) => row.id)).toEqual([
+      waiting.id,
+      fresh.id,
+      attempted.id,
+      unassigned.id,
+    ]);
+    expect(attention.responseTargetMinutes).toBe(60);
+  });
+
+  it('counts follow-ups due by the workspace day', async () => {
+    await f.db.organizationSetting.update({
+      where: { organizationId: f.organizations[0]! },
+      data: { timeZone: 'Asia/Kolkata' },
+    });
+    const { today } = await list({ view: 'all' });
+    const kolkata = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date());
+    expect(today).toBe(kolkata);
+    const due = await lead();
+    const later = await lead();
+    await f.db.lead.updateMany({
+      where: { id: { in: [due.id, later.id] } },
+      data: { status: 'CONNECTED' },
+    });
+    await task(due.id, today);
+    const tomorrow = new Date(today + 'T00:00:00.000Z');
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    await task(later.id, tomorrow.toISOString().slice(0, 10));
+    const counts = await (
+      await f.agent()
+    )
+      .get('/api/v1/' + f.path('leads/counts'))
+      .query({ view: 'all' });
+    expect(counts.status).toBe(200);
+    expect(counts.body).toEqual({
+      views: { mine: 2, unassigned: 0, open: 2, closed: 0 },
+      queues: {
+        first_touch: 0,
+        over_target: 0,
+        no_next_step: 0,
+        follow_up_due: 1,
+      },
+      statuses: { NEW: 0, ATTEMPTING: 0, CONNECTED: 2, QUALIFIED: 0 },
+    });
+  });
+
+  it('pages through equal timestamps without repeats', async () => {
+    const created = [];
+    for (let index = 0; index < 5; index++) created.push(await lead());
+    await f.db.lead.updateMany({
+      where: { organizationId: f.organizations[0]! },
+      data: { statusChangedAt: new Date('2026-12-01T10:00:00.000Z') },
+    });
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 3; page++) {
+      const result: Awaited<ReturnType<typeof list>> = await list({
+        view: 'all',
+        sort: 'attention',
+        limit: 2,
+        ...(cursor ? { cursor } : {}),
+      });
+      seen.push(...result.leads.map((row) => row.id));
+      cursor = result.nextCursor;
+    }
+    expect(cursor).toBeNull();
+    expect(seen).toEqual(created.map((record) => record.id).sort());
+  });
+
+  it('shows the last touch and next task only with activity access', async () => {
+    const record = await lead();
+    await logCall(0, record.id, 'NO_ANSWER');
+    await task(record.id, day(2));
+    await task(record.id, day(1));
+    const [owner] = (await list({ view: 'all' })).leads;
+    expect(owner).toMatchObject({
+      lastTouch: { kind: 'CALL', outcome: 'NO_ANSWER', direction: 'OUTBOUND' },
+      nextTask: { title: 'Follow up', dueDate: day(1) },
+    });
+    await f.db.rolePermission.deleteMany({
+      where: {
+        roleId: f.roles.get('MEMBER')!,
+        permission: { key: 'activities.read' },
+      },
+    });
+    const [member] = (await list({ view: 'all' }, 1)).leads;
+    expect(member).toMatchObject({ lastTouch: null, nextTask: null });
+  });
+
+  it('matches duplicates by email, phone or name and company', async () => {
+    const byEmail = await lead(0, { email: 'dana@example.test' });
+    const byPhone = await lead(0, { phone: '+1 (555) 010-2030' });
+    const byName = await lead(0, {
+      firstName: 'Dana',
+      lastName: 'Wells',
+      companyName: 'Acme',
+    });
+    const converted = await lead(0, { email: 'gone@example.test' });
+    await f.db.lead.update({
+      where: { id: converted.id },
+      data: { status: 'CONVERTED', convertedAt: new Date() },
+    });
+    await lead(2, { email: 'dana@example.test' }, f.organizations[1]!);
+    const contact = await f.mutate(
+      0,
+      f.path('contacts'),
+      { firstName: 'Dana', email: 'dana@example.test' },
+      'post',
+    );
+    expect(contact.status).toBe(201);
+    const matches = async (query: Record<string, string>, index = 0) => {
+      const response = await (
+        await f.agent(index)
+      )
+        .get('/api/v1/' + f.path('leads/matches'))
+        .query(query);
+      expect(response.status).toBe(200);
+      return response.body as {
+        leads: { id: string; name: string; status: string }[];
+        contacts: { id: string; name: string }[];
+      };
+    };
+    const email = await matches({ email: 'DANA@example.test' });
+    expect(email.leads.map((row) => row.id)).toEqual([byEmail.id]);
+    expect(email.contacts.map((row) => row.id)).toEqual([
+      contact.body.contact.id,
+    ]);
+    expect(
+      (await matches({ phone: '1 555 010 2030' })).leads.map((row) => row.id),
+    ).toEqual([byPhone.id]);
+    expect((await matches({ phone: '010-2030' })).leads).toEqual([]);
+    expect(
+      (
+        await matches({
+          firstName: 'dana',
+          lastName: 'WELLS',
+          companyName: 'acme',
+        })
+      ).leads.map((row) => row.id),
+    ).toEqual([byName.id]);
+    expect((await matches({ email: 'gone@example.test' })).leads).toEqual([]);
+    expect(
+      (await matches({ email: 'dana@example.test', excludeLeadId: byEmail.id }))
+        .leads,
+    ).toEqual([]);
+    await f.db.rolePermission.deleteMany({
+      where: {
+        roleId: f.roles.get('MEMBER')!,
+        permission: { key: 'contacts.read' },
+      },
+    });
+    const member = await matches({ email: 'dana@example.test' }, 1);
+    expect(member.leads.map((row) => row.id)).toEqual([byEmail.id]);
+    expect(member.contacts).toEqual([]);
+  });
+
+  it("lists a lead's status history newest first", async () => {
+    const record = await lead();
+    const path = f.path('leads/' + record.id);
+    await f.mutate(0, path, { revision: 0, status: 'ATTEMPTING' });
+    await f.mutate(0, path, { revision: 1, status: 'CONNECTED' });
+    const history = await (
+      await f.agent()
+    ).get('/api/v1/' + f.path(`leads/${record.id}/history`));
+    expect(history.status).toBe(200);
+    expect(
+      history.body.changes.map(
+        (change: {
+          from: string;
+          to: string;
+          cause: string;
+          actorName: string;
+        }) => [change.from, change.to, change.cause, change.actorName],
+      ),
+    ).toEqual([
+      ['ATTEMPTING', 'CONNECTED', 'MEMBER', 'Settings tester'],
+      ['NEW', 'ATTEMPTING', 'MEMBER', 'Settings tester'],
+      [null, 'NEW', 'CREATED', 'Settings tester'],
+    ]);
+    const other = await (
+      await f.agent(2)
+    ).get(
+      '/api/v1/' + f.path(`leads/${record.id}/history`, f.organizations[1]!),
+    );
+    expect(other.status).toBe(404);
+  });
 });

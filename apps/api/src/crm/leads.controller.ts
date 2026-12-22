@@ -26,6 +26,14 @@ import {
   leadQuerySchema,
   leadStatusBatchSchema,
   leadStatusBatchResultSchema,
+  leadCountsQuerySchema,
+  leadCountsSchema,
+  leadMatchQuerySchema,
+  leadMatchesSchema,
+  leadHistorySchema,
+  LEAD_QUEUES,
+  LEAD_SORTS,
+  LEAD_VIEWS,
   crmRevisionInputSchema,
 } from '@crm/contracts';
 import { SessionGuard } from '../auth/session.guard.js';
@@ -63,10 +71,43 @@ export class LeadsController {
   @RequirePermission('leads.read')
   @CollaborationRead('Search and page workspace leads', leadListSchema, true)
   @ApiQuery({ name: 'status', required: false, enum: [...LEAD_STATUSES] })
+  @ApiQuery({ name: 'view', required: false, enum: [...LEAD_VIEWS] })
+  @ApiQuery({ name: 'queue', required: false, enum: [...LEAD_QUEUES] })
+  @ApiQuery({ name: 'sort', required: false, enum: [...LEAD_SORTS] })
   list(@Req() request: TenantRequest, @Query() query: unknown) {
     return this.repository.list(
       tenantContext(request),
       validateInput(leadQuerySchema, query),
+    );
+  }
+  @Get('counts')
+  @RequirePermission('leads.read')
+  @CollaborationRead('Count leads by view, chip and status', leadCountsSchema)
+  counts(@Req() request: TenantRequest, @Query() query: unknown) {
+    return this.repository.counts(
+      tenantContext(request),
+      validateInput(leadCountsQuerySchema, query),
+    );
+  }
+  @Get('matches')
+  @RequirePermission('leads.read')
+  @CollaborationRead(
+    'Find open leads and contacts that may be the same person',
+    leadMatchesSchema,
+  )
+  matches(@Req() request: TenantRequest, @Query() query: unknown) {
+    return this.repository.matches(
+      tenantContext(request),
+      validateInput(leadMatchQuerySchema, query),
+    );
+  }
+  @Get(':id/history')
+  @RequirePermission('leads.read')
+  @CollaborationRead("List a lead's status moves", leadHistorySchema)
+  history(@Req() request: TenantRequest, @Param('id') id: string) {
+    return this.repository.history(
+      tenantContext(request),
+      validateInput(z.uuid(), id),
     );
   }
   @Get(':id')

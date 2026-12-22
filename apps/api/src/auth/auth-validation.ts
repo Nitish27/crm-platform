@@ -59,6 +59,10 @@ export function validateInput<T>(schema: z.ZodType<T>, input: unknown): T {
         'responseTargetMinutes',
         'sources',
         'reasons',
+        'view',
+        'queue',
+        'sort',
+        'excludeLeadId',
       ].includes(field) &&
       !fields[field]
     )
