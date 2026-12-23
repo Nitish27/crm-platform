@@ -1,6 +1,6 @@
 # AI lead scoring
 
-Open a New, Working, or Qualified lead and choose **Generate score**. The lead details show the score, its date, the outcome counts used, and the factors that raised or lowered it. The Leads directory shows each saved score. If the lead changes, choose **Refresh score** to evaluate its current details. Closed leads retain their previous score for reference.
+Open a New, Attempting, Connected, or Qualified lead and choose **Generate score**. The lead details show the score, its date, the outcome counts used, and the factors that raised or lowered it. The Leads directory shows each saved score. If the lead changes, choose **Refresh score** to evaluate its current details. Closed leads retain their previous score for reference.
 
 Each workspace needs at least five leads converted through the CRM and five marked Disqualified. The scoring panel shows the available counts while the workspace builds its history.
 

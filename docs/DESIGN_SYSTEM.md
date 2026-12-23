@@ -115,6 +115,8 @@ Home is a sales dashboard with four views: Overview, Team, My work and Workspace
 
 Tasks is a board or a list, grouped by status, due date or assignee. See [Tasks design](TASKS_DESIGN.md).
 
+Leads is an inbox with views, chips, a list or board and a preview beside it; a lead's page shows its status path, guidance and history. See [Leads design](LEADS_DESIGN.md).
+
 `AuthLayout` is a reusable branded/content frame with responsive mobile composition. Sign-in/up, verification/resend, password recovery, and two-step workspace creation use it, with an additional labeled preview inside the Interface kit. Forms use shared fields, password visibility, autocomplete, Zod/React Hook Form validation, real pending/success/error states, and heading focus after confirmation. The account menu and protected security page show actual account/session state.
 
 The workspace menu uses a Radix portal with nonmodal keyboard behavior, selected indicators, bounded membership choices, and links to all workspaces/creation. Highlighted secondary text inherits the readable foreground. The directory has actual search/paging and empty/error states; the summary shows only real organization data and initial completed checks. Onboarding retains its in-memory draft across review/back and context refreshes.

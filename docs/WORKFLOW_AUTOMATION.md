@@ -2,12 +2,14 @@
 
 Open **Workflows** in an active workspace and select **Create workflow**. Choose a trigger, add a condition if needed, and arrange the actions in execution order. Save the draft, review the rule, then select **Enable workflow**. Owners, Admins, and Managers can configure workflows and manage runs.
 
-| Trigger             | When a run is queued                                                                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lead created        | A lead is added through the Lead form, API, or CSV import. The optional condition checks its initial status.                                     |
-| Lead status changed | An existing lead moves to a different editable status. The optional condition checks the destination status.                                     |
-| Deal stage changed  | A deal moves to another stage. The optional condition checks the destination stage type.                                                         |
-| Scheduled lead      | An enabled rule queues one run for the selected lead at a future UTC date and time. The runner checks the optional lead status when it executes. |
+| Trigger             | When a run is queued                                                                                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lead created        | A lead is added through the Lead form, API, or CSV import. The optional condition checks its initial status.                                                                   |
+| Lead status changed | A lead moves to any status but Converted: by hand, in a batch, after a logged call or meeting, or on a scheduled reopen. The optional condition checks the destination status. |
+| Deal stage changed  | A deal moves to another stage. The optional condition checks the destination stage type.                                                                                       |
+| Scheduled lead      | An enabled rule queues one run for the selected lead at a future UTC date and time. The runner checks the optional lead status when it executes.                               |
+
+Rules saved with the old Working status were changed to Attempting when leads gained the Attempting and Connected statuses. [Leads](LEADS.md)
 
 Lead workflows can assign the lead to a workspace member. Lead and deal workflows can create a follow-up task on the triggering record. Tasks go to the eligible current owner or remain unassigned. An assignment earlier in the rule updates the owner used by subsequent actions. Task due dates use UTC calendar days from execution.
 

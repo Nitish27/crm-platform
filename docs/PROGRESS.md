@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-21 (Asia/Kolkata).
+Updated 2026-12-23 (Asia/Kolkata).
 
 ## Current state
 
@@ -23,6 +23,52 @@ Milestone 1.6 adds:
 - Transactional, closed audit actions/metadata and account/workspace XOR scopes. Safe snapshots, rollback on audit failure, no duplicate semantic no-ops/replays, scoped search/action/date/cursor readers and sanitized presentation.
 - Grouped settings, personal/workspace history, permission-aware navigation and actual home counts/people, authorized max-five activity, quick actions and persisted optional checklist skip/restore. Regional formatting has real consumers.
 - Original form revisions survive refetch; failed saves/reloads retain drafts. Actual account/workspace/grant changes discard obsolete state. Delayed appearance acknowledgements cannot populate another account's cache. No identity/token browser persistence.
+
+## Leads inbox
+
+On `feat/leads-inbox`, based on `feat/settings-audit`. This is slice 1 of the Leads product brief: Leads becomes the team's work list for new demand. See [Leads design](LEADS_DESIGN.md) and [Leads](LEADS.md).
+
+- Statuses are now New, Attempting, Connected, Qualified, Disqualified and Converted. Working is gone: existing Working leads became Connected when they had a connected call or a held meeting, otherwise Attempting, and saved workflow triggers on Working became Attempting.
+- Calls and meetings logged by a member move an open lead forward only (New to Attempting; New or Attempting to Connected), when the author can edit leads. First touch is stored on the lead and never dates before it.
+- One transition function writes every status change, with a status history row, a `lead.status_changed` audit entry and "Lead status changed" workflows. Disqualifying needs a reason; a note and a reopen date are optional. A background job reopens leads on their date in the workspace's time zone, with a task for the owner, and stops at the third scheduled reopen.
+- **Settings → Leads** edits the response target, sources and disqualify reasons, with a settings revision. A new grant, `leads.configure`, goes to Owners and Admins.
+- The Leads page has views, chips, sort, a list and a board, a preview beside them, bulk moves of up to 50 leads (all or nothing), and Undo. Leads are added and edited in a drawer that names possible duplicates. A lead's page has a status path, guidance, a disqualified banner with **Reopen now**, and its status history.
+- The API gains `view`, `queue` and `sort` on the lead list, `leads/counts`, `leads/matches`, `leads/status`, `leads/{id}/history` and `lead-settings`.
+- One migration, `202612220001_leads_inbox`, has been applied to the local test database only. **The development database still needs `pnpm db:migrate`.** Until then its lead requests fail, because the development API runs the new client.
+- The demo seeder spreads its 80 leads across the new statuses, with reasons, a reopen date and history.
+- No package was added.
+
+Before the migration ran on the test database, a throwaway workspace there held three Working leads and a workflow triggered on Working. The leads had a connected call, a held meeting, and only a no-answer call dated a day before the lead. They became Connected, Connected and Attempting, the trigger became Attempting, and the early call's first touch moved forward to the lead's creation time. Sources `' website '` and `'webinar'` (twice, against `'Webinar'` once) merged as expected. The workspace was then deleted.
+
+The integration runner now uses one worker that is replaced past 1 GB (`--maxWorkers=1 --workerIdleMemoryLimit=1GB`) instead of `--runInBand`. With the new suite the full run ran out of memory at the 2,240 MB heap limit: each suite kept about 55 MB after garbage collection. Every spec passed when run alone, and suites still run one at a time.
+
+From 2026-12-22 to 2026-12-23 these ran against local PostgreSQL, Redis and Mailpit:
+
+| Command                 | Result                                                                     |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `pnpm lint`             | Passed                                                                     |
+| `pnpm format:check`     | Flags only this plan's git-ignored working notes, which are removed        |
+| `pnpm typecheck`        | Passed                                                                     |
+| `pnpm test`             | Passed: 60 API and 163 web                                                 |
+| `pnpm test:integration` | Passed: 248, on the rerun described below                                  |
+| `pnpm build`            | Passed                                                                     |
+| Browser suite           | Passed twice: 201 desktop and mobile cases, and 1 skipped (touch dragging) |
+
+The full browser suite passed once before and once after the phone list fix below. It ran from a temporary copy of the configuration on ports 4400 and 5400, because development servers were using the usual ones. `pnpm test:e2e` itself and `pnpm test:e2e:preview` were not run. Each task also ran its own unit or integration specs before its commit.
+
+Integration runs that failed, with no code change before the next passing run:
+
+- One full run failed one test in `today.integration`, a five-second timeout in its setup. The suite passed alone (5) and the next full run passed (248).
+- One full run overnight failed 20 tests in 15 suites, all on five-second timeouts, and took almost five hours. The Mac had gone to sleep 122 times during it. The rerun, kept awake with `caffeinate -i`, is the result above.
+
+Failures found and fixed on the way:
+
+- On phones the lead list squeezed names to a few letters, and its Move column, still drawn in the rows, made the table scroll 54 px sideways inside its frame. The wait now folds under the name on phones, as Tasks does, and a browser check covers it at 320 px.
+- The row checkboxes overlapped the names, because the shared checkbox column width beat the Leads column width in a fixed table layout.
+- The lead page's header shared a class name with the Leads page header and took its smaller title.
+- The browser journeys still used the old dialog labels, a lead created as Disqualified (now refused without a reason) and a score written "1 / 100" in the list (now the number alone, in a column for wide screens).
+
+Not verified: Safari, Firefox, real phones, screen readers by hand, the production-preview browser suite, and the migration on the development database.
 
 ## Activity log
 
