@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Phone } from 'lucide-react';
 import {
   isOpenLeadStatus,
@@ -45,6 +45,11 @@ export function LeadHeader({
   const now = useNow();
   const status = useLeadStatus(context);
   const [dialog, setDialog] = useState<'call' | 'disqualify' | 'convert'>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  // A move can remove the button that had focus; keep focus on the page.
+  useEffect(() => {
+    if (document.activeElement === document.body) heading.current?.focus();
+  }, [lead.status]);
   const { permissions } = context.access;
   const canUpdate = permissions.includes('leads.update');
   const logs = permissions.includes('activities.write');
@@ -73,7 +78,9 @@ export function LeadHeader({
     <>
       <header className="page-header lead-record-header">
         <div>
-          <h1 tabIndex={-1}>{name}</h1>
+          <h1 ref={heading} tabIndex={-1}>
+            {name}
+          </h1>
           <p className="page-description">
             {[lead.title, lead.companyName].filter(Boolean).join(' · ') ||
               'No job title or company yet.'}

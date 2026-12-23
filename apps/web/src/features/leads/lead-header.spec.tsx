@@ -1,7 +1,15 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { useQuery } from '@tanstack/react-query';
 import { Outlet } from '@tanstack/react-router';
 import { beforeEach, expect, it } from 'vitest';
 import type { LeadView, PermissionKey } from '@crm/contracts';
+import { queryClient } from '../../app/query-client';
 import { leadView } from '../../test/lead-fixtures';
 import {
   answer,
@@ -11,6 +19,7 @@ import {
   requests,
   startWorkspace,
 } from '../../test/workspace';
+import { leadOptions } from '../crm/queries';
 import { LeadHeader } from './lead-header';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-0000000007${n}`;
@@ -138,4 +147,31 @@ it('says why a lead without a reason was disqualified', async () => {
   ).toBeVisible();
   expect(screen.getByText('Unassigned · Added Dec 14, 2026')).toBeVisible();
   expect(screen.queryByText(/^Reopens/)).toBeNull();
+});
+
+/** The header as the lead page shows it, fed by the lead query. */
+function LeadPage() {
+  const lead = useQuery(leadOptions(member, leadView().id)).data?.lead;
+  return lead ? <LeadHeader context={member} lead={lead} /> : null;
+}
+
+it('keeps focus on the page when a move removes the focused button', async () => {
+  const lead = leadView({
+    status: 'DISQUALIFIED',
+    revision: 5,
+    disqualification: { reason: null, note: '', reopenOn: null },
+  });
+  answer('lead', { lead });
+  renderAt(shell, LeadPage);
+  const reopen = await screen.findByRole('button', { name: 'Reopen now' });
+  reopen.focus();
+  // The refreshed lead is New, so the banner and its button go away.
+  act(() =>
+    queryClient.setQueryData(leadOptions(member, lead.id).queryKey, {
+      lead: { ...lead, status: 'NEW', revision: 6, disqualification: null },
+    }),
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus(),
+  );
 });
