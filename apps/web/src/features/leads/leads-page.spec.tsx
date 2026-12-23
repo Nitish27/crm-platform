@@ -121,12 +121,13 @@ it('filters by a chip and keeps it in the address', async () => {
 it('shows over target in words', async () => {
   renderAt(shell, LeadsPage);
   await screen.findByRole('button', { name: 'Dana Wells' });
-  const row = within(rowOf('Dana Wells'));
-  expect(row.getByText('Waiting 2 h 5 min')).toBeVisible();
-  expect(row.getByText('Over target')).toBeVisible();
-  const other = within(rowOf('Sam Ortiz'));
-  expect(other.getByText('Call · No answer')).toBeVisible();
-  expect(other.getByText('No next step')).toBeVisible();
+  // Phones repeat the wait under the name, so read the wait column.
+  const wait = (name: string) =>
+    within(rowOf(name).querySelector('td[data-size="wait"]') as HTMLElement);
+  expect(wait('Dana Wells').getByText('Waiting 2 h 5 min')).toBeVisible();
+  expect(wait('Dana Wells').getByText('Over target')).toBeVisible();
+  expect(wait('Sam Ortiz').getByText('Call · No answer')).toBeVisible();
+  expect(within(rowOf('Sam Ortiz')).getByText('No next step')).toBeVisible();
 });
 
 it('moves a card with the Move menu', async () => {

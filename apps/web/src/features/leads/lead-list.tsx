@@ -104,7 +104,7 @@ export function LeadList({
                 data-selected={selected.has(lead.id) || undefined}
               >
                 {canUpdate && (
-                  <TableCell>
+                  <TableCell data-size="check">
                     <Checkbox
                       aria-label={`Select ${leadName(lead)}`}
                       checked={selected.has(lead.id)}
@@ -116,12 +116,16 @@ export function LeadList({
                   <div className="lead-cell">
                     <LeadOpen lead={lead} />
                     <LeadSubline lead={lead} />
+                    {/* Phones fold the wait under the name. */}
+                    <div data-phone>
+                      <LeadWait lead={lead} />
+                    </div>
                   </div>
                 </TableCell>
                 <TableCell>
                   <LeadStatusBadge status={lead.status} />
                 </TableCell>
-                <TableCell>
+                <TableCell data-size="wait">
                   <LeadWait lead={lead} />
                 </TableCell>
                 <TableCell data-wide>
@@ -140,7 +144,7 @@ export function LeadList({
                   </TableCell>
                 )}
                 {canUpdate && (
-                  <TableCell>
+                  <TableCell data-size="move">
                     <LeadMove lead={lead} />
                   </TableCell>
                 )}

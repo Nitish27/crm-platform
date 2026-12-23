@@ -71,7 +71,7 @@ export function LeadHeader({
 
   return (
     <>
-      <header className="page-header lead-header">
+      <header className="page-header lead-record-header">
         <div>
           <h1 tabIndex={-1}>{name}</h1>
           <p className="page-description">

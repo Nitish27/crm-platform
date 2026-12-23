@@ -298,8 +298,13 @@
 .lead-table {
   table-layout: fixed;
 }
-.lead-table [data-size='check'] {
-  width: 44px;
+/* Wider than the shared checkbox column, which a fixed layout would squeeze. */
+.lead-page .lead-table [data-size='check'] {
+  width: 48px;
+  padding-right: 4px;
+}
+.lead-table [data-phone] {
+  display: none;
 }
 .lead-table [data-size='status'] {
   width: 128px;
@@ -592,7 +597,17 @@
     display: none;
   }
   .lead-table [data-size='status'] {
-    width: 112px;
+    width: 124px;
+  }
+  .lead-table [data-size='wait'] {
+    display: none;
+  }
+  .lead-table [data-phone] {
+    display: block;
+    margin-top: 6px;
+  }
+  .lead-table :is(.ui-table-head, .ui-table-cell) {
+    padding-inline: 10px;
   }
   .lead-board-tabs {
     display: flex;
@@ -653,13 +668,13 @@
 }
 
 /* The lead page: facts, stage and guidance, the disqualified banner, history. */
-.lead-header {
+.lead-record-header {
   margin-bottom: 20px;
 }
-.lead-header .page-description {
+.lead-record-header .page-description {
   margin-top: 8px;
 }
-.lead-header .page-actions {
+.lead-record-header .page-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -744,7 +759,7 @@
 }
 
 @media (max-width: 600px) {
-  .lead-header .page-actions {
+  .lead-record-header .page-actions {
     justify-content: flex-start;
     max-width: none;
   }
