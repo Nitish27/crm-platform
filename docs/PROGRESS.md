@@ -56,7 +56,7 @@ From 2026-12-22 to 2026-12-23 these ran against local PostgreSQL, Redis and Mail
 
 The full browser suite passed once before and once after the phone list fix below. It ran from a temporary copy of the configuration on ports 4400 and 5400, because development servers were using the usual ones. `pnpm test:e2e` itself and `pnpm test:e2e:preview` were not run. Each task also ran its own unit or integration specs before its commit.
 
-After the final review, the lead page keeps focus on its heading when a status move removes the button that had it, such as **Reopen now**. Then the web unit tests (164), type checking, lint and the 10 lead and scoring browser cases passed. One earlier run of those cases failed two desktop cases while the Mac slept for seven minutes, and the rerun passed.
+After the final review, the lead page keeps focus on its heading when a status move removes the button that had it, such as **Reopen now**. Then the web unit tests (164), type checking, lint and the 10 lead and scoring browser cases passed. One earlier run of those cases failed two desktop cases while the Mac slept for seven minutes, and the rerun passed. On the final tree, one `pnpm test` run failed five web cases this branch does not change: activities, dashboard, shared fields, app shell and command palette. Each failed when an element did not appear within the one-second lookup limit, while the load average was about 7 on 8 cores. The web tests then passed alone (164), and the next `pnpm test` passed (60 API, 164 web).
 
 Integration runs that failed, with no code change before the next passing run:
 
